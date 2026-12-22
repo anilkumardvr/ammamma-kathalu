@@ -11,7 +11,7 @@ world: >-
   The first queen wears a pink silk sari, the second a pale blue silk sari, the third a green silk sari, each with gold
   jewellery. The old king in the tale has a white beard and a cream silk robe.
 shots:
-  - ["మీకు తెలుసా? ఒక పూరేకు తగిలినా కందిపోయే రాణి ఉందట!", "Extreme close-up of the first queen in pink sari wincing with wide startled eyes as a lotus petal touches her arm", glow]
+  - ["పిల్లలూ, ఈ రోజు బేతాళుడు అడిగిన చిక్కు ప్రశ్న వింటారా?", "Ammamma's lamp-lit village courtyard at night fades into an old moonlit forest with a giant banyan tree, wide shot", glow]
   - ["రాజు భుజం మీద కూర్చున్న బేతాళుడు కథ మొదలుపెట్టాడు.", "King Vikramarka walking through the misty moonlit forest with Betaal grinning on his shoulder, side view", mist]
   - ["ఒక రాజుకి ముగ్గురు రాణులు, ముగ్గురూ పూలకన్నా సుకుమారులు.", "The old king in a palace hall with his three queens in pink, blue and green saris, warm lamp light, wide shot", glow]
   - ["మొదటి రాణి ఒడిలో ఒక తామర రేకు పడింది, అంతే కందిపోయింది!", "Close-up of a single lotus petal drifting onto the first queen in pink sari by a lotus pond, she winces", glow]
@@ -22,7 +22,7 @@ shots:
   - ["మూడో రాణే! తాకకుండానే నొచ్చుకుంది అన్నాడు రాజు.", "King Vikramarka smiling wisely, hand on his heart, glowing fireflies around him in the forest", glow]
   - ["సరైన జవాబు! అంటూ బేతాళుడు నవ్వుతూ మళ్లీ చెట్టెక్కేశాడు.", "Betaal laughing and flying back up to the giant banyan tree under the full moon, the king looking up", swarm]
 english:
-  - "Did you know? There was a queen so delicate that a petal could bruise her!"
+  - Children, shall I tell you the tricky question Betaal asked today?
   - Sitting on the king's shoulder, Betaal began a story.
   - A king had three queens, each more delicate than a flower.
   - A lotus petal fell on the first queen's lap, and she was bruised!

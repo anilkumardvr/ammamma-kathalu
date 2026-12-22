@@ -2,7 +2,7 @@ title: "తాబేలు, కుందేలు పందెం"
 seed: 6547
 world: "A bright Indian forest clearing with wildflowers, winding red path and bamboo. The hare is white and lanky with long ears. The tortoise is small and green with a patterned shell and calm eyes."
 shots:
-  - ["మీకు తెలుసా? ఒక తాబేలు పరుగు పందెం గెలిచింది!", "A small green tortoise and a tall white hare facing each other on a red path", glow]
+  - ["నెమ్మదిగా నడిచే తాబేలు పరుగు పందెం గెలుస్తుందా?", "A small green tortoise and a tall white hare facing each other on a red path", glow]
   - ["కుందేలు రోజూ తాబేలు నడకను చూసి వెక్కిరించేది.", "White hare laughing and pointing at a slow green tortoise", mist]
   - ["అయితే పందెం వేసుకుందామా అని తాబేలు అడిగింది.", "Close portrait of a calm confident green tortoise", glow]
   - ["పందెం మొదలైంది! కుందేలు రివ్వున దూసుకుపోయింది.", "White hare sprinting down a forest path in a cloud of dust", flight]
@@ -13,7 +13,7 @@ shots:
   - ["అడవి జంతువులన్నీ తాబేలుకు చప్పట్లు కొట్టాయి.", "Deer, monkey, peacock and elephant cheering around a green tortoise", swarm]
   - ["ఆపకుండా ప్రయత్నిస్తే గెలుపు మీదే బంగారాలూ!", "Green tortoise with a marigold garland on a hill at sunrise", glow]
 english:
-  - "Did you know? A tortoise once won a running race!"
+  - "Can a slow tortoise win a running race?"
   - "Every day the hare made fun of the tortoise."
   - "Shall we race then? asked the tortoise."
   - "The race began! The hare shot ahead."

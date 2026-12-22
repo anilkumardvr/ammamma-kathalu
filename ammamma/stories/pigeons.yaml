@@ -2,7 +2,7 @@ title: "పావురాల ఐకమత్యం"
 seed: 6431
 world: "Open Telugu countryside with paddy fields, tamarind trees and blue hills. The pigeons are soft grey with green necks. The pigeon king is larger and white. The mouse is small and brown."
 shots:
-  - ["మీకు తెలుసా? ఈ పావురాలు వలతో సహా ఎగిరిపోయాయి!", "Grey pigeons looking up through a rope net, dramatic close view", mist]
+  - ["వలలో చిక్కిన పావురాలు ఎలా తప్పించుకున్నాయో తెలుసా?", "Grey pigeons looking up through a rope net, dramatic close view", mist]
   - ["ఒక ఉదయం పావురాల గుంపు ఆకాశంలో ఎగురుతోంది.", "Flock of grey pigeons flying over paddy fields at sunrise", flight]
   - ["కింద నేల మీద బోలెడు బియ్యపు గింజలు కనిపించాయి.", "White rice grains scattered on red earth beneath a tamarind tree", glow]
   - ["తినడానికి దిగగానే అన్నీ వలలో చిక్కుకుపోయాయి!", "Pigeons fluttering under a wide rope net on the ground", mist]
@@ -13,7 +13,7 @@ shots:
   - ["నేస్తం ఎలుక వచ్చి వల తాళ్ళన్నీ కొరికేసింది.", "Small brown mouse chewing a rope net as pigeons watch hopefully", glow]
   - ["కలిసి ఉంటే ఎంత కష్టమైనా గెలవచ్చు బంగారాలూ!", "Free pigeons soaring together across a golden sunset sky", flight]
 english:
-  - "Did you know? These pigeons flew away with the whole net!"
+  - "Do you know how the trapped pigeons escaped?"
   - "One morning a flock of pigeons was flying by."
   - "Below, they saw lots of rice on the ground."
   - "The moment they landed, a net trapped them all!"
