@@ -31,9 +31,13 @@ def call(url, data=None, headers=None, label='Instagram'):
         with urllib.request.urlopen(req,timeout=300) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        try: code = json.loads(e.read()).get('error',{}).get('code')
-        except Exception: code = None
-        sys.exit(f'{label}: HTTP {e.code}, Meta error code {code}'+(' (token expired or lacks permission)' if code in (10,190,200) else ''))
+        try: reply = json.loads(e.read())
+        except Exception: reply = {}
+        err, info = reply.get('error') or {}, reply.get('debug_info') or {}
+        code = err.get('code')
+        why = f"{info.get('type') or err.get('type')}: {info.get('message') or err.get('error_user_msg') or err.get('message')}"
+        why = why.replace(os.environ['INSTAGRAM_TOKEN'],'***').strip()[:300]
+        sys.exit(f'{label}: HTTP {e.code}, Meta error code {code}, {why}'+(' (token expired or lacks permission)' if code in (10,190,200) else ''))
     except (TimeoutError, urllib.error.URLError):
         sys.exit(f'{label}: connection failed')
 
