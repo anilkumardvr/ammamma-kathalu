@@ -42,7 +42,7 @@ For a music-only render run preview instead of voice and render. The renderer fa
 
 ## Daily Vikram–Betaal stories (ChatGPT pictures)
 
-1. **Ammamma Kathalu daily story** (Monday, Wednesday and Friday, 06:13 UTC): Claude writes the next tale from `ammamma/tales.yml` into
+1. **Ammamma Kathalu daily story** (every day, 06:13 UTC): Claude writes the next tale from `ammamma/tales.yml` into
    `ammamma/stories/<id>.yaml` and the ten picture prompts into `ammamma/art/<id>/PROMPT.md`, and adds the id to
    `ammamma/waiting.txt`. Needs the secret `CLAUDE_CODE_OAUTH_TOKEN`.
 2. **Pictures**: with the variable `AMMAMMA_SCHEDULE` set to `on`, your ChatGPT plan draws them through Codex as soon as
