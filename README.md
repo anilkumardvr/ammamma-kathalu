@@ -17,14 +17,29 @@ Configure Settings → Secrets and variables → Actions inside the new reposito
 
 | Name | Kind | Purpose |
 |---|---|---|
-| CLOUDFLARE_ACCOUNT_ID | Variable | Workers AI account |
-| CLOUDFLARE_API_TOKEN | Secret | Workers AI access for illustrations |
+| CODEX_AUTH_JSON | Secret | ChatGPT sign-in used for illustrations |
+| SECRETS_TOKEN | Secret | GitHub token that saves the refreshed ChatGPT sign-in |
 | AMMAMMA_VOICE_ID | Variable | Choose a Telugu storyteller voice |
 | ELEVENLABS_API_KEY | Secret | Speech generation |
 
 Keep keys out of source control, logs and chat. For independently billed usage use separate service accounts or quotas. A separate GitHub project alone does not isolate usage limits on the same provider account.
 
-Run Actions → Ammamma Kathalu → Run workflow → fireflies → enable narration. The other stories are listed in ammamma/queue.yaml. With narration disabled the video contains music and captions only. Fireflies includes ten illustrated shots in two PNG sheets and needs no Cloudflare credentials. For stories without bundled artwork, either mode makes up to ten illustration requests plus transient retries unless you supply your own PNGs in ammamma/art/fireflies/01.png through 10.png or ammamma/art/seed/01.png through 10.png. Narration uses ten speech requests. Review before sharing.
+Run Actions → Ammamma Kathalu → Run workflow → fireflies → enable narration. The other stories are listed in ammamma/queue.yaml. With narration disabled the video contains music and captions only. Fireflies includes ten illustrated shots in two PNG sheets and needs no Cloudflare credentials. For other stories ChatGPT draws one character sheet and ten scenes through Codex, within the plan's Codex usage limits. Finished pictures are cached, so a rerun after a limit continues where it stopped. You can also supply your own pictures as ammamma/art/STORY/01.png through 10.png. Narration uses ten speech requests. Review before sharing.
+
+## ChatGPT sign-in
+
+Use a sign-in made only for this repository. Sharing one with Codex on your computer can sign either of them out. On your computer, with Codex and the GitHub CLI installed:
+
+```sh
+export CODEX_HOME="$HOME/.codex-ammamma"
+mkdir -p "$CODEX_HOME" && echo 'cli_auth_credentials_store = "file"' > "$CODEX_HOME/config.toml"
+codex login
+gh secret set CODEX_AUTH_JSON --repo anilkumardvr/ammamma-kathalu < "$CODEX_HOME/auth.json" && rm "$CODEX_HOME/auth.json"
+```
+
+ChatGPT renews this sign-in from time to time, so the workflow saves the new copy after each run. That needs SECRETS_TOKEN: a fine-grained GitHub token limited to this repository with Secrets set to Read and write. Keep this repository private. If a run says the sign-in has expired, repeat the commands above.
+
+To use Cloudflare Workers AI pictures instead, set the variable AMMAMMA_ART to `cloudflare` and add CLOUDFLARE_ACCOUNT_ID (variable) and CLOUDFLARE_API_TOKEN (secret).
 
 ## Automation
 

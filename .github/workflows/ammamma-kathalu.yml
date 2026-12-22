@@ -46,6 +46,7 @@ jobs:
           WANTED: ${{ inputs.story }}
         run: |
           python ammamma/test_publish.py
+          python ammamma/test_chatgpt.py
           if [ -z "$WANTED" ] || [ "$WANTED" = next-in-queue ]; then WANTED=$(python ammamma/publish.py pick); fi
           echo "STORY=$WANTED" >> "$GITHUB_ENV"
           echo "TAG=ammamma-$WANTED-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
@@ -55,11 +56,49 @@ jobs:
           VOICE: ${{ vars.AMMAMMA_VOICE_ID }}
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: test -n "$VOICE" && test -n "$KEY"
+      - name: Reuse pictures already made for this story
+        uses: actions/cache/restore@v4
+        with:
+          path: ak-art
+          key: art-${{ env.STORY }}-${{ hashFiles(format('ammamma/stories/{0}.yaml', env.STORY), 'ammamma/brand.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: art-${{ env.STORY }}-${{ hashFiles(format('ammamma/stories/{0}.yaml', env.STORY), 'ammamma/brand.yaml') }}-
+      - name: Sign in to ChatGPT
+        if: vars.AMMAMMA_ART != 'cloudflare' && env.STORY != 'fireflies'
+        env:
+          CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
+          SECRETS_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+        run: |
+          test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see README)"; exit 1; }
+          test -n "$SECRETS_TOKEN" || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }
+          npm install -g @openai/codex@0.179.0
+          H="$RUNNER_TEMP/codex"; mkdir -p "$H"; chmod 700 "$H"
+          (umask 077; printf '%s' "$CODEX_AUTH_JSON" > "$H/auth.json")
+          jq -e '.auth_mode=="chatgpt" and ((.tokens.refresh_token//"")!="")' "$H/auth.json" >/dev/null \
+            || { echo "::error::CODEX_AUTH_JSON is not a ChatGPT sign-in"; exit 1; }
+          sha256sum "$H/auth.json" | cut -d' ' -f1 > "$RUNNER_TEMP/auth.sum"
+          printf 'cli_auth_credentials_store = "file"\nmodel_reasoning_effort = "low"\n' > "$H/config.toml"
+          echo "CODEX_HOME=$H" >> "$GITHUB_ENV"
       - name: Illustrate ten shots
         env:
+          AMMAMMA_ART: ${{ vars.AMMAMMA_ART }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: python ammamma/make.py art
+      - name: Keep the refreshed ChatGPT sign-in for the next run
+        if: always() && env.CODEX_HOME != ''
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+        run: |
+          F="$CODEX_HOME/auth.json"
+          jq -e '(.tokens.refresh_token//"")!=""' "$F" >/dev/null
+          [ "$(sha256sum "$F" | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/auth.sum")" ] || gh secret set CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY" < "$F"
+          rm -f "$F"
+      - name: Save the pictures made so far
+        if: always() && env.STORY != '' && hashFiles('ak-art/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ak-art
+          key: art-${{ env.STORY }}-${{ hashFiles(format('ammamma/stories/{0}.yaml', env.STORY), 'ammamma/brand.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Narrate in Telugu
         if: env.NARRATE == 'true'
         env:
