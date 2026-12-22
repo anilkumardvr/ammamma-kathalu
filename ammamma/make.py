@@ -75,7 +75,7 @@ def voice():
     wavfile.write(data/'narration.wav',sr,(y/np.max(np.abs(y))*28000).astype(np.int16))
     (data/'lines.json').write_text(json.dumps(dict(duration=len(y)/sr,lines=lines)))
 
-def score():
+def score(cuts):
     sr=44100
     y=np.zeros(sr*50)
     chords=[[50,57,61,66,69],[47,54,57,62,66],[43,50,57,59,66],[45,52,59,61,64]]
@@ -89,7 +89,34 @@ def score():
             env=(1-np.exp(-t*(130 if pluck else 5)))*np.exp(-t*(2 if pluck else 1))
             y[start:start+len(t)]+=.044*env*(np.sin(p)+.38*np.sin(p*(2.003 if pluck else 1.002)))
     y[-sr*2:]*=np.linspace(1,0,sr*2)
-    wavfile.write(WORK/'bed.wav',sr,(32767*y).astype(np.int16))
+    return y
+
+def ambience(cuts):
+    """natural night sounds under the music: rain on rain shots, soft wind on mist shots, crickets elsewhere,
+    crossfaded at the shot cuts. Synthesised here, so nothing is downloaded or licensed."""
+    from scipy.signal import butter, sosfilt
+    sr=44100; n=sr*50; rng=np.random.default_rng(story['seed'])
+    white=rng.standard_normal(n)
+    rain=sosfilt(butter(2,[400,7000],'band',fs=sr,output='sos'),white)
+    rain+=0.6*sosfilt(butter(2,1800,'high',fs=sr,output='sos'),white*(rng.random(n)>.9985)*8)   # drops
+    rain/=np.max(np.abs(rain))
+    wind=sosfilt(butter(2,[120,700],'band',fs=sr,output='sos'),white)
+    wind*=.6+.4*np.sin(2*np.pi*np.arange(n)/sr*.13)
+    wind/=np.max(np.abs(wind))
+    t=np.arange(n)/sr
+    chirp=np.sin(2*np.pi*4700*t)*(np.sin(2*np.pi*28*t)>.2)*((t*1.7)%1<.18)          # cricket trills
+    chirp+=.5*np.sin(2*np.pi*5300*t)*(np.sin(2*np.pi*31*t)>.3)*(((t+.47)*1.3)%1<.12)
+    beds={'rain':(rain,.24),'mist':(wind,.12)}
+    y=np.zeros(n); ramp=int(.4*sr)
+    for i,(_,_,effect) in enumerate(shots):
+        a,b=int(cuts[i]/30*sr),int(cuts[i+1]/30*sr)
+        src,gain=beds.get(effect,(chirp,.035))
+        a0,b0=max(0,a-ramp//2),min(n,b+ramp//2)
+        env=np.ones(b0-a0); r=min(ramp,len(env)//2)
+        env[:r]=np.linspace(0,1,r); env[-r:]=np.linspace(1,0,r)
+        y[a0:b0]+=gain*src[a0:b0]*env
+    y[-sr*2:]*=np.linspace(1,0,sr*2)
+    return y
 
 def stamp(frame):
     s,cs=divmod(round(frame*100/30),100)
@@ -124,7 +151,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     for i,(line,_,_) in enumerate(shots):
         ass+=f'Dialogue: 0,{stamp(cuts[i])},{stamp(cuts[i+1])},Caption,,0,0,0,,{{\\fad(120,100)}}{line}\n'
     (WORK/'titles.ass').write_text(ass)
-    score()
+    y=score(cuts)+ambience(cuts)
+    wavfile.write(WORK/'bed.wav',44100,(32767*np.clip(y,-.99,.99)).astype(np.int16))
     run('g++','-O3','-fopenmp',A/'camera.cpp','-o',WORK/'camera')
     args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30',
           '-i','-','-i',str(WORK/'bed.wav')]
@@ -132,14 +160,28 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         args+=['-i',str(WORK/'data/narration.wav'),'-filter_complex',
                f'[2:a]atempo={speed},apad[v];[1:a][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[a]',
                '-map','0:v','-map','[a]']
-    args+=['-vf',f'ass={WORK}/titles.ass,fade=in:d=0.35,fade=out:st=49.4:d=0.6',
+    args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,ass={WORK}/titles.ass,fade=in:d=0.35,fade=out:st=49.4:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',
            '-c:a','aac','-movflags','+faststart','-t','50',str(OUT/'short.mp4')]
+    FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, total stays exactly 1500 frames
     with sp.Popen(args,stdin=sp.PIPE) as enc:
+        tail=[]
         for i,(_,_,effect) in enumerate(shots):
+            n=cuts[i+1]-cuts[i]+(X if i<len(shots)-1 else 0)
             with (WORK/f'{i}.rgb').open('rb') as src:
-                sp.run([str(WORK/'camera'),str(cuts[i+1]-cuts[i]),str(i),effect,str(story['seed'])],
-                       stdin=src,stdout=enc.stdin,check=True)
+                cam=sp.Popen([str(WORK/'camera'),str(n),str(i),effect,str(story['seed'])],stdin=src,stdout=sp.PIPE)
+                new=[]
+                for k in range(n):
+                    fr=cam.stdout.read(FS)
+                    if len(fr)!=FS: sys.exit(f'camera stopped on shot {i+1}')
+                    if k<len(tail):
+                        w=(k+1)/(X+1); w=w*w*(3-2*w)
+                        fr=(np.frombuffer(tail[k],np.uint8)*(1-w)+np.frombuffer(fr,np.uint8)*w).astype(np.uint8).tobytes()
+                    if k>=n-X and i<len(shots)-1: new.append(fr)      # held back, blended into the next shot
+                    else: enc.stdin.write(fr)
+                if cam.wait(): sys.exit(f'camera failed on shot {i+1}')
+            tail=new
+        enc.stdin.close()
     if enc.returncode:
         sys.exit('Encoder failed')
     meta=dict(channel=brand['name'],title=story['title'],duration=50,story=STORY,

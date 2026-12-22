@@ -27,6 +27,12 @@ def post(url, headers, body, label, attempts=1):
                 return reply.read()
         except urllib.error.HTTPError as err:
             message = f'{label}: HTTP {err.code}'
+            try:
+                detail = json.loads(err.read().decode('utf-8','replace')).get('detail')
+                reason = detail.get('status') or detail.get('message') if isinstance(detail, dict) else None
+                if reason: message += f' [{str(reason)[:80]}]'
+            except Exception:
+                pass
             if err.code in (401,403):
                 message += ' (check service permissions)'
             if err.code == 429:
@@ -52,9 +58,10 @@ def draw(prompt, seed):
 
 def narrate(line):
     voice = quote(setting('AMMAMMA_VOICE_ID'),safe='')
+    model = os.environ.get('AMMAMMA_MODEL', 'eleven_v3').strip() or 'eleven_v3'
     audio = post(f'https://api.elevenlabs.io/v1/text-to-speech/{voice}',
                  {'xi-api-key':setting('ELEVENLABS_API_KEY'),'Accept':'audio/mpeg'},
-                 {'text':line,'language_code':'te','model_id':'eleven_v3'},'Narration')
+                 {'text':line,'language_code':'te','model_id':model},'Narration',2)
     pcm = subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-ac','1',
                                    '-ar',str(SR),'-f','f32le','pipe:1'],input=audio)
     x = np.frombuffer(pcm,dtype='<f4')

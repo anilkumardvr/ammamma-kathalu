@@ -11,9 +11,9 @@ on:
       narration:
         description: Use ElevenLabs voice credits (otherwise music and Telugu captions only)
         type: boolean
-        default: false
+        default: true
 permissions:
-  contents: read
+  contents: write      # only to attach the finished video to a private pre-release for phone download
 concurrency:
   group: ammamma-kathalu
   cancel-in-progress: false
@@ -24,10 +24,10 @@ jobs:
     env:
       STORY: ${{ inputs.story }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install renderer
@@ -50,6 +50,7 @@ jobs:
       - name: Narrate in Telugu
         if: inputs.narration
         env:
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
         run: python ammamma/make.py voice
@@ -63,3 +64,11 @@ jobs:
             out/meta.json
           retention-days: 14
           if-no-files-found: error
+      - name: Attach the video to a private pre-release (download on your phone from Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="ammamma-${{ inputs.story }}-${{ github.run_id }}"
+          gh release create "$T" out/short.mp4 out/meta.json --repo "${{ github.repository }}" --prerelease \
+            --title "అమ్మమ్మ కథలు · ${{ inputs.story }} · run ${{ github.run_id }}" --notes "Review before sharing. Narration: ${{ inputs.narration }}."
+          echo "Video: Releases → $T" >> "$GITHUB_STEP_SUMMARY"
