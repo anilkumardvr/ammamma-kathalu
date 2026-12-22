@@ -5,7 +5,7 @@
 name: Ammamma Kathalu daily story
 on:
   schedule:
-    - cron: "13 6 * * *"         # 06:13 UTC = 1:13 am Toronto, 11:43 am India: the story waits for ChatGPT's pictures
+    - cron: "13 6 * * 1,3,5"     # Mon, Wed, Fri 06:13 UTC = 1:13 am Toronto, 11:43 am India (three a week keeps the free voice credits enough)
   workflow_dispatch:
     inputs:
       story_id:
