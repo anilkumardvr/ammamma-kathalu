@@ -1,0 +1,9 @@
+# Scheduled runs take the first story here that has not been made (or posted) yet.
+# To add one: save ammamma/stories/NAME.yaml, then add NAME below.
+- fireflies
+- seed
+- crow
+- lion
+- axe
+- pigeons
+- tortoise

@@ -1,0 +1,25 @@
+title: "పావురాల ఐకమత్యం"
+seed: 6431
+world: "Open Telugu countryside with paddy fields, tamarind trees and blue hills. The pigeons are soft grey with green necks. The pigeon king is larger and white. The mouse is small and brown."
+shots:
+  - ["వలలో చిక్కిన పావురాలు ఎలా తప్పించుకున్నాయో తెలుసా?", "Grey pigeons looking up through a rope net, dramatic close view", mist]
+  - ["ఒక ఉదయం పావురాల గుంపు ఆకాశంలో ఎగురుతోంది.", "Flock of grey pigeons flying over paddy fields at sunrise", flight]
+  - ["కింద నేల మీద బోలెడు బియ్యపు గింజలు కనిపించాయి.", "White rice grains scattered on red earth beneath a tamarind tree", glow]
+  - ["తినడానికి దిగగానే అన్నీ వలలో చిక్కుకుపోయాయి!", "Pigeons fluttering under a wide rope net on the ground", mist]
+  - ["అటు వేటగాడు వస్తున్నాడు! పావురాలు భయపడిపోయాయి.", "Distant hunter with a turban walking through trees, pigeons in the foreground", mist]
+  - ["భయపడకండి, అందరం ఒకేసారి ఎగురుదాం అంది పావురాల రాజు.", "White pigeon king speaking bravely to grey pigeons under a net", glow]
+  - ["ఒకటి, రెండు, మూడు! వలతో సహా అన్నీ పైకి ఎగిరాయి!", "Flock of pigeons lifting a whole rope net into the sky, epic low angle", flight]
+  - ["వేటగాడు నోరు తెరిచి అలా చూస్తూ ఉండిపోయాడు.", "Astonished hunter with a turban staring up at the sky, mouth open", mist]
+  - ["నేస్తం ఎలుక వచ్చి వల తాళ్ళన్నీ కొరికేసింది.", "Small brown mouse chewing a rope net as pigeons watch hopefully", glow]
+  - ["కలిసి ఉంటే ఎంత కష్టమైనా గెలవచ్చు బంగారాలూ!", "Free pigeons soaring together across a golden sunset sky", flight]
+english:
+  - "Do you know how the trapped pigeons escaped?"
+  - "One morning a flock of pigeons was flying by."
+  - "Below, they saw lots of rice on the ground."
+  - "The moment they landed, a net trapped them all!"
+  - "The hunter was coming! The pigeons were terrified."
+  - "Do not fear, said their king. Let us all fly together."
+  - "One, two, three! Up they went, net and all!"
+  - "The hunter just stood there with his mouth open."
+  - "Their friend the mouse chewed through the ropes."
+  - "Together we can beat any trouble, dears!"

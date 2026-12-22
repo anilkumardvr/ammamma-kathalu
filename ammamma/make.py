@@ -1,5 +1,5 @@
 """Run from repository root. No publishing or Git operations."""
-import json, os, subprocess as sp, sys
+import json, os, re, subprocess as sp, sys
 import providers
 from pathlib import Path
 import numpy as np
@@ -8,12 +8,12 @@ from scipy.io import wavfile
 
 A = Path('ammamma')
 OUT = Path('out')
-WORK = Path('ak-work') / os.getenv('STORY','fireflies')
 STORY = os.getenv('STORY', 'fireflies')
-if STORY not in ('fireflies','seed'):
+if not re.fullmatch(r'[a-z0-9_-]{1,40}',STORY) or not (A/'stories'/f'{STORY}.yaml').is_file():
     sys.exit('Unknown story')
+WORK = Path('ak-work') / STORY
 brand = yaml.safe_load((A/'brand.yaml').read_text())
-story = yaml.safe_load((A/f'{STORY}.yaml').read_text())
+story = yaml.safe_load((A/'stories'/f'{STORY}.yaml').read_text())
 shots = story['shots']
 if len(shots)!=10 or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
     sys.exit('Expected ten narrated shots with supported effects')

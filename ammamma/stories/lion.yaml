@@ -1,0 +1,25 @@
+title: "సింహం, చిట్టెలుక"
+seed: 6217
+world: "A lush golden Indian forest of banyan and teak. The lion is huge with a thick amber mane. The mouse is tiny and brown with big round ears."
+shots:
+  - ["ఇంత చిన్న ఎలుక అంత పెద్ద సింహాన్ని కాపాడగలదా?", "A tiny brown mouse standing before a huge lion, dramatic scale contrast", glow]
+  - ["ఒక మధ్యాహ్నం అడవిలో సింహం హాయిగా నిద్రపోతోంది.", "Lion asleep under a banyan tree in dappled afternoon light", mist]
+  - ["ఆడుకుంటూ వచ్చిన చిట్టెలుక దాని ముక్కు మీదికెక్కింది!", "Playful tiny mouse standing on the nose of a sleeping lion", glow]
+  - ["సింహం కళ్ళు తెరిచి ఎలుకను పంజాలో పట్టుకుంది.", "Lion awake, holding a startled tiny mouse gently in its big paw", mist]
+  - ["నన్ను వదిలేయండి, ఎప్పుడైనా సాయం చేస్తానంది ఎలుక.", "Close view of a tiny mouse pleading with joined paws on a lion paw", glow]
+  - ["సింహం పకపకా నవ్వి, సరే పో అని వదిలేసింది.", "Lion laughing warmly as a tiny mouse scampers away through grass", mist]
+  - ["కొన్నాళ్ళకు సింహం వేటగాడి వలలో చిక్కుకుంది.", "Worried lion tangled in a rope net between trees at dusk", mist]
+  - ["గర్జన విని పరుగున వచ్చిన ఎలుక వలను కొరికేసింది!", "Tiny determined mouse chewing through a thick rope net", glow]
+  - ["సింహం బయటపడి, నువ్వే నా నిజమైన నేస్తం అంది.", "Lion bowing its head to touch noses with a tiny mouse in moonlight", swarm]
+  - ["చిన్నవాళ్ళని ఎప్పుడూ తక్కువగా చూడకండి బంగారాలూ!", "Tiny mouse sitting proudly on the head of a lion at golden sunrise", glow]
+english:
+  - "Could such a tiny mouse save such a big lion?"
+  - "One afternoon a lion was fast asleep in the forest."
+  - "A playful little mouse climbed onto its nose!"
+  - "The lion woke and caught the mouse in its paw."
+  - "Let me go, said the mouse, and I will help you someday."
+  - "The lion laughed out loud and let it go."
+  - "Some days later the lion was caught in a net."
+  - "The mouse heard its roar, ran over and bit through the net!"
+  - "Free again, the lion said, you are my true friend."
+  - "Never look down on someone small, dears!"
