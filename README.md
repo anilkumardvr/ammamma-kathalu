@@ -39,3 +39,14 @@ python ammamma/make.py verify
 ```
 
 For a music-only render run preview instead of voice and render. The renderer fails on unusable audio or unsafe tempo changes rather than trimming words. It uses moving camera shots, illuminated particles, mist and rain over individual illustrations. It does not animate facial expressions or guarantee consistency between generated frames.
+
+## Daily Vikram–Betaal stories (ChatGPT pictures)
+
+1. **Ammamma Kathalu daily story** (every day 06:13 UTC): Claude writes the next tale from `ammamma/tales.yml` into
+   `ammamma/stories/<id>.yaml` and the ten picture prompts into `ammamma/art/<id>/PROMPT.md`, and adds the id to
+   `ammamma/waiting.txt`. Needs the secret `CLAUDE_CODE_OAUTH_TOKEN`.
+2. **ChatGPT agent** (a scheduled task in ChatGPT): takes the first id in `ammamma/waiting.txt`, draws the ten pictures
+   from its `PROMPT.md` and uploads them as `01.png` … `10.png` into `ammamma/art/<id>/` in ONE commit.
+3. **Ammamma Kathalu render** starts by itself on that upload: narration (ElevenLabs, with a balance check first),
+   animation, the spoken "follow for more stories" goodbye, checks, and a private pre-release under Releases.
+   The id moves from `waiting.txt` to `done.txt`. You can also run it by hand with a story id.

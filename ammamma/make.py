@@ -36,7 +36,10 @@ def art():
     for i,(_,scene,_) in enumerate(shots):
         prompt = ' '.join([scene+'.',brand['look'], 'Continuity reference, only include characters named in shot:',story['world']])
         print(f'Illustration {i+1}/10', flush=True)
-        local = A/'art'/STORY/f'{i+1:02}.png'
+        local = next((A/'art'/STORY/f'{i+1:02}{e}' for e in ('.png','.jpg','.jpeg','.webp') if (A/'art'/STORY/f'{i+1:02}{e}').exists()),
+                     A/'art'/STORY/f'{i+1:02}.png')
+        if os.getenv('ART_SOURCE')=='chatgpt' and not local.exists():
+            sys.exit(f'Picture {i+1:02} for {STORY} is not in ammamma/art/{STORY}/ yet (ChatGPT uploads them).')
         # Frame the individual film shots from the bundled production sheets.
         if STORY=='fireflies' and not local.exists():
             sheet=local.parent/('opening.png' if i<6 else 'ending.png')
@@ -50,7 +53,7 @@ def art():
         data = local.read_bytes() if local.exists() else providers.draw(prompt,story['seed'],short=f"{scene}. {story['world'][:300]}")
         if not data:
             sys.exit('Empty illustration')
-        src = WORK/f'{i}.png'
+        src = WORK/f'{i}{local.suffix if local.exists() else ".png"}'
         src.write_bytes(data)
         ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
            '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
@@ -242,5 +245,26 @@ def credits():
     print(f'ElevenLabs: {left} characters left, this story needs about {need}')
     if left<need: sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed). No voice was made.')
 
+def prompts():
+    """ammamma/art/<id>/PROMPT.md: the ten picture prompts the ChatGPT agent draws from"""
+    d=A/'art'/STORY; d.mkdir(parents=True, exist_ok=True)
+    out=[f"# {story['title']} ({STORY})", '',
+         'Draw TEN separate vertical pictures, 1024x1536 (portrait 2:3), one per shot below, in the SAME conversation so',
+         'the characters stay identical in every picture. Save them as 01.png ... 10.png.', '',
+         '**Look (every picture):** ' + brand['look'].replace('\n',' '), '',
+         '**Characters and world (keep them exactly like this):** ' + story['world'].replace('\n',' '), '',
+         'No text, letters, captions, logos or watermarks in any picture. Keep the lower quarter calm (subtitles go there).',
+         'Family-friendly: nothing scary. Betaal is friendly and funny, never frightening.', '']
+    for i,(_,scene,_) in enumerate(shots):
+        out.append(f'{i+1:02}. {scene}')
+    (d/'PROMPT.md').write_text('\n'.join(out)+'\n', encoding='utf-8')
+    print(d/'PROMPT.md')
+
+def ready():
+    """exit 0 when all ten pictures are uploaded"""
+    have=[i for i in range(1,11) if any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
+    print(f'{STORY}: {len(have)} of 10 pictures')
+    sys.exit(0 if len(have)==10 else 3)
+
 if __name__=='__main__':
-    {'check':check,'credits':credits,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()
+    {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()
