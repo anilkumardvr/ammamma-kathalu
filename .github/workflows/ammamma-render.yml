@@ -3,7 +3,7 @@
 #   plan draws the ten pictures through Codex.
 # - By upload: it also starts when ten pictures are pushed to ammamma/art/<id>/.
 # Then Ammamma narrates, the video is animated, checked (exactly 50 s, 1500 frames) and attached to a private
-# pre-release. Automatic runs post it to Instagram only when the variable AMMAMMA_POST is "on".
+# pre-release with its thumbnail. The owner is told, and the peak-hour workflow posts it (variable AMMAMMA_POST).
 name: Ammamma Kathalu render
 on:
   push:
@@ -20,6 +20,7 @@ on:
         default: ""
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: ammamma-kathalu
   cancel-in-progress: false
@@ -40,8 +41,10 @@ jobs:
         id: pick
         env:
           IN_ID: ${{ github.event.inputs.story_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git pull -q --rebase || true
+          if [ -z "$IN_ID" ] && ! python ammamma/publish.py needed; then exit 0; fi      # one new video a day
           ids="$IN_ID"; [ -n "$ids" ] || ids=$(cat ammamma/waiting.txt 2>/dev/null)
           for id in $ids; do
             grep -qx "$id" ammamma/done.txt 2>/dev/null && [ -z "$IN_ID" ] && continue
@@ -97,7 +100,7 @@ jobs:
       - name: Animate, mix and validate 1500 frames
         if: steps.pick.outputs.id
         env: { STORY: "${{ steps.pick.outputs.id }}" }
-        run: python ammamma/make.py render
+        run: python ammamma/make.py render && python ammamma/make.py cover
       - uses: actions/upload-artifact@v4
         if: steps.pick.outputs.id
         with:
@@ -105,6 +108,7 @@ jobs:
           path: |
             out/short.mp4
             out/meta.json
+            out/cover.jpg
           retention-days: 14
       - name: Attach the video to a private pre-release
         if: steps.pick.outputs.id
@@ -113,10 +117,10 @@ jobs:
           ID: ${{ steps.pick.outputs.id }}
         run: |
           T="ammamma-$ID-${{ github.run_id }}"
-          echo "TAG=$T" >> "$GITHUB_ENV"
-          TITLE=$(python -c "import json;print(json.load(open('out/meta.json'))['title'])")
-          gh release create "$T" out/short.mp4 out/meta.json --repo "${{ github.repository }}" --prerelease \
-            --title "అమ్మమ్మ కథలు · $TITLE" --notes "Daily story $ID. Review before sharing."
+          TITLE=$(python -c "import json;m=json.load(open('out/meta.json'));print(m['title']+(' · '+m['label'] if m.get('label') else ''))")
+          { echo "TAG=$T"; echo "TITLE=$TITLE"; } >> "$GITHUB_ENV"
+          gh release create "$T" out/short.mp4 out/meta.json out/cover.jpg --repo "${{ github.repository }}" --prerelease \
+            --title "అమ్మమ్మ కథలు · $TITLE" --notes "Daily story $ID."
           { echo "## 🎬 $TITLE"; echo "Video: Releases → $T"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Mark it done
         if: steps.pick.outputs.id
@@ -132,9 +136,11 @@ jobs:
             git commit -qm "Story rendered: $ID" || break
             git push -q && break; sleep 5
           done
-      - name: Post to Instagram (automatic runs, once AMMAMMA_POST is on)
-        if: steps.pick.outputs.id && github.event_name == 'workflow_run' && vars.AMMAMMA_POST == 'on'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
-        run: python ammamma/publish.py post "$TAG"
+      - name: Put it in line for the peak hour and tell the owner
+        if: steps.pick.outputs.id && (github.event_name != 'workflow_dispatch' || github.event.inputs.story_id == '') && vars.AMMAMMA_POST == 'on'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python ammamma/publish.py ready "$TAG"
+      - name: Tell the owner when it failed
+        if: failure() && github.event_name != 'workflow_dispatch'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python ammamma/publish.py problem "Today's video could not be made (it is tried up to three times a day)"

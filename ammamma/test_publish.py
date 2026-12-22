@@ -1,55 +1,85 @@
-import json, os, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 import yaml
 sys.path.insert(0,'ammamma')
-import publish as p
+import plan, publish as p
 
 class Stories(unittest.TestCase):
     def test_every_story_has_a_valid_caption(self):
         for f in Path('ammamma/stories').glob('*.yaml'):
             s=yaml.safe_load(f.read_text())
             self.assertEqual((len(s['shots']),len(s['english'])),(10,10),f.name)
-            self.assertLessEqual(len(p.caption(dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english']))),2200)
+            m=dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english'])
+            self.assertLessEqual(len(p.caption(m)),2200)
+            self.assertNotIn('రేపు!',p.caption(m))
+            self.assertIn('రేపు!',p.caption({**m,'part':[1,2],'label':'x'})); self.assertNotIn('రేపు!',p.caption({**m,'part':[2,2],'label':'x'}))
     def test_release_names(self):
         self.assertEqual(p.story_of('ammamma-betaal-01-delicate-queens-123'),'betaal-01-delicate-queens')
         self.assertFalse(p.story_of('other-1'))
+    def test_plan(self):
+        with tempfile.TemporaryDirectory() as d:
+            a=Path(d); (a/'stories').mkdir()
+            (a/'tales.yml').write_text('tales: [{id: a, kind: k, hint: h}, {id: b, kind: k, hint: h}]')
+            with mock.patch.multiple(plan,A=a,STORIES=a/'stories'):
+                self.assertEqual(plan.pick()['id'],'a')
+                for n in ('a-p1','a-p2'): (a/f'stories/{n}.yaml').write_text('')
+                self.assertEqual(plan.files('a'),['a-p1','a-p2']); self.assertEqual(plan.pick()['id'],'b')
+                (a/'waiting.txt').write_text('a-p1\na-p2\n'); (a/'done.txt').write_text('a-p1\n'); self.assertIsNone(plan.pick())
+                (a/'done.txt').write_text('a-p1\na-p2\n'); (a/'stories/b.yaml').write_text(''); self.assertTrue(plan.pick()['id'].startswith('betaal-2'))
 
-class Post(unittest.TestCase):
-    def go(self, body='', narrated=True, fail=None, name='ammammakathaluworld'):
-        log=[]
-        def gh(*a):
-            log.append(a[:2]+(a[-1],))
-            if a[1]=='view': return json.dumps(dict(body=body))
-            if a[1]=='download':
-                Path('publish/meta.json').write_text(json.dumps(dict(title='t',script=['x'],english=['y'],narrated=narrated)))
-            return ''
-        def call(url,data=None,headers=None,label=''):
-            log.append(label)
-            if label==fail: sys.exit('failed')
-            if label=='Account': return dict(data=[dict(id='1'),dict(instagram_business_account=dict(id='9',username=name))])
-            return dict(id='7',status_code='FINISHED')
-        env=dict(INSTAGRAM_TOKEN='x',GITHUB_REPOSITORY='o/r')
+class Fake:
+    """an in-memory GitHub and Instagram"""
+    def __init__(self,rels,name='ammammakathaluworld',narrated=True,fail=None,closed=()):
+        self.rels={t:b for t,b in rels}; self.name,self.narrated,self.fail,self.closed=name,narrated,fail,closed; self.log=[]
+    def gh(self,*a):
+        if a[0]=='api': return json.dumps([[dict(tag_name=t,body=b,created_at=str(i)) for i,(t,b) in enumerate(self.rels.items())]])
+        if a[:2]==('release','view'): return json.dumps(dict(body=self.rels[a[2]]))
+        if a[:2]==('release','edit'): self.rels[a[2]]=a[-1]
+        if a[:2]==('release','download'): Path('publish/meta.json').write_text(json.dumps(dict(title='t',script=['x'],english=['y'],narrated=self.narrated)))
+        if a[0]=='issue': self.log.append(a[1])
+        if a[:2]==('issue','create'): return 'https://github.com/o/r/issues/7\n'
+        if a[:2]==('issue','view'): return json.dumps(dict(state='CLOSED' if a[2] in self.closed else 'OPEN'))
+        return ''
+    def call(self,url,data=None,headers=None,label=''):
+        self.log.append(label)
+        if label==self.fail: sys.exit('failed')
+        if label=='Account': return dict(data=[dict(id='1'),dict(instagram_business_account=dict(id='9',username=self.name))])
+        return dict(id='77',status_code='FINISHED',permalink='https://i/x')
+    def run(self,f,*a,**k):
         old=os.getcwd()
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,env), mock.patch.object(p,'gh',gh), mock.patch.object(p,'call',call), mock.patch.object(p,'link',lambda *a:'https://x'):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,dict(INSTAGRAM_TOKEN='x',GITHUB_REPOSITORY='o/r')), \
+             mock.patch.object(p,'gh',self.gh), mock.patch.object(p,'call',self.call), mock.patch.object(p,'link',lambda *a:'https://x'):
             os.chdir(d)
-            try: p.post('ammamma-a-1'); ok=True
-            except SystemExit: ok=False
+            try: f(*a,**k); return True
+            except SystemExit: return False
             finally: os.chdir(old)
-        return ok,log
-    def test_success_order(self):
-        ok,log=self.go(); self.assertTrue(ok)
-        self.assertEqual([x for x in log if isinstance(x,str)],['Account','Create','Status','Publish'])
-        self.assertIn(p.POSTED,log[-1][2])
+
+A,B='ammamma-a-1','ammamma-b-2'
+class Post(unittest.TestCase):
+    def test_success(self):
+        f=Fake([(A,'n')]); self.assertTrue(f.run(p.post,A))
+        self.assertEqual(f.log,['Account','Create','Status','Publish','Link','create']); self.assertIn(f'{p.POSTED} 77 {p.today()}',f.rels[A])
     def test_never_twice(self):
         for b in (p.STARTED,p.POSTED+' 1'):
-            ok,log=self.go(b); self.assertFalse(ok); self.assertNotIn('Create',log)
+            f=Fake([(A,b)]); self.assertFalse(f.run(p.post,A)); self.assertNotIn('Create',f.log)
     def test_lost_reply_stays_marked(self):
-        ok,log=self.go(fail='Publish'); self.assertFalse(ok)
-        self.assertIn(p.STARTED,[x for x in log if isinstance(x,tuple)][-1][2])
-    def test_other_account_refused(self):
-        ok,log=self.go(name='meekutelusaworld'); self.assertFalse(ok); self.assertNotIn('Create',log)
-    def test_silent_preview_not_posted(self):
-        self.assertFalse(self.go(narrated=False)[0])
+        f=Fake([(A,p.READY)],fail='Publish'); self.assertFalse(f.run(p.post,A)); self.assertEqual(p.state(f.rels[A]),'started')
+    def test_try_posts_nothing(self):
+        f=Fake([(A,'n')]); self.assertTrue(f.run(p.post,A,live=False)); self.assertNotIn('Publish',f.log); self.assertEqual(f.rels[A],'n')
+    def test_refusals(self):
+        for k in (dict(narrated=False),dict(name='meekutelusaworld')):
+            f=Fake([(A,'n')],**k); self.assertFalse(f.run(p.post,A)); self.assertNotIn('Create',f.log)
+
+class Daily(unittest.TestCase):
+    def test_ready_then_one_a_day_in_order(self):
+        f=Fake([(A,'n'),(B,'n')])
+        f.run(p.ready,A); f.run(p.ready,B); self.assertEqual(p.notice(f.rels[A]),'7')
+        self.assertTrue(f.run(p.due)); self.assertEqual((p.state(f.rels[A]),p.state(f.rels[B])),('posted','ready')); self.assertIn('close',f.log)
+        n=f.log.count('Publish'); f.run(p.due); self.assertEqual(f.log.count('Publish'),n)
+    def test_closing_the_notice_holds_it(self):
+        f=Fake([(A,'n')],closed=('7',)); f.run(p.ready,A); f.run(p.due); self.assertEqual(p.state(f.rels[A]),'held'); self.assertNotIn('Create',f.log)
+    def test_empty_line_reported_once(self):
+        f=Fake([(A,'n')]); f.run(p.due); self.assertEqual(f.log,[]); f.run(p.due,True); self.assertEqual(f.log,['create'])
 
 if __name__=='__main__': unittest.main()

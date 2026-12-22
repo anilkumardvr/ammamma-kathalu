@@ -1,28 +1,89 @@
 """Instagram publishing.
 
   python ammamma/publish.py post TAG      post the video of a release to Instagram
+  python ammamma/publish.py try TAG       let Instagram fetch and check it, without posting
+  python ammamma/publish.py ready TAG     put a new video in line and tell the owner
+  python ammamma/publish.py due [last]    peak hour: post the next video in line, at most one a day
+  python ammamma/publish.py needed        exit 0 when today still needs a new video
+  python ammamma/publish.py problem TEXT  tell the owner that something failed
 
 State lives in this repository's private releases, so automation makes no commits.
 Instagram fetches the video from GitHub's short-lived signed link. (Meta's direct upload gives up on
 videos of this length with ProcessingFailedError.) Tokens and links are never printed.
 """
-import json, os, re, subprocess as sp, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, re, subprocess as sp, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 API = 'v27.0'
 CHANNEL = 'ammammakathaluworld'
 STARTED, POSTED = 'instagram: started', 'instagram: posted'
+READY, HELD = 'instagram: ready', 'instagram: held'
+OWNER = 'anilkumardvr'
 TAGS = '#అమ్మమ్మకథలు #తెలుగుకథలు #AmmammaKathalu #TeluguStories #MoralStories #TeluguKids #BedtimeStories'
 
 def gh(*a):
     return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
+
+def today():
+    """the date in India, where the viewers are"""
+    return (datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=5,minutes=30)).date().isoformat()
+
+def releases():
+    pages = json.loads(gh('api','--paginate','--slurp',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100"))
+    return sorted((r for page in pages for r in page if story_of(r['tag_name'])),key=lambda r:r['created_at'])
+
+def state(notes):
+    m = re.search(r'^instagram: (\w+)',notes or '',re.M)
+    return m[1] if m else None
+
+def set_state(tag, line):
+    """replace the one "instagram:" line of a release"""
+    repo = os.environ['GITHUB_REPOSITORY']
+    body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
+    body = re.sub(r'\n*^instagram: .*$','',body,flags=re.M).rstrip()
+    gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\n\n{line}')
+
+def in_line(rels): return [r for r in rels if state(r['body'])=='ready']
+def posted_today(rels): return any(re.search(rf'^{POSTED} \d+ {today()}',r['body'] or '',re.M) for r in rels)
+
+def tell(title, text, number=None):
+    """GitHub e-mails (and pushes to its phone app) every issue or comment that names the owner"""
+    repo, text = os.environ['GITHUB_REPOSITORY'], f'@{OWNER} {text}'
+    if number: gh('issue','comment',str(number),'--repo',repo,'--body',text); return number
+    return gh('issue','create','--repo',repo,'--title',title,'--body',text).strip().rsplit('/',1)[-1]
+
+def notice(body):
+    m = re.search(r'^notice: #(\d+)',body or '',re.M)
+    return m and m[1]
+
+def ready(tag):
+    repo, title = os.environ['GITHUB_REPOSITORY'], os.environ.get('TITLE',tag)
+    n = tell(f'🎬 Ready: {title}',f"today's story is ready.\n\n**{title}**\n\n▶️ Watch it and see the thumbnail: https://github.com/{repo}/releases/tag/{tag}\n\n"
+             'It goes to Instagram by itself at about **8 pm India time**. To stop it, close this issue before then.')
+    body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
+    gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\nnotice: #{n}\n\n{READY}')
+    print('In line for the peak hour')
+
+def due(last=False):
+    rels = releases()
+    if posted_today(rels): print('Already posted today'); return
+    line = in_line(rels)
+    if not line:
+        if last: tell('⚠️ No story was posted today','no finished video was in line at the peak hour. The pipeline tries again tomorrow.')
+        print('Nothing in line'); return
+    r = line[0]; n = notice(r['body'])
+    if n and json.loads(gh('issue','view',n,'--repo',os.environ['GITHUB_REPOSITORY'],'--json','state'))['state']=='CLOSED':
+        set_state(r['tag_name'],HELD); print('Held: its notice was closed'); return
+    post(r['tag_name'])
 
 def story_of(tag):
     m = re.fullmatch(r'ammamma-([a-z0-9_-]+)-\d+',tag)
     return m and m[1]
 
 def caption(meta):
-    return f"{meta['title']} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\nమరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{TAGS}"
+    part = f" · {meta['label']}" if meta.get('label') else ''
+    more = '⏳ మిగతా కథ రేపు! ' if meta.get('part') and meta['part'][0]<meta['part'][1] else ''
+    return f"{meta['title']}{part} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\n{more}మరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{TAGS}"
 
 def call(url, data=None, headers=None, label='Instagram'):
     auth = {'Authorization':'Bearer '+os.environ['INSTAGRAM_TOKEN']}
@@ -52,12 +113,14 @@ def account(base):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**k): return None
 
-def link(repo, tag):
+def link(repo, tag, name='short.mp4'):
     """GitHub's signed link to the release video. It works without a login for a few minutes, so Instagram can fetch the
     file while the repository stays private. It is never printed."""
     assets = json.loads(gh('api',f'repos/{repo}/releases/tags/{tag}'))['assets']
-    asset = next((a for a in assets if a['name']=='short.mp4'),None)
-    if not asset: sys.exit('This release has no video')
+    asset = next((a for a in assets if a['name']==name),None)
+    if not asset:
+        if name!='short.mp4': return None
+        sys.exit('This release has no video')
     req = urllib.request.Request(asset['url'],headers={'Accept':'application/octet-stream','Authorization':'Bearer '+os.environ['GH_TOKEN']})
     try: urllib.request.build_opener(NoRedirect).open(req,timeout=60)
     except urllib.error.HTTPError as e:
@@ -65,12 +128,12 @@ def link(repo, tag):
         sys.exit(f'GitHub: HTTP {e.code} for the video link')
     sys.exit('GitHub gave no link for the video')
 
-def post(tag):
+def post(tag, live=True):
     if not os.getenv('INSTAGRAM_TOKEN','').strip(): sys.exit('Missing repository setting INSTAGRAM_TOKEN')
     if not story_of(tag): sys.exit('Not a story release')
     repo = os.environ['GITHUB_REPOSITORY']
     body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
-    if STARTED in body or POSTED in body:
+    if live and state(body) in ('started','posted'):
         sys.exit('This video was already posted or attempted. Check Instagram. To retry, remove the "instagram:" line from the release notes.')
     out = Path('publish'); out.mkdir(exist_ok=True)
     gh('release','download',tag,'--repo',repo,'--dir',str(out),'--clobber','-p','meta.json')
@@ -78,20 +141,38 @@ def post(tag):
     if not meta['narrated']: sys.exit('This video has no narration, so it will not be posted.')
     base = f'https://graph.facebook.com/{API}'
     user = account(base)
-    form = urllib.parse.urlencode(dict(media_type='REELS',video_url=link(repo,tag),caption=caption(meta),share_to_feed='true')).encode()
+    fields = dict(media_type='REELS',video_url=link(repo,tag),caption=caption(meta),share_to_feed='true')
+    thumb = link(repo,tag,'cover.jpg')
+    fields.update(dict(cover_url=thumb) if thumb else dict(thumb_offset='1500'))
+    form = urllib.parse.urlencode(fields).encode()
     box = call(f'{base}/{user}/media',form,label='Create')['id']
     for _ in range(20):
         reply = call(f'{base}/{box}?fields=status_code,status',label='Status')
-        state = reply['status_code']
-        if state=='FINISHED': break
-        if state in ('ERROR','EXPIRED'): sys.exit(f"Instagram could not process the video: {str(reply.get('status'))[:200]}")
+        phase = reply['status_code']
+        if phase=='FINISHED': break
+        if phase in ('ERROR','EXPIRED'): sys.exit(f"Instagram could not process the video: {str(reply.get('status'))[:200]}")
         time.sleep(30)
     else: sys.exit('Instagram is still processing the video. Nothing was posted.')
+    if not live: print('Instagram accepts the video and its thumbnail. Nothing was posted.'); return
     # Mark first: a lost reply must never lead to the same story being posted twice.
-    gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\n\n{STARTED}')
+    set_state(tag,STARTED)
     media = call(f'{base}/{user}/media_publish',urllib.parse.urlencode({'creation_id':box}).encode(),label='Publish')['id']
-    gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\n\n{POSTED} {media}')
+    set_state(tag,f'{POSTED} {media} {today()}')
     print('Posted to Instagram')
+    try: where = call(f'{base}/{media}?fields=permalink',label='Link')['permalink']
+    except SystemExit: where = f'https://www.instagram.com/{CHANNEL}/'
+    n = notice(body)
+    tell(f"✅ Posted: {meta['title']}",f"today's story is live on Instagram ({CHANNEL}): {where}",n)
+    if n: gh('issue','close',n,'--repo',repo)
 
 if __name__=='__main__':
-    {'post':lambda:post(sys.argv[2])}[sys.argv[1]]()
+    what, rest = sys.argv[1], sys.argv[2:]
+    if what=='post': post(rest[0])
+    elif what=='try': post(rest[0],live=False)
+    elif what=='ready': ready(rest[0])
+    elif what=='due': due(rest==['last'])
+    elif what=='needed':
+        rels = releases()
+        if in_line(rels) or posted_today(rels): sys.exit('Today already has its video')
+    elif what=='problem': tell('⚠️ '+rest[0],f"{rest[0]}. Details: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}")
+    else: sys.exit('Unknown command')

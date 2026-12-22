@@ -7,7 +7,7 @@ draws, voices, renders and publishes it. Nobody is watching: never ask questions
 ## What to write
 The prompt gives a story `id`, its `kind` and a `hint` from `ammamma/tales.yml`. Write `ammamma/stories/<id>.yaml`
 (UTF-8) in exactly the shape of `ammamma/fireflies.yaml`, then run `STORY=<id> python ammamma/make.py check` and fix
-it until it prints OK. Do not edit any other file. Do not commit, push or call any voice or image service.
+it until it prints OK. Do not edit any existing file. Do not commit, push or call any voice or image service.
 
 ```yaml
 title: <short Telugu title, curious, max 40 characters>
@@ -20,9 +20,33 @@ shots:            # exactly ten: [Telugu line, English scene for the illustrator
   - ["<Telugu>", "<scene>", glow]
 english:          # exactly ten, the natural English meaning of each Telugu line
   - <English>
+cover: <one English line: the thumbnail picture, see Thumbnail>
 sounds:           # two to four real sound effects, {shot number: what is heard, English}
   2: "Footsteps on dry leaves in a night forest, a distant owl"
 ```
+
+## Never repeat a story
+Before writing, read the titles, morals and shots of every file in `ammamma/stories/` and every hint in
+`ammamma/tales.yml`. The new tale needs a different plot, different characters, a different riddle and a different
+moral. Vary the first line, the setting and the jokes too. The check rejects stories that are too close.
+
+## Long tales: parts
+Most tales fit one video. When a tale is truly long (it needs more than ten shots, about a minute, to be told well), do
+not squeeze it: write it in 2 to 4 parts, one video a day. Never stretch a short tale into parts.
+- Files: `ammamma/stories/<id>-p1.yaml`, `<id>-p2.yaml`, ... instead of `<id>.yaml`. Each one is a full story file with
+  ten shots, plus `part: [1, 3]` (this part, total parts). Same `world` text in all parts, a different title for each
+  part, and a different `cover`.
+- Part 1: shots 1-2 as in the frame below, then the tale. It stops at the most exciting moment in shot 10.
+- Middle parts: shot 1 recalls yesterday in one line ("నిన్న ... గుర్తుందా బంగారాలూ?"), then the tale goes on and
+  again stops at an exciting moment.
+- Last part: shot 1 recalls, the tale ends, then shots 8-10 of the frame (riddle, answer, moral).
+- Don't write "we continue tomorrow": the workflow adds that spoken line to every part except the last.
+- Run the check for every part.
+
+## Thumbnail
+`cover` is one striking picture for the profile grid: an extreme close-up of the most expressive face or the most
+astonishing object of this tale, in the upper half, with one simple background. The title is printed over the lower
+half, so keep that part calm. No text in the picture. Keep `title` short (under 28 characters is best).
 
 ## The frame (every episode)
 1. Shot 1: Ammamma opens the loop, for example "పిల్లలూ, ఈ రోజు బేతాళుడు విక్రమార్కుడిని ఏం అడిగాడో తెలుసా?"

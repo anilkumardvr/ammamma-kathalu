@@ -1,5 +1,5 @@
 """Run from repository root. No publishing or Git operations."""
-import json, os, subprocess as sp, sys
+import json, os, re, subprocess as sp, sys
 import chatgpt, providers
 from pathlib import Path
 import numpy as np
@@ -20,6 +20,13 @@ story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 # the spoken goodbye: "follow for more stories", one of brand.yaml's cta lines, picked per story so it varies
 CTAS = brand.get('cta') or ['మరిన్ని కథల కోసం అమ్మమ్మ కథలు ఫాలో అవ్వండి!']
 CTA = story.get('cta') or CTAS[sum(map(ord, STORY)) % len(CTAS)]
+# long tales come in parts, one a day: part: [1, 3]
+PART = story.get('part')
+if PART is not None:
+    if not (isinstance(PART,list) and len(PART)==2 and all(isinstance(x,int) for x in PART) and 1<=PART[0]<=PART[1]<=4 and PART[1]>1 and STORY.endswith(f'-p{PART[0]}')):
+        sys.exit('part must be [number, total] with 2 to 4 parts, in a file named <id>-p<number>.yaml')
+    if PART[0]<PART[1]: CTA = brand['continued'][PART[0] % len(brand['continued'])]
+LABEL = ('చివరి భాగం' if PART[0]==PART[1] else ['మొదటి భాగం','రెండో భాగం','మూడో భాగం'][PART[0]-1]) if PART else ''
 shots = story['shots']
 # optional sound effects: {shot number: what is heard}, at most four
 sounds = story.get('sounds') or {}
@@ -61,6 +68,62 @@ def art():
         src.write_bytes(data)
         ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
            '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
+
+def pictures():
+    art()
+    cover_art(os.getenv('ART_SOURCE',''))
+
+def cover_art(source):
+    """the picture behind the thumbnail: its own drawing when there is one, else a strong shot of the story"""
+    own = next((f for e in ('.png','.jpg','.jpeg','.webp') if (f:=A/'art'/STORY/f'cover{e}').exists()),None)
+    data = own.read_bytes() if own else chatgpt.draw(10,story['cover'],story,brand['look'],Path('ak-art')/STORY) if source=='codex' and story.get('cover') else None
+    if data:
+        src = WORK/'cover.src'; src.write_bytes(data)
+        ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920','-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/'cover.rgb')
+    else:
+        (WORK/'cover.rgb').write_bytes((WORK/'3.rgb').read_bytes())
+
+def wrap(title):
+    """one to three lines, as even as possible"""
+    w = title.split(); best = [title]
+    for cuts in [()]+[(i,) for i in range(1,len(w))]+[(i,j) for i in range(1,len(w)) for j in range(i+1,len(w))]:
+        lines = [' '.join(w[x:y]) for x,y in zip((0,)+cuts,cuts+(len(w),))]
+        if len(lines)>1 and max(map(len,best))<=11: break
+        if max(map(len,lines))<max(map(len,best)): best = lines
+    return best
+
+def cover():
+    """out/cover.jpg: the thumbnail. All lettering sits low, inside the middle 3:4 area that the profile grid shows."""
+    px = np.frombuffer((WORK/'cover.rgb').read_bytes(),np.uint8).reshape(1920,1080,3).astype(np.float32)
+    lines = wrap(story['title'])
+    size = int(min(300,940/(.225*max(map(len,lines)))))
+    pitch = int(size*.66); last = 1470; first = last-pitch*(len(lines)-1)
+    top = first-pitch*(1.7 if LABEL else 1)
+    shade = 1-.88*np.clip((np.arange(1920,dtype=np.float32)-top+260)/420,0,1)
+    tint = np.array([42,10,34],np.float32)                 # deep plum, the channel's own colour
+    px = px*shade[:,None,None]+tint*(1-shade)[:,None,None]*.9
+    (WORK/'cover2.rgb').write_bytes(np.clip(px,0,255).astype(np.uint8).tobytes())
+    ass = f"""[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Title,Ramabhadra,{size},&H0055D0FF,&H00FFFFFF,&H00220A2A,&H90000000,0,0,0,0,100,100,0,0,1,12,6,5,0,0,0,1
+Style: Name,Ramabhadra,120,&H00FFFFFF,&H00FFFFFF,&H00220A2A,&H90000000,0,0,0,0,100,100,0,0,1,6,2,5,0,0,0,1
+Style: Part,Noto Sans Telugu,68,&H00220A2A,&H00FFFFFF,&H0055D0FF,&H0055D0FF,-1,0,0,0,100,100,0,0,3,18,0,5,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    say = lambda style,y,text: f'Dialogue: 0,0:00:00.00,0:00:09.00,{style},,0,0,0,,{{\\pos(540,{int(y)})}}{text}\n'
+    for i,line in enumerate(lines):
+        # the Telugu display font has no digits or punctuation: those come from Noto, at a matching height
+        ass += say('Title',first+i*pitch,re.sub(r'[0-9?!.,:;-]+',lambda m:f'{{\\fs{int(size*.55)}}}{m[0]}{{\\fs{size}}}',line))
+    ass += say('Name',1625,brand['name'])
+    if LABEL: ass += say('Part',first-pitch*.98,LABEL)
+    (WORK/'cover.ass').write_text(ass)
+    ff('-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-i',WORK/'cover2.rgb','-vf',f'ass={WORK}/cover.ass:fontsdir={A}/fonts','-frames:v','1','-q:v','2',OUT/'cover.jpg')
+    print('Thumbnail ready')
 
 def voice():
     sr=providers.SR
@@ -209,7 +272,7 @@ Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    ass+=f"Dialogue: 0,0:00:00.00,0:00:50.00,Brand,,0,0,0,,{brand['name']}\n"
+    ass+=f"Dialogue: 0,0:00:00.00,0:00:50.00,Brand,,0,0,0,,{brand['name']}{' · '+LABEL if LABEL else ''}\n"
     for i,(line,_,_) in enumerate(shots):
         end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
         words=lines[i].get('words') if lines else None
@@ -258,6 +321,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               narrated=not preview,frames=cuts,script=[s[0] for s in shots])
     meta["english"]=story["english"]
     meta["cta"]=CTA
+    if PART: meta['part'],meta['label']=PART,LABEL
     for k in ('source','kind','moral'):
         if story.get(k): meta[k]=story[k]
     (OUT/'meta.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2))
@@ -287,6 +351,21 @@ def check():
     if len(story.get('english',[]))!=10: sys.exit('english must have ten lines')
     if bad: sys.exit(f'lines {bad} should be 12-75 characters')
     if not 330<=total<=600: sys.exit(f'{total} Telugu characters in all: keep it between 330 and 600 for 50 seconds')
+    if story.get('kind') and not (isinstance(story.get('cover'),str) and len(story['cover'])>=20):
+        sys.exit('cover is missing: describe the thumbnail picture in one English line')
+    # never the same story twice (the parts of one tale may of course share words)
+    tale=STORY.rsplit('-p',1)[0] if PART else STORY
+    mine=set(' '.join(te[2:9]).split())
+    for f in [*(A/'stories').glob('*.yaml'),A/'fireflies.yaml',A/'seed.yaml']:
+        if f.stem==STORY or (PART and f.stem.rsplit('-p',1)[0]==tale): continue
+        other=yaml.safe_load(f.read_text(encoding='utf-8'))
+        theirs=set(' '.join(x[0] for x in other['shots'][2:9]).split())
+        if other['title'].strip()==story['title'].strip() or len(mine&theirs)>.4*min(len(mine),len(theirs)):
+            sys.exit(f'too close to the earlier story {f.stem}: tell a different tale')
+    if PART:
+        for k in range(1,PART[1]+1):
+            f=A/'stories'/f'{tale}-p{k}.yaml'
+            if not f.is_file() or yaml.safe_load(f.read_text(encoding='utf-8')).get('part')!=[k,PART[1]]: sys.exit(f'{f.name} is missing or has a different part total')
     for k in ('title','seed','world'):
         if not story.get(k): sys.exit(f'missing {k}')
     print(f'OK: {STORY} · {story["title"]} · {total} characters with the goodbye line')
@@ -311,6 +390,7 @@ def prompts():
          'Family-friendly: nothing scary. Betaal is friendly and funny, never frightening.', '']
     for i,(_,scene,_) in enumerate(shots):
         out.append(f'{i+1:02}. {scene}')
+    if story.get('cover'): out.append(f"cover. (save as cover.png) {story['cover']}")
     (d/'PROMPT.md').write_text('\n'.join(out)+'\n', encoding='utf-8')
     print(d/'PROMPT.md')
 
@@ -321,4 +401,4 @@ def ready():
     sys.exit(0 if len(have)==10 else 3)
 
 if __name__=='__main__':
-    {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()
+    {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':pictures,'cover':cover,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()

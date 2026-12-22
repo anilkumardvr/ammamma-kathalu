@@ -40,17 +40,20 @@ python ammamma/make.py verify
 
 For a music-only render run preview instead of voice and render. The renderer fails on unusable audio or unsafe tempo changes rather than trimming words. It uses moving camera shots, illuminated particles, mist and rain over individual illustrations. It does not animate facial expressions or guarantee consistency between generated frames.
 
-## Daily Vikram–Betaal stories (ChatGPT pictures)
+## Daily Vikram–Betaal stories
 
-1. **Ammamma Kathalu daily story** (every day, 06:13 UTC): Claude writes the next tale from `ammamma/tales.yml` into
-   `ammamma/stories/<id>.yaml` and the ten picture prompts into `ammamma/art/<id>/PROMPT.md`, and adds the id to
-   `ammamma/waiting.txt`. Needs the secret `CLAUDE_CODE_OAUTH_TOKEN`.
-2. **Pictures**: with the variable `AMMAMMA_SCHEDULE` set to `on`, your ChatGPT plan draws them through Codex as soon as
-   the story is written: one character sheet, then ten scenes that follow it. Finished pictures are cached, so a rerun
-   continues after a plan limit. You can instead upload `01.png` … `10.png` into `ammamma/art/<id>/` in ONE commit.
-3. **Ammamma Kathalu render** starts by itself in both cases: narration (ElevenLabs, with a balance check first),
-   animation, the spoken "follow for more stories" goodbye, checks, and a private pre-release under Releases.
-   The id moves from `waiting.txt` to `done.txt`. You can also run it by hand with a story id.
+Everything runs by itself, one story a day:
+
+1. **Daily story** (2:53 pm India, second chances at 4:07 and 5:13 pm): Claude writes the next tale from
+   `ammamma/tales.yml`. A long tale becomes 2 to 4 parts, shown on following days. A check rejects repeats.
+2. **Render**: ChatGPT draws the pictures and the thumbnail, Ammamma narrates, and the video is made and saved as a
+   private pre-release. You get a GitHub notice with the link. **Close that notice before 8 pm India time to stop the post.**
+3. **Peak-hour post** (about 8 pm India): the video and its thumbnail go to Instagram, at most one a day, and the notice
+   gets the Instagram link. Problems are reported the same way.
+
+`ammamma/waiting.txt` lists stories still to be made, `ammamma/done.txt` the finished ones. You can also upload your own
+pictures as `01.png` … `10.png` and `cover.png` into `ammamma/art/<id>/`. To check a video with Instagram without
+posting it, run Post an approved video with "Only let Instagram check".
 
 ## ChatGPT sign-in
 
@@ -78,7 +81,7 @@ Sound Effects and Music.
 | Name | Kind | Purpose |
 |---|---|---|
 | AMMAMMA_SCHEDULE | Variable | `on` draws and renders each daily story automatically |
-| AMMAMMA_POST | Variable | `on` also posts those videos to Instagram |
+| AMMAMMA_POST | Variable | `on` posts them to Instagram at the peak hour |
 | CODEX_AUTH_JSON, SECRETS_TOKEN | Secrets | ChatGPT sign-in, see above |
 | INSTAGRAM_TOKEN | Secret | Non-expiring token of the Meta system user "Ammamma Poster" with instagram_basic, instagram_content_publish, pages_read_engagement, pages_show_list and business_management |
 

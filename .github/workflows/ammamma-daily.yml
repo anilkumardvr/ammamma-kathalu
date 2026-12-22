@@ -1,11 +1,14 @@
-# Step 1 of the daily story: Claude writes the next tale from ammamma/tales.yml (rules in CLAUDE.md) and the ten
-# picture prompts (ammamma/art/<id>/PROMPT.md), and adds the id to ammamma/waiting.txt.
-# Step 2: the ChatGPT agent draws the ten pictures and uploads them to ammamma/art/<id>/ (see README).
-# Step 3: that upload starts "Ammamma Kathalu render" (voice, animation, private pre-release).
+# Step 1 of the daily story: Claude writes the next tale from ammamma/tales.yml (rules in CLAUDE.md), in one file or, for a
+# long tale, in 2 to 4 parts, and adds the ids to ammamma/waiting.txt. When a story is already waiting it writes nothing.
+# Step 2: "Ammamma Kathalu render" starts by itself: ChatGPT pictures, voice, video, thumbnail, and a notice to the owner.
+# Step 3: "Ammamma Kathalu peak-hour post" puts it on Instagram at about 8 pm India time.
+# The later start times are second chances: they do nothing when today's video is already there.
 name: Ammamma Kathalu daily story
 on:
   schedule:
-    - cron: "13 6 * * *"         # every day 06:13 UTC = 1:13 am Toronto, 11:43 am India
+    - cron: "23 9 * * *"         # every day 2:53 pm India
+    - cron: "37 10 * * *"        # 4:07 pm India (second chance)
+    - cron: "43 11 * * *"        # 5:13 pm India (third chance)
   workflow_dispatch:
     inputs:
       story_id:
@@ -15,6 +18,7 @@ on:
 permissions:
   contents: write          # commit the written story + done.txt, attach the video to a pre-release
   id-token: write          # claude-code-action
+  issues: write            # tell the owner when it fails
 concurrency:
   group: ammamma-kathalu
   cancel-in-progress: false
@@ -45,51 +49,42 @@ jobs:
         id: pick
         env:
           IN_ID: ${{ github.event.inputs.story_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'EOF' >> "$GITHUB_OUTPUT"
-          import os, datetime, yaml, json
-          from pathlib import Path
-          done = set(Path('ammamma/done.txt').read_text(encoding='utf-8').split()) if Path('ammamma/done.txt').exists() else set()
-          q = yaml.safe_load(open('ammamma/tales.yml', encoding='utf-8'))['tales']
-          want = os.environ.get('IN_ID', '').strip()
-          t = next((x for x in q if x['id'] == want), None) if want else next((x for x in q if x['id'] not in done and not Path(f"ammamma/stories/{x['id']}.yaml").exists()), None)
-          if not t:
-              t = {'id': want or 'betaal-' + datetime.date.today().strftime('%Y%m%d'), 'kind': 'original',
-                   'hint': 'Invent a new original riddle tale with a kind, clear lesson, different from every story in ammamma/stories/.'}
-          print('id=' + t['id']); print('kind=' + t['kind']); print('hint=' + json.dumps(t['hint'], ensure_ascii=False))
-          exists = Path(f"ammamma/stories/{t['id']}.yaml").exists()
-          print('exists=' + ('true' if exists else 'false'))
-          EOF
-          cat "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && ! python ammamma/publish.py needed; then echo "id=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python ammamma/plan.py pick $IN_ID | tee -a "$GITHUB_OUTPUT"
       - name: Claude writes the story
-        if: steps.pick.outputs.exists != 'true'
+        if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
-            Write today's story file. Follow CLAUDE.md exactly.
+            Write today's story (one file, or 2 to 4 part files when the tale is long). Follow CLAUDE.md exactly.
             id: ${{ steps.pick.outputs.id }}
             kind: ${{ steps.pick.outputs.kind }}
             hint: ${{ steps.pick.outputs.hint }}
           claude_args: |
-            --max-turns 60
+            --max-turns 100
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
-      - name: Check the story
-        env: { STORY: "${{ steps.pick.outputs.id }}" }
-        run: python ammamma/make.py check
-      - name: Picture prompts for ChatGPT, and queue it
+      - name: Check the story, write the picture prompts, and queue it
+        if: steps.pick.outputs.id
         env: { ID: "${{ steps.pick.outputs.id }}" }
         run: |
-          STORY="$ID" python ammamma/make.py prompts
+          IDS=$(python ammamma/plan.py files "$ID")
+          for i in $IDS; do STORY="$i" python ammamma/make.py check; done
           touch ammamma/waiting.txt
-          grep -qx "$ID" ammamma/waiting.txt || echo "$ID" >> ammamma/waiting.txt
+          for i in $IDS; do
+            STORY="$i" python ammamma/make.py prompts
+            grep -qx "$i" ammamma/waiting.txt || grep -qx "$i" ammamma/done.txt || echo "$i" >> ammamma/waiting.txt
+          done
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git add ammamma/stories ammamma/art ammamma/waiting.txt
-          git commit -m "Story written: $ID (waiting for pictures)" || true
+          git commit -m "Story written: $ID" || true
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
-          {
-            echo "## ✍️ Story ready: $ID"
-            echo "Waiting for ChatGPT's ten pictures in ammamma/art/$ID/ (prompt: ammamma/art/$ID/PROMPT.md)."
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "## ✍️ Story ready: $(echo $IDS)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Tell the owner when it failed
+        if: failure() && github.event_name == 'schedule'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python ammamma/publish.py problem "Today's story could not be written"

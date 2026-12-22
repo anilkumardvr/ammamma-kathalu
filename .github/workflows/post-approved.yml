@@ -6,10 +6,15 @@ on:
         description: Release name of the video you approved, e.g. ammamma-fireflies-50962204946
         type: string
         required: true
+      only_check:
+        description: Only let Instagram check the video and thumbnail, without posting
+        type: boolean
+        default: false
 permissions:
   contents: write      # marks the release as posted
+  issues: write        # tells the owner
 concurrency:
-  group: ammamma-kathalu
+  group: ammamma-post
   cancel-in-progress: false
 jobs:
   post:
@@ -25,4 +30,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           TAG: ${{ inputs.tag }}
-        run: python3 ammamma/publish.py post "$TAG"
+          DO: ${{ inputs.only_check && 'try' || 'post' }}
+        run: python3 ammamma/publish.py "$DO" "$TAG"
