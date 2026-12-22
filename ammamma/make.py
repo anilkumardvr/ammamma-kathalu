@@ -92,6 +92,7 @@ def voice():
     for old in data.glob('*.npy'): old.unlink()
     theme=providers.music(brand['music'])
     if theme is not None: np.save(data/'theme.npy',theme)
+    print('Music: composed theme' if theme is not None else 'Music: built-in score')
     for k,what in sounds.items():
         x=providers.sound(what)
         if x is not None: np.save(data/f'sound{k}.npy',x)

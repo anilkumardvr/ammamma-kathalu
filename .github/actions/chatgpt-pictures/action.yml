@@ -12,7 +12,9 @@ runs:
       env: { STORY: "${{ inputs.story }}" }
       run: |
         F="ammamma/stories/$STORY.yaml"; [ -f "$F" ] || F="ammamma/$STORY.yaml"
-        echo "key=art-$STORY-$(cat "$F" ammamma/brand.yaml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        # only what the pictures depend on: wording, sounds or music changes must not redraw them
+        SUM=$(python -c "import yaml,sys,hashlib,json; s=yaml.safe_load(open(sys.argv[1])); b=yaml.safe_load(open('ammamma/brand.yaml')); print(hashlib.sha256(json.dumps([s['world'],[x[1] for x in s['shots']],b['look']]).encode()).hexdigest()[:16])" "$F")
+        echo "key=art-$STORY-$SUM" >> "$GITHUB_OUTPUT"
     - name: Reuse pictures already made for this story
       uses: actions/cache/restore@v4
       with:
