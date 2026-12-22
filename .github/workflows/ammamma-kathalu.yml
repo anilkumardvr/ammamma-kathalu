@@ -5,7 +5,7 @@ on:
       story:
         description: Telugu story
         type: choice
-        options: [fireflies, seed]
+        options: [fireflies, seed, crow, lion, axe, pigeons, tortoise]
         default: fireflies
         required: true
       narration:
@@ -42,11 +42,18 @@ jobs:
           VOICE: ${{ vars.AMMAMMA_VOICE_ID }}
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: test -n "$VOICE" && test -n "$KEY"
-      - name: Illustrate ten shots
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Self-check
+        run: python ammamma/test_publish.py && python ammamma/test_chatgpt.py
+      - name: Frame the bundled fireflies pictures
+        if: inputs.story == 'fireflies'
         run: python ammamma/make.py art
+      - name: ChatGPT draws the pictures
+        if: inputs.story != 'fireflies'
+        uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: ${{ inputs.story }}
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
       - name: Narrate in Telugu
         if: inputs.narration
         env:

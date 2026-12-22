@@ -1,0 +1,25 @@
+title: "నిజాయితీ గొడ్డలి"
+seed: 6323
+world: "A green Telugu riverside forest with mossy rocks and clear water. Ramayya is a lean kind woodcutter with a grey moustache, white dhoti and red cotton towel. The river goddess is a gentle woman in a flowing blue sari with gold jewellery."
+shots:
+  - ["బంగారు గొడ్డలి ఇస్తానంటే మీరైతే ఏం చేస్తారు?", "A gleaming golden axe rising from river water, magical light", glow]
+  - ["రామయ్య రోజూ అడవిలో ఎండు కట్టెలు కొట్టేవాడు.", "Woodcutter Ramayya with a bundle of dry firewood on a forest path", mist]
+  - ["ఒక రోజు అతని పాత గొడ్డలి జారి నదిలో పడిపోయింది.", "An old iron axe splashing into a deep green river", rain]
+  - ["బతుకుతెరువు పోయిందని రామయ్య గట్టున కూర్చుని ఏడ్చాడు.", "Woodcutter Ramayya sitting sadly on a mossy river bank", mist]
+  - ["అప్పుడు నదిలోంచి వెలుగుతూ నదీదేవత ప్రత్యక్షమైంది!", "River goddess in a blue sari rising from glowing water, epic wide view", swarm]
+  - ["బంగారు గొడ్డలి చూపించి, ఇది నీదేనా అని అడిగింది.", "River goddess holding out a golden axe in both hands", glow]
+  - ["కాదమ్మా, నాది పాత ఇనుప గొడ్డలి అన్నాడు రామయ్య.", "Woodcutter Ramayya shaking his head humbly with folded hands", mist]
+  - ["అతని నిజాయితీ చూసి దేవత ఎంతో మురిసిపోయింది.", "Close portrait of the river goddess smiling with delight", glow]
+  - ["పాత గొడ్డలితో పాటు బంగారు గొడ్డలి కూడా ఇచ్చేసింది!", "Amazed woodcutter holding an old iron axe and a golden axe", swarm]
+  - ["నిజం చెప్పేవారికి ఎప్పుడూ మంచే జరుగుతుంది బంగారాలూ!", "Woodcutter walking home to a glowing cottage at sunset with his family waving", glow]
+english:
+  - "What would you do if someone offered you a golden axe?"
+  - "Ramayya cut dry firewood in the forest every day."
+  - "One day his old axe slipped and fell into the river."
+  - "His livelihood was gone. He sat on the bank and wept."
+  - "Then the river goddess rose up, shining!"
+  - "She held out a golden axe. Is this yours?"
+  - "No, mother, mine is an old iron one, said Ramayya."
+  - "His honesty filled the goddess with joy."
+  - "She gave him his old axe and the golden one too!"
+  - "Good things come to those who tell the truth, dears!"

@@ -1,0 +1,29 @@
+name: Post an approved video
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release name of the video you approved, e.g. ammamma-fireflies-50962204946
+        type: string
+        required: true
+permissions:
+  contents: write      # marks the release as posted
+concurrency:
+  group: ammamma-kathalu
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -c 'import yaml' || python3 -m pip install pyyaml
+      - name: Post to Instagram
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ vars.INSTAGRAM_USER_ID }}
+          TAG: ${{ inputs.tag }}
+        run: python3 ammamma/publish.py post "$TAG"

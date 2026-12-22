@@ -1,6 +1,6 @@
 """Run from repository root. No publishing or Git operations."""
 import json, os, subprocess as sp, sys
-import providers
+import chatgpt, providers
 from pathlib import Path
 import numpy as np
 import yaml
@@ -50,7 +50,7 @@ def art():
                 ff('-i',sheet,'-vf',f'crop={w}:{h}:{x}:{y},scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920',
                    '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
                 continue
-        data = local.read_bytes() if local.exists() else providers.draw(prompt,story['seed'],short=f"{scene}. {story['world'][:300]}")
+        data = local.read_bytes() if local.exists() else chatgpt.draw(i,scene,story,brand['look'],Path('ak-art')/STORY) if os.getenv('ART_SOURCE')=='codex' else providers.draw(prompt,story['seed'],short=f"{scene}. {story['world'][:300]}")
         if not data:
             sys.exit('Empty illustration')
         src = WORK/f'{i}{local.suffix if local.exists() else ".png"}'

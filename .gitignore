@@ -1,4 +1,6 @@
 ak-work/
+ak-art/
+auth.json
 out/
 __pycache__/
 *.pyc

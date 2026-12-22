@@ -1,0 +1,25 @@
+title: "తెలివైన కాకి"
+seed: 6101
+world: "A sunbaked Telugu village in peak summer, red earth, palmyra trees, whitewashed tiled houses. Kaki is a small glossy black crow with bright curious eyes. The pot is a tall round terracotta clay pot."
+shots:
+  - ["పిల్లలూ, దాహంతో ఉన్న కాకి ఏం చేసిందో తెలుసా?", "Close portrait of a thirsty small black crow on a hot tiled roof, beak open", mist]
+  - ["అది మండు వేసవి. ఊరి చెరువులన్నీ ఎండిపోయాయి.", "Wide view of a dry cracked village pond under a blazing sun", mist]
+  - ["నీటి కోసం కాకి ఊరంతా ఎగిరి ఎగిరి అలసిపోయింది.", "High aerial view, a lone black crow flying over a dry village", flight]
+  - ["చివరికి ఒక పెరట్లో మట్టి కుండ కనిపించింది!", "Crow perched on a wall looking down at a terracotta pot in a backyard", glow]
+  - ["కానీ నీళ్ళు కుండ అడుగున ఉన్నాయి. ముక్కు అందలేదు!", "View from inside a clay pot looking up at a crow peering in, water far below", mist]
+  - ["కాకి ఏడవలేదు. చుట్టూ చూసి బాగా ఆలోచించింది.", "Thoughtful crow beside the clay pot looking at small round pebbles", glow]
+  - ["ఒక్కో గులకరాయి తెచ్చి కుండలో వేయడం మొదలుపెట్టింది.", "Crow holding a pebble in its beak above the mouth of the clay pot", mist]
+  - ["రాళ్ళు పడేకొద్దీ నీళ్ళు మెల్లగా పైకి వచ్చాయి!", "Close view of sparkling water rising to the brim of a clay pot", glow]
+  - ["కాకి కడుపునిండా నీళ్ళు తాగి ఆనందంగా ఎగిరింది.", "Joyful crow taking flight from the pot with shining water drops", flight]
+  - ["కష్టం వస్తే ఏడవకండి బంగారాలూ, ఆలోచించండి!", "Silver-haired Telugu grandmother in a maroon sari smiling on a veranda at sunset, crow on the railing", glow]
+english:
+  - "Children, do you know what the thirsty crow did?"
+  - "It was a burning summer. Every pond had dried up."
+  - "The crow flew all over the village until it was tired."
+  - "At last it saw a clay pot in a backyard!"
+  - "But the water was too deep for its beak!"
+  - "It did not cry. It looked around and thought hard."
+  - "One by one it dropped pebbles into the pot."
+  - "With every pebble the water slowly rose!"
+  - "The crow drank its fill and flew off happily."
+  - "When trouble comes, do not cry, dears. Think!"
