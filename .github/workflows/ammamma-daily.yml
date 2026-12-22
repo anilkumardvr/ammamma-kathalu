@@ -1,0 +1,134 @@
+# Daily Vikram–Betaal story: Claude writes the next tale from ammamma/tales.yml (rules in CLAUDE.md), then the
+# renderer illustrates it (Cloudflare, Pollinations when Cloudflare's free allowance is used up), Ammamma narrates it
+# (ElevenLabs) and the 50-second video is attached to a private pre-release. Nothing is posted anywhere.
+name: Ammamma Kathalu daily story
+on:
+  schedule:
+    - cron: "43 11 * * *"        # 11:43 UTC = 5:13 pm India, 6:43 am Toronto (ready before Indian bedtime)
+  workflow_dispatch:
+    inputs:
+      story_id:
+        description: "Story id (empty = next one in ammamma/tales.yml)"
+        required: false
+        default: ""
+permissions:
+  contents: write          # commit the written story + done.txt, attach the video to a pre-release
+  id-token: write          # claude-code-action
+concurrency:
+  group: ammamma-kathalu
+  cancel-in-progress: false
+jobs:
+  story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install renderer
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg g++ fonts-noto-core
+          python -m pip install numpy scipy pyyaml
+          fc-match 'Noto Sans Telugu' | grep -i Telugu
+      - name: Check settings
+        env:
+          VOICE: ${{ vars.AMMAMMA_VOICE_ID }}
+          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CFA: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          miss=""
+          [ -n "$VOICE" ] || miss="$miss variable AMMAMMA_VOICE_ID,"
+          [ -n "$KEY" ] || miss="$miss secret ELEVENLABS_API_KEY,"
+          [ -n "$CLAUDE" ] || miss="$miss secret CLAUDE_CODE_OAUTH_TOKEN,"
+          [ -n "$CF" ] && [ -n "$CFA" ] || echo "::warning::No Cloudflare settings: all ten pictures will come from Pollinations (slower)."
+          [ -z "$miss" ] || { echo "::error::Missing:${miss%,}. Add it in Settings → Secrets and variables → Actions."; exit 1; }
+      - name: Pick today's tale
+        id: pick
+        env:
+          IN_ID: ${{ github.event.inputs.story_id }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, datetime, yaml, json
+          from pathlib import Path
+          done = set(Path('ammamma/done.txt').read_text(encoding='utf-8').split()) if Path('ammamma/done.txt').exists() else set()
+          q = yaml.safe_load(open('ammamma/tales.yml', encoding='utf-8'))['tales']
+          want = os.environ.get('IN_ID', '').strip()
+          t = next((x for x in q if x['id'] == want), None) if want else next((x for x in q if x['id'] not in done), None)
+          if not t:
+              t = {'id': want or 'betaal-' + datetime.date.today().strftime('%Y%m%d'), 'kind': 'original',
+                   'hint': 'Invent a new original riddle tale with a kind, clear lesson, different from every story in ammamma/stories/.'}
+          print('id=' + t['id']); print('kind=' + t['kind']); print('hint=' + json.dumps(t['hint'], ensure_ascii=False))
+          exists = Path(f"ammamma/stories/{t['id']}.yaml").exists()
+          print('exists=' + ('true' if exists else 'false'))
+          EOF
+          cat "$GITHUB_OUTPUT"
+      - name: Claude writes the story
+        if: steps.pick.outputs.exists != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Write today's story file. Follow CLAUDE.md exactly.
+            id: ${{ steps.pick.outputs.id }}
+            kind: ${{ steps.pick.outputs.kind }}
+            hint: ${{ steps.pick.outputs.hint }}
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Check the story
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: python ammamma/make.py check
+      - name: Enough ElevenLabs characters?
+        env:
+          STORY: ${{ steps.pick.outputs.id }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python ammamma/make.py credits
+      - name: Illustrate ten shots
+        env:
+          STORY: ${{ steps.pick.outputs.id }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || export CF_SKIP=1
+          python ammamma/make.py art
+      - name: Ammamma narrates
+        env:
+          STORY: ${{ steps.pick.outputs.id }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
+        run: python ammamma/make.py voice
+      - name: Animate, mix and validate 1500 frames
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: python ammamma/make.py render
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ammamma-${{ steps.pick.outputs.id }}-${{ github.run_id }}
+          path: |
+            out/short.mp4
+            out/meta.json
+          retention-days: 14
+      - name: Attach the video to a private pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.pick.outputs.id }}
+        run: |
+          T="ammamma-$ID-${{ github.run_id }}"
+          TITLE=$(python -c "import json;print(json.load(open('out/meta.json'))['title'])")
+          gh release create "$T" out/short.mp4 out/meta.json --repo "${{ github.repository }}" --prerelease \
+            --title "అమ్మమ్మ కథలు · $TITLE" --notes "Daily story $ID. Review before sharing."
+          echo "## 🎬 $TITLE" >> "$GITHUB_STEP_SUMMARY"; echo "Video: Releases → $T" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record the story
+        env: { ID: "${{ steps.pick.outputs.id }}" }
+        run: |
+          echo "$ID" >> ammamma/done.txt
+          git config user.name "anilkumardvr"
+          git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add ammamma/done.txt ammamma/stories/ 2>/dev/null || git add ammamma/done.txt
+          git commit -m "Story: $ID" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
