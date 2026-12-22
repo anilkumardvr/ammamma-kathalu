@@ -1,11 +1,13 @@
 """Independent adapters. Avoid logging response bodies, headers or credential values."""
 import base64
+import hashlib
 import json
 import os
 import subprocess
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 from urllib.parse import quote
 
 import numpy as np
@@ -28,7 +30,10 @@ def post(url, headers, body, label, attempts=1):
     for step in range(attempts):
         try:
             with urllib.request.urlopen(req, timeout=150) as reply:
-                return reply.read()
+                data = reply.read()
+                cost = reply.headers.get('character-cost')
+                if cost: print(f'{label}: {cost} credits', flush=True)
+                return data
         except urllib.error.HTTPError as err:
             message = f'{label}: HTTP {err.code}'
             raw = err.read().decode('utf-8','replace')
@@ -110,19 +115,68 @@ def cloudflare(prompt, seed):
     except (KeyError,TypeError,ValueError,AttributeError):
         raise SystemExit('Cloudflare returned no valid image. Check Workers AI configuration.') from None
 
+CACHE = Path('ak-audio')
+
+def eleven(path, body, label):
+    """One ElevenLabs request. Replies are kept in ak-audio, so a rerun never pays twice for the same sound."""
+    key = hashlib.sha256(json.dumps([path,body],sort_keys=True).encode()).hexdigest()[:24]
+    kept = CACHE/key
+    if kept.is_file():
+        return kept.read_bytes()
+    data = post(f'https://api.elevenlabs.io/v1/{path}',{'xi-api-key':setting('ELEVENLABS_API_KEY')},body,label,2)
+    CACHE.mkdir(exist_ok=True)
+    kept.write_bytes(data)
+    return data
+
+def decode(audio, channels=1):
+    pcm = subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-ac',str(channels),
+                                   '-ar',str(SR),'-f','f32le','pipe:1'],input=audio)
+    return np.frombuffer(pcm,dtype='<f4')
+
+def words(alignment):
+    """[[start, end], ...] for each space-separated word, or None when the timing is unusable"""
+    try:
+        out, fresh = [], True
+        for c,a,b in zip(alignment['characters'],alignment['character_start_times_seconds'],alignment['character_end_times_seconds'],strict=True):
+            if c.isspace(): fresh = True
+            elif fresh: out.append([a,b]); fresh = False
+            else: out[-1][1] = b
+        return out
+    except (KeyError,TypeError,ValueError):
+        return None
+
 def narrate(line):
+    """the spoken line and the start and end of each of its words, in seconds"""
     voice = quote(setting('AMMAMMA_VOICE_ID'),safe='')
     model = os.environ.get('AMMAMMA_MODEL', 'eleven_v3').strip() or 'eleven_v3'
-    audio = post(f'https://api.elevenlabs.io/v1/text-to-speech/{voice}',
-                 {'xi-api-key':setting('ELEVENLABS_API_KEY'),'Accept':'audio/mpeg'},
-                 {'text':line,'language_code':'te','model_id':model},'Narration',2)
-    pcm = subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-ac','1',
-                                   '-ar',str(SR),'-f','f32le','pipe:1'],input=audio)
-    x = np.frombuffer(pcm,dtype='<f4')
+    reply = json.loads(eleven(f'text-to-speech/{voice}/with-timestamps',{'text':line,'language_code':'te','model_id':model},'Narration'))
+    x = decode(base64.b64decode(reply['audio_base64']))
     active = np.flatnonzero(np.abs(x)>.003)
     if not len(active):
         raise SystemExit('Voice provider returned silence')
-    return x[max(0,active[0]-SR//25):active[-1]+SR//12]
+    first = max(0,active[0]-SR//25)
+    x = x[first:active[-1]+SR//12]
+    times = words(reply.get('alignment'))
+    if not times or len(times)!=len(line.split()):
+        print('No word timing for this line: its caption is shown whole', flush=True)
+        return x, None
+    end = len(x)/SR
+    return x, [[min(end,max(0,a-first/SR)),min(end,max(0,b-first/SR))] for a,b in times]
+
+def extra(path, body, label):
+    """music or a sound effect: welcome, but never worth losing the video for"""
+    try:
+        x = decode(eleven(path,body,label))
+        return x if len(x)>SR//4 and np.isfinite(x).all() and np.max(np.abs(x))>.01 else None
+    except (SystemExit, subprocess.CalledProcessError) as err:
+        print(f'::warning::{label} skipped: {err}', flush=True)
+
+def music(prompt):
+    return extra('music',{'prompt':prompt,'music_length_ms':50000,'model_id':'music_v2_5','force_instrumental':True},'Music')
+
+def sound(prompt):
+    return extra('sound-generation',{'text':prompt+'. Natural sound effect, no music, no speech.','duration_seconds':4,
+                                     'prompt_influence':.5,'model_id':'eleven_text_to_sound_v3'},'Sound effect')
 
 def credits_left():
     """ElevenLabs characters left this month, or None if the key may not read the subscription"""

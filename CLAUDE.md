@@ -1,6 +1,6 @@
 # అమ్మమ్మ కథలు: rules for Claude (daily story run in GitHub Actions)
 
-This repo makes one 50-second Telugu animated story a day for children and families: a warm grandmother (అమ్మమ్మ)
+This repo makes 50-second Telugu animated stories for children and families: a warm grandmother (అమ్మమ్మ)
 tells a **విక్రమార్క–బేతాళ** (Vikram and Betaal) story. Your only job in the run is to WRITE the story file. The workflow
 draws, voices, renders and publishes it. Nobody is watching: never ask questions, decide and finish.
 
@@ -20,6 +20,8 @@ shots:            # exactly ten: [Telugu line, English scene for the illustrator
   - ["<Telugu>", "<scene>", glow]
 english:          # exactly ten, the natural English meaning of each Telugu line
   - <English>
+sounds:           # two to four real sound effects, {shot number: what is heard, English}
+  2: "Footsteps on dry leaves in a night forest, a distant owl"
 ```
 
 ## The frame (every episode)
@@ -51,6 +53,10 @@ english:          # exactly ten, the natural English meaning of each Telugu line
   characters exactly as in `world` so the illustrator keeps them consistent. South Indian villages, palaces, forests.
 - Effects: `glow` (warm light, magic), `mist` (forest, dawn, quiet), `rain`, `flight` (Betaal flying, a bird),
   `swarm` (many lights or a crowd). Night forest shots look best with `mist` or `glow`.
+
+## Sounds
+- Pick the two to four shots where a real sound tells the story (a splash, a pestle, wings, footsteps). Describe only
+  what is heard, in under 120 characters. No music, speech, screams or frightening sounds.
 
 ## Content rules
 - Children are watching: nothing scary, violent, sad or unsafe. No cremation grounds, corpses, beheading, death,

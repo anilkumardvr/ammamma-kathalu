@@ -65,6 +65,14 @@ gh secret set CODEX_AUTH_JSON --repo anilkumardvr/ammamma-kathalu < "$CODEX_HOME
 
 ChatGPT renews this sign-in from time to time, so the workflow saves the new copy after each run. That needs SECRETS_TOKEN: a fine-grained GitHub token limited to this repository with Secrets set to Read and write. Keep this repository private. If a run says the sign-in has expired, repeat the commands above.
 
+## Sound and captions
+
+ElevenLabs makes the voice with word timing (the spoken word lights up in gold), one theme for the whole channel (the
+`music` text in ammamma/brand.yaml) and up to four sound effects per story (`sounds` in the story file). Music dips under
+the voice and the mix is levelled for phones. Replies are cached, so reruns do not use credits again. If music or a
+sound effect fails, the built-in score is used and the video is still made. The API key needs access to Text to Speech,
+Sound Effects and Music.
+
 ## Switches and Instagram
 
 | Name | Kind | Purpose |

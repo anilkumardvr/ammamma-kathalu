@@ -73,6 +73,13 @@ jobs:
         if: steps.pick.outputs.id && !steps.pick.outputs.draw
         env: { STORY: "${{ steps.pick.outputs.id }}", ART_SOURCE: chatgpt }
         run: python ammamma/make.py art
+      - name: Reuse the theme and any sound already made
+        if: steps.pick.outputs.id
+        uses: actions/cache/restore@v4
+        with:
+          path: ak-audio
+          key: audio-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-
       - name: Ammamma narrates
         if: steps.pick.outputs.id
         env:
@@ -81,6 +88,12 @@ jobs:
           AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
           AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
         run: python ammamma/make.py voice
+      - name: Keep the theme and sounds for reruns
+        if: always() && hashFiles('ak-audio/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ak-audio
+          key: audio-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Animate, mix and validate 1500 frames
         if: steps.pick.outputs.id
         env: { STORY: "${{ steps.pick.outputs.id }}" }

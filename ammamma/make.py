@@ -21,6 +21,10 @@ story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 CTAS = brand.get('cta') or ['మరిన్ని కథల కోసం అమ్మమ్మ కథలు ఫాలో అవ్వండి!']
 CTA = story.get('cta') or CTAS[sum(map(ord, STORY)) % len(CTAS)]
 shots = story['shots']
+# optional sound effects: {shot number: what is heard}, at most four
+sounds = story.get('sounds') or {}
+if not isinstance(sounds,dict) or len(sounds)>4 or any(k not in range(1,11) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
+    sys.exit('sounds must map up to four shot numbers (1-10) to a short English description')
 if len(shots)!=10 or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
     sys.exit('Expected ten narrated shots with supported effects')
 WORK.mkdir(exist_ok=True, parents=True)
@@ -62,9 +66,11 @@ def voice():
     sr=providers.SR
     parts=[shot[0] for shot in shots]+[CTA]
     clips=[]
+    spoken=[]
     for i,line in enumerate(parts):
         print(f'Narration {i+1}/{len(parts)}',flush=True)
-        clip=providers.narrate(line)
+        clip,times=providers.narrate(line)
+        spoken.append(times)
         if len(clip)<sr or not np.isfinite(clip).all() or np.std(clip)<.001:
             sys.exit(f'Invalid narration on line {i+1}')
         clips.append(clip)
@@ -73,9 +79,9 @@ def voice():
     gap=min(1.55,max(.22,(49-speech-.6)/len(parts)))
     seq=[np.zeros(int(.3*sr))]
     lines=[]
-    for clip in clips:
+    for clip,times in zip(clips,spoken):
         start=sum(map(len,seq))/sr
-        lines.append(dict(start=start,end=start+len(clip)/sr))
+        lines.append(dict(start=start,end=start+len(clip)/sr,words=times and [[start+a,start+b] for a,b in times]))
         seq.extend([clip,np.zeros(int(gap*sr))])
     seq.append(np.zeros(int(.3*sr)))
     y=np.concatenate(seq)
@@ -83,6 +89,48 @@ def voice():
     data.mkdir(exist_ok=True)
     wavfile.write(data/'narration.wav',sr,(y/np.max(np.abs(y))*28000).astype(np.int16))
     (data/'lines.json').write_text(json.dumps(dict(duration=len(y)/sr,lines=lines)))
+    for old in data.glob('*.npy'): old.unlink()
+    theme=providers.music(brand['music'])
+    if theme is not None: np.save(data/'theme.npy',theme)
+    for k,what in sounds.items():
+        x=providers.sound(what)
+        if x is not None: np.save(data/f'sound{k}.npy',x)
+
+def level(x,rms):
+    return x*min(rms/max(1e-6,float(np.sqrt(np.mean(x**2)))),.9/max(1e-6,float(np.max(np.abs(x)))))
+
+def theme():
+    """the channel's composed theme, or None to use the built-in score"""
+    f=WORK/'data/theme.npy'
+    if not f.exists(): return None
+    sr=44100; x=np.load(f)[:sr*50].astype(np.float64); y=np.zeros(sr*50); y[:len(x)]=level(x,.075)
+    end=len(x); y[max(0,end-3*sr):end]*=np.linspace(1,0,end-max(0,end-3*sr))
+    return y
+
+def effects(cuts):
+    sr=44100; y=np.zeros(sr*50)
+    for k in sounds:
+        f=WORK/f'data/sound{k}.npy'
+        if not f.exists(): continue
+        a=int((cuts[k-1]/30+.15)*sr); x=level(np.load(f).astype(np.float64),.07)[:max(0,min(int((cuts[k]-cuts[k-1])/30*sr),len(y)-a))]
+        r=min(sr//3,len(x)//2)
+        if r: x[:r//4]*=np.linspace(0,1,r//4); x[-r:]*=np.linspace(1,0,r)
+        y[a:a+len(x)]+=x
+    return y
+
+def caption(line,words,start,end,style):
+    """one caption; the word being spoken is lit in gold when its timing is known"""
+    head='Dialogue: 0,{},{},'+style+',,0,0,0,,'
+    if not words:
+        return head.format(stamp(start),stamp(end))+'{\\fad(120,100)}'+line+'\n'
+    text=line.split(); out=''
+    at=[start]+[min(end,max(start,w[0]*30)) for w in words[1:]]+[end]
+    for i,(a,b) in enumerate(zip(at,at[1:])):
+        if round(b*100/30)<=round(a*100/30): continue
+        fade=('{\\fad(120,0)}' if i==0 else '')+('{\\fad(0,100)}' if i==len(text)-1 else '')
+        lit=' '.join('{\\1c&H0047D7FF&}'+w+'{\\1c&H00FFFFFF&}' if j==i else w for j,w in enumerate(text))
+        out+=head.format(stamp(a),stamp(b))+fade+lit+'\n'
+    return out
 
 def score(cuts):
     sr=44100
@@ -134,7 +182,7 @@ def stamp(frame):
 def render(preview=False):
     # Snap edits to pauses between spoken lines. Reserve the last second for the resolve.
     if preview:
-        speed=1
+        speed=1; lines=[]
         cuts=list(range(0,1501,150))
         cta_at=1425
     else:
@@ -163,18 +211,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ass+=f"Dialogue: 0,0:00:00.00,0:00:50.00,Brand,,0,0,0,,{brand['name']}\n"
     for i,(line,_,_) in enumerate(shots):
         end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
-        ass+=f'Dialogue: 0,{stamp(cuts[i])},{stamp(end)},Caption,,0,0,0,,{{\\fad(120,100)}}{line}\n'
+        words=lines[i].get('words') if lines else None
+        ass+=caption(line,words and [[a/speed,b/speed] for a,b in words],cuts[i],end,'Caption')
     if cta_at:
         ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(1500)},Follow,,0,0,0,,{{\\fad(150,0)}}{CTA}\n'
     (WORK/'titles.ass').write_text(ass)
-    y=score(cuts)+ambience(cuts)
+    composed=None if preview else theme()
+    y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
+    if not preview: y+=effects(cuts)
     wavfile.write(WORK/'bed.wav',44100,(32767*np.clip(y,-.99,.99)).astype(np.int16))
     run('g++','-O3','-fopenmp',A/'camera.cpp','-o',WORK/'camera')
     args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30',
           '-i','-','-i',str(WORK/'bed.wav')]
     if not preview:
         args+=['-i',str(WORK/'data/narration.wav'),'-filter_complex',
-               f'[2:a]atempo={speed},apad[v];[1:a][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[a]',
+               f'[2:a]atempo={speed},apad,asplit[v][k];'
+               '[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[bed];'      # music dips under the voice
+               '[bed][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]',
                '-map','0:v','-map','[a]']
     args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,ass={WORK}/titles.ass,fade=in:d=0.35,fade=out:st=49.4:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',

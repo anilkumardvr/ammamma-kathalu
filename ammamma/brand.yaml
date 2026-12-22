@@ -8,5 +8,10 @@ look: >-
 # The spoken goodbye after every story (one is picked per story, so it varies). Shown as a gold caption too.
 cta:
   - "ఇలాంటి మరిన్ని కథల కోసం, అమ్మమ్మ కథలు ఫాలో అవ్వండి బంగారాలూ!"
-  - "రేపు మరో కొత్త కథ చెబుతాను. మరిన్ని కథల కోసం ఫాలో అవ్వండి!"
+  - "త్వరలో మరో కొత్త కథ చెబుతాను. మరిన్ని కథల కోసం ఫాలో అవ్వండి!"
   - "కథ నచ్చిందా? మరిన్ని అమ్మమ్మ కథల కోసం ఫాలో అవ్వండి!"
+# The channel's theme, composed once by ElevenLabs Music and reused, so every episode sounds like the same show.
+music: >-
+  Warm, magical instrumental underscore for a South Indian grandmother telling children a bedtime story.
+  Soft veena and bansuri flute melody, gentle mridangam pulse, light finger bells and warm strings.
+  Curious and tender, a little mysterious in the middle, happy gentle resolve at the end. Slow tempo, no vocals.

@@ -43,7 +43,7 @@ jobs:
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: test -n "$VOICE" && test -n "$KEY"
       - name: Self-check
-        run: python ammamma/test_publish.py && python ammamma/test_chatgpt.py
+        run: python ammamma/test_publish.py && python ammamma/test_chatgpt.py && python ammamma/test_audio.py
       - name: Frame the bundled fireflies pictures
         if: inputs.story == 'fireflies'
         run: python ammamma/make.py art
@@ -54,6 +54,13 @@ jobs:
           story: ${{ inputs.story }}
           auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
+      - name: Reuse the theme and any sound already made
+        if: inputs.narration
+        uses: actions/cache/restore@v4
+        with:
+          path: ak-audio
+          key: audio-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-
       - name: Narrate in Telugu
         if: inputs.narration
         env:
@@ -61,6 +68,12 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
         run: python ammamma/make.py voice
+      - name: Keep the theme and sounds for reruns
+        if: always() && hashFiles('ak-audio/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ak-audio
+          key: audio-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Animate, mix and validate 1500 frames
         run: python ammamma/make.py ${{ inputs.narration && 'render' || 'preview' }}
       - uses: actions/upload-artifact@v4
