@@ -25,8 +25,10 @@ sounds:           # two to four real sound effects, {shot number: what is heard,
 ```
 
 ## The frame (every episode)
-1. Shot 1: Ammamma opens the loop, for example "పిల్లలూ, ఈ రోజు బేతాళుడు విక్రమార్కుడిని ఏం అడిగాడో తెలుసా?"
-   (vary it every day; it must make a child want the answer).
+1. Shot 1 is the hook that stops people scrolling. The line MUST start with "మీకు తెలుసా?" and go straight to the most
+   surprising thing in the tale, for example "మీకు తెలుసా? ఒక్క వెంట్రుక ఇతని నిద్రంతా పాడుచేసిందట!". Be specific, never
+   "what did Betaal ask today". The rest of the story must answer it. No greeting before it. Its picture is one
+   extreme close-up of an expressive face or the astonishing object itself, never a landscape.
 2. Shot 2: King Vikramarka carries Betaal from the old banyan tree through the moonlit forest; Betaal starts a tale.
 3. Shots 3-7: the tale itself, simple, vivid, one idea per line.
 4. Shot 8: Betaal asks the riddle question. Ammamma may turn to the children: "మీరైతే ఏం చెబుతారు?"

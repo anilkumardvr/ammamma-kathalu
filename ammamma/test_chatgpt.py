@@ -33,7 +33,7 @@ class Draw(unittest.TestCase):
         self.assertEqual(len(k),4); self.assertNotIn('--image',k[0])
         self.assertTrue(all('characters.png' in x for x in k[1:]))
         self.assertTrue(all(x.endswith('|') for x in k))       # no secrets passed on
-        self.assertEqual((self.d/'art/02.png').read_bytes()[0],2)
+        self.assertEqual(next((self.d/'art').glob('02-*.png')).read_bytes()[0],2)
     def test_limit_then_resume(self):
         with self.assertRaises(SystemExit) as e: self.go('limit')
         self.assertIn('limit',str(e.exception)); n=len(self.calls())

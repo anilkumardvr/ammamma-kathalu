@@ -2,7 +2,7 @@ title: "నిజాయితీ గొడ్డలి"
 seed: 6323
 world: "A green Telugu riverside forest with mossy rocks and clear water. Ramayya is a lean kind woodcutter with a grey moustache, white dhoti and red cotton towel. The river goddess is a gentle woman in a flowing blue sari with gold jewellery."
 shots:
-  - ["బంగారు గొడ్డలి ఇస్తానంటే మీరైతే ఏం చేస్తారు?", "A gleaming golden axe rising from river water, magical light", glow]
+  - ["మీకు తెలుసా? నిజం చెప్పినందుకు బంగారు గొడ్డలి దొరికిందట!", "A gleaming golden axe rising from river water, magical light", glow]
   - ["రామయ్య రోజూ అడవిలో ఎండు కట్టెలు కొట్టేవాడు.", "Woodcutter Ramayya with a bundle of dry firewood on a forest path", mist]
   - ["ఒక రోజు అతని పాత గొడ్డలి జారి నదిలో పడిపోయింది.", "An old iron axe splashing into a deep green river", rain]
   - ["బతుకుతెరువు పోయిందని రామయ్య గట్టున కూర్చుని ఏడ్చాడు.", "Woodcutter Ramayya sitting sadly on a mossy river bank", mist]
@@ -13,7 +13,7 @@ shots:
   - ["పాత గొడ్డలితో పాటు బంగారు గొడ్డలి కూడా ఇచ్చేసింది!", "Amazed woodcutter holding an old iron axe and a golden axe", swarm]
   - ["నిజం చెప్పేవారికి ఎప్పుడూ మంచే జరుగుతుంది బంగారాలూ!", "Woodcutter walking home to a glowing cottage at sunset with his family waving", glow]
 english:
-  - "What would you do if someone offered you a golden axe?"
+  - "Did you know? Someone got a golden axe just for telling the truth!"
   - "Ramayya cut dry firewood in the forest every day."
   - "One day his old axe slipped and fell into the river."
   - "His livelihood was gone. He sat on the bank and wept."

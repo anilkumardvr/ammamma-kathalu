@@ -22,7 +22,7 @@ def story_of(tag):
     return m and m[1]
 
 def caption(meta):
-    return f"{meta['title']} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\nమరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{TAGS}"
+    return f"{meta['script'][0]} 😮\n\n{meta['title']} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\nమరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{TAGS}"
 
 def call(url, data=None, headers=None, label='Instagram'):
     auth = {'Authorization':'Bearer '+os.environ['INSTAGRAM_TOKEN']}
@@ -78,7 +78,7 @@ def post(tag):
     if not meta['narrated']: sys.exit('This video has no narration, so it will not be posted.')
     base = f'https://graph.facebook.com/{API}'
     user = account(base)
-    form = urllib.parse.urlencode(dict(media_type='REELS',video_url=link(repo,tag),caption=caption(meta),share_to_feed='true')).encode()
+    form = urllib.parse.urlencode(dict(media_type='REELS',video_url=link(repo,tag),caption=caption(meta),share_to_feed='true',thumb_offset='1500')).encode()
     box = call(f'{base}/{user}/media',form,label='Create')['id']
     for _ in range(20):
         reply = call(f'{base}/{box}?fields=status_code,status',label='Status')

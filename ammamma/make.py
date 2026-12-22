@@ -21,6 +21,7 @@ story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 CTAS = brand.get('cta') or ['మరిన్ని కథల కోసం అమ్మమ్మ కథలు ఫాలో అవ్వండి!']
 CTA = story.get('cta') or CTAS[sum(map(ord, STORY)) % len(CTAS)]
 shots = story['shots']
+HOOK = 'మీకు తెలుసా?'          # every video opens with this question, spoken and on screen
 # optional sound effects: {shot number: what is heard}, at most four
 sounds = story.get('sounds') or {}
 if not isinstance(sounds,dict) or len(sounds)>4 or any(k not in range(1,11) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
@@ -204,12 +205,14 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Caption,Noto Sans Telugu,68,&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,82,82,330,1
+Style: Hook,Noto Sans Telugu,74,&H0047D7FF,&H00FFFFFF,&H002A1052,&H002A1052,-1,0,0,0,100,100,0,0,3,20,0,8,60,60,250,1
 Style: Follow,Noto Sans Telugu,64,&H0047D7FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,90,90,0,1
 Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,2,1,8,50,50,135,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ass+=f"Dialogue: 0,0:00:00.00,0:00:50.00,Brand,,0,0,0,,{brand['name']}\n"
+    if shots[0][0].startswith(HOOK): ass+=f"Dialogue: 1,{stamp(0)},{stamp(cuts[1])},Hook,,0,0,0,,{{\\fad(0,200)}}{HOOK}\n"
     for i,(line,_,_) in enumerate(shots):
         end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
         words=lines[i].get('words') if lines else None
@@ -230,7 +233,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                '[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[bed];'      # music dips under the voice
                '[bed][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]',
                '-map','0:v','-map','[a]']
-    args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,ass={WORK}/titles.ass,fade=in:d=0.35,fade=out:st=49.4:d=0.6",
+    args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,ass={WORK}/titles.ass,fade=out:st=49.4:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',
            '-c:a','aac','-movflags','+faststart','-t','50',str(OUT/'short.mp4')]
     FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, total stays exactly 1500 frames
@@ -287,6 +290,7 @@ def check():
     if len(story.get('english',[]))!=10: sys.exit('english must have ten lines')
     if bad: sys.exit(f'lines {bad} should be 12-75 characters')
     if not 330<=total<=600: sys.exit(f'{total} Telugu characters in all: keep it between 330 and 600 for 50 seconds')
+    if not te[0].startswith(HOOK): sys.exit(f'line 1 must start with "{HOOK}" and go straight to the surprise')
     for k in ('title','seed','world'):
         if not story.get(k): sys.exit(f'missing {k}')
     print(f'OK: {STORY} · {story["title"]} · {total} characters with the goodbye line')
