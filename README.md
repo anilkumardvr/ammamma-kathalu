@@ -80,8 +80,7 @@ Sound Effects and Music.
 | AMMAMMA_SCHEDULE | Variable | `on` draws and renders each daily story automatically |
 | AMMAMMA_POST | Variable | `on` also posts those videos to Instagram |
 | CODEX_AUTH_JSON, SECRETS_TOKEN | Secrets | ChatGPT sign-in, see above |
-| INSTAGRAM_USER_ID | Variable | Numeric Instagram account ID from Meta |
-| INSTAGRAM_TOKEN | Secret | Page access token with instagram_basic, instagram_content_publish and pages_read_engagement |
+| INSTAGRAM_TOKEN | Secret | Non-expiring token of the Meta system user "Ammamma Poster" with instagram_basic, instagram_content_publish, pages_read_engagement, pages_show_list and business_management |
 
 The Instagram account must be a professional account linked to a Facebook Page. To post one video you have approved, run
 Actions → Post an approved video with its release name. A video is never posted twice.

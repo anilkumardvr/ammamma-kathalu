@@ -10,6 +10,7 @@ import json, os, re, subprocess as sp, sys, time, urllib.error, urllib.parse, ur
 from pathlib import Path
 
 API = 'v27.0'
+CHANNEL = 'ammammakathaluworld'
 STARTED, POSTED = 'instagram: started', 'instagram: posted'
 TAGS = '#అమ్మమ్మకథలు #తెలుగుకథలు #AmmammaKathalu #TeluguStories #MoralStories #TeluguKids #BedtimeStories'
 
@@ -36,12 +37,18 @@ def call(url, data=None, headers=None, label='Instagram'):
     except (TimeoutError, urllib.error.URLError):
         sys.exit(f'{label}: connection failed')
 
+def account(base):
+    """the channel's Instagram ID, found through its linked Page; never any other account the token can see"""
+    pages = call(f'{base}/me/accounts?fields=instagram_business_account{{id,username}}&limit=100',label='Account')['data']
+    for p in pages:
+        ig = p.get('instagram_business_account') or {}
+        if ig.get('username')==CHANNEL: return ig['id']
+    sys.exit(f'The token cannot see @{CHANNEL}. Assign its Page and Instagram account to the system user.')
+
 def post(tag):
-    for k in ('INSTAGRAM_TOKEN','INSTAGRAM_USER_ID'):
-        if not os.getenv(k,'').strip(): sys.exit(f'Missing repository setting {k}')
+    if not os.getenv('INSTAGRAM_TOKEN','').strip(): sys.exit('Missing repository setting INSTAGRAM_TOKEN')
     if not story_of(tag): sys.exit('Not a story release')
-    repo, user = os.environ['GITHUB_REPOSITORY'], os.environ['INSTAGRAM_USER_ID'].strip()
-    if not user.isdigit(): sys.exit('INSTAGRAM_USER_ID must be a number')
+    repo = os.environ['GITHUB_REPOSITORY']
     body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
     if STARTED in body or POSTED in body:
         sys.exit('This video was already posted or attempted. Check Instagram. To retry, remove the "instagram:" line from the release notes.')
@@ -51,6 +58,7 @@ def post(tag):
     if not meta['narrated']: sys.exit('This video has no narration, so it will not be posted.')
     video = (out/'short.mp4').read_bytes()
     base = f'https://graph.facebook.com/{API}'
+    user = account(base)
     form = urllib.parse.urlencode(dict(media_type='REELS',upload_type='resumable',caption=caption(meta),share_to_feed='true')).encode()
     box = call(f'{base}/{user}/media',form,label='Create')['id']
     call(f'https://rupload.facebook.com/ig-api-upload/{API}/{box}',video,

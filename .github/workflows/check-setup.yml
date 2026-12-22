@@ -14,7 +14,6 @@ jobs:
           ELEVEN: ${{ secrets.ELEVENLABS_API_KEY }}
           VOICE: ${{ vars.AMMAMMA_VOICE_ID }}
           IG: ${{ secrets.INSTAGRAM_TOKEN }}
-          IG_USER: ${{ vars.INSTAGRAM_USER_ID }}
           SCHEDULE: ${{ vars.AMMAMMA_SCHEDULE }}
           POST: ${{ vars.AMMAMMA_POST }}
         run: |
@@ -29,7 +28,10 @@ jobs:
           if [ -z "$ELEVEN" ]; then say "MISSING  ELEVENLABS_API_KEY"; else
             LEFT=$(curl -s -m 30 -H "xi-api-key: $ELEVEN" https://api.elevenlabs.io/v1/user/subscription | jq -r 'if .character_limit then "\(.character_limit-.character_count) of \(.character_limit)" else "unknown (key cannot read the balance)" end' 2>/dev/null || echo unknown)
             say "INFO     ElevenLabs characters left: $LEFT"; fi
-          if [ -z "$IG" ] || [ -z "$IG_USER" ]; then say "MISSING  INSTAGRAM_TOKEN or INSTAGRAM_USER_ID"; else
-            N=$(curl -s -m 30 -H "Authorization: Bearer $IG" "https://graph.facebook.com/v27.0/$IG_USER?fields=username" | jq -r '.username // empty')
-            [ -n "$N" ] && say "OK       Instagram token works for @$N" || say "PROBLEM  Instagram token or ID was rejected"; fi
+          if [ -z "$IG" ]; then say "MISSING  INSTAGRAM_TOKEN"; else
+            A=$(curl -s -m 30 -H "Authorization: Bearer $IG" "https://graph.facebook.com/v27.0/me/accounts?fields=instagram_business_account%7Bid,username%7D&limit=100")
+            if echo "$A" | jq -e 'any(.data[]?; .instagram_business_account.username=="ammammakathaluworld")' >/dev/null; then say "OK       Instagram token can reach @ammammakathaluworld"
+            else say "PROBLEM  Instagram token cannot reach @ammammakathaluworld (Meta code $(echo "$A" | jq -r '.error.code // "none"'))"; fi
+            S=$(curl -s -m 30 -H "Authorization: Bearer $IG" "https://graph.facebook.com/v27.0/me/permissions" | jq -r '[.data[]?|select(.status=="granted").permission]|join(", ")')
+            say "INFO     Instagram token permissions: ${S:-unknown}"; fi
           say "INFO     AMMAMMA_SCHEDULE=${SCHEDULE:-off}, AMMAMMA_POST=${POST:-off}"

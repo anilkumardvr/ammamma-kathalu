@@ -24,6 +24,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
-          INSTAGRAM_USER_ID: ${{ vars.INSTAGRAM_USER_ID }}
           TAG: ${{ inputs.tag }}
         run: python3 ammamma/publish.py post "$TAG"
