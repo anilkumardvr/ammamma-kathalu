@@ -63,6 +63,9 @@ class Post(unittest.TestCase):
     def test_never_twice(self):
         for b in (p.STARTED,p.POSTED+' 1'):
             f=Fake([(A,b)]); self.assertFalse(f.run(p.post,A)); self.assertNotIn('Create',f.log)
+    def test_repost_only_when_asked(self):
+        f=Fake([(A,p.POSTED+' 1')]); self.assertTrue(f.run(p.post,A,again=True)); self.assertIn(' 77 ',f.rels[A])
+        f=Fake([(A,p.STARTED)]); self.assertFalse(f.run(p.post,A,again=True)); self.assertNotIn('Create',f.log)
     def test_lost_reply_stays_marked(self):
         f=Fake([(A,p.READY)],fail='Publish'); self.assertFalse(f.run(p.post,A)); self.assertEqual(p.state(f.rels[A]),'started')
     def test_try_posts_nothing(self):

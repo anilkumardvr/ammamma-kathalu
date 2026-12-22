@@ -2,6 +2,7 @@
 
   python ammamma/publish.py post TAG      post the video of a release to Instagram
   python ammamma/publish.py try TAG       let Instagram fetch and check it, without posting
+  python ammamma/publish.py repost TAG    post again after the owner deleted the first reel
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
   python ammamma/publish.py due [last]    peak hour: post the next video in line, at most one a day
   python ammamma/publish.py needed        exit 0 when today still needs a new video
@@ -128,12 +129,13 @@ def link(repo, tag, name='short.mp4'):
         sys.exit(f'GitHub: HTTP {e.code} for the video link')
     sys.exit('GitHub gave no link for the video')
 
-def post(tag, live=True):
+def post(tag, live=True, again=False):
     if not os.getenv('INSTAGRAM_TOKEN','').strip(): sys.exit('Missing repository setting INSTAGRAM_TOKEN')
     if not story_of(tag): sys.exit('Not a story release')
     repo = os.environ['GITHUB_REPOSITORY']
     body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
-    if live and state(body) in ('started','posted'):
+    # again: the owner deleted the old reel and asked for a new one. Never used by the daily run.
+    if live and state(body) in (('started',) if again else ('started','posted')):
         sys.exit('This video was already posted or attempted. Check Instagram. To retry, remove the "instagram:" line from the release notes.')
     out = Path('publish'); out.mkdir(exist_ok=True)
     gh('release','download',tag,'--repo',repo,'--dir',str(out),'--clobber','-p','meta.json')
@@ -169,6 +171,7 @@ if __name__=='__main__':
     what, rest = sys.argv[1], sys.argv[2:]
     if what=='post': post(rest[0])
     elif what=='try': post(rest[0],live=False)
+    elif what=='repost': post(rest[0],again=True)
     elif what=='ready': ready(rest[0])
     elif what=='due': due(rest==['last'])
     elif what=='needed':

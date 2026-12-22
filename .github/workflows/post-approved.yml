@@ -10,6 +10,10 @@ on:
         description: Only let Instagram check the video and thumbnail, without posting
         type: boolean
         default: false
+      repost:
+        description: Post again. Only after you deleted the earlier reel on Instagram
+        type: boolean
+        default: false
 permissions:
   contents: write      # marks the release as posted
   issues: write        # tells the owner
@@ -30,5 +34,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           TAG: ${{ inputs.tag }}
-          DO: ${{ inputs.only_check && 'try' || 'post' }}
+          DO: ${{ inputs.only_check && 'try' || inputs.repost && 'repost' || 'post' }}
         run: python3 ammamma/publish.py "$DO" "$TAG"
