@@ -1,0 +1,36 @@
+name: Make a thumbnail for a video
+# For a finished video that has none yet. Uses the story's pictures in ammamma/art/<id>/. Posts nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release name of the video
+        type: string
+        required: true
+permissions:
+  contents: write
+jobs:
+  cover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install -q numpy scipy pyyaml
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg fonts-noto-core
+      - env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          ART_SOURCE: chatgpt
+        run: |
+          export STORY=$(printf '%s' "$TAG" | sed -nE 's/^ammamma-([a-z0-9_-]+)-[0-9]+$/\1/p')
+          test -n "$STORY"
+          python ammamma/make.py art
+          python ammamma/make.py cover
+          gh release upload "$TAG" out/cover.jpg --repo "$GITHUB_REPOSITORY" --clobber
