@@ -3,8 +3,8 @@
   python ammamma/publish.py post TAG      post the video of a release to Instagram
 
 State lives in this repository's private releases, so automation makes no commits.
-Uses the Instagram API with Facebook Login: it accepts a direct file upload, so the
-video never needs a public address. Response bodies and tokens are never printed.
+Instagram fetches the video from GitHub's short-lived signed link. (Meta's direct upload gives up on
+videos of this length with ProcessingFailedError.) Tokens and links are never printed.
 """
 import json, os, re, subprocess as sp, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -49,6 +49,22 @@ def account(base):
         if ig.get('username')==CHANNEL: return ig['id']
     sys.exit(f'The token cannot see @{CHANNEL}. Assign its Page and Instagram account to the system user.')
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*a,**k): return None
+
+def link(repo, tag):
+    """GitHub's signed link to the release video. It works without a login for a few minutes, so Instagram can fetch the
+    file while the repository stays private. It is never printed."""
+    assets = json.loads(gh('api',f'repos/{repo}/releases/tags/{tag}'))['assets']
+    asset = next((a for a in assets if a['name']=='short.mp4'),None)
+    if not asset: sys.exit('This release has no video')
+    req = urllib.request.Request(asset['url'],headers={'Accept':'application/octet-stream','Authorization':'Bearer '+os.environ['GH_TOKEN']})
+    try: urllib.request.build_opener(NoRedirect).open(req,timeout=60)
+    except urllib.error.HTTPError as e:
+        if e.code in (301,302,307) and e.headers.get('Location'): return e.headers['Location']
+        sys.exit(f'GitHub: HTTP {e.code} for the video link')
+    sys.exit('GitHub gave no link for the video')
+
 def post(tag):
     if not os.getenv('INSTAGRAM_TOKEN','').strip(): sys.exit('Missing repository setting INSTAGRAM_TOKEN')
     if not story_of(tag): sys.exit('Not a story release')
@@ -57,21 +73,18 @@ def post(tag):
     if STARTED in body or POSTED in body:
         sys.exit('This video was already posted or attempted. Check Instagram. To retry, remove the "instagram:" line from the release notes.')
     out = Path('publish'); out.mkdir(exist_ok=True)
-    gh('release','download',tag,'--repo',repo,'--dir',str(out),'--clobber','-p','short.mp4','-p','meta.json')
+    gh('release','download',tag,'--repo',repo,'--dir',str(out),'--clobber','-p','meta.json')
     meta = json.loads((out/'meta.json').read_text())
     if not meta['narrated']: sys.exit('This video has no narration, so it will not be posted.')
-    video = (out/'short.mp4').read_bytes()
     base = f'https://graph.facebook.com/{API}'
     user = account(base)
-    form = urllib.parse.urlencode(dict(media_type='REELS',upload_type='resumable',caption=caption(meta),share_to_feed='true')).encode()
+    form = urllib.parse.urlencode(dict(media_type='REELS',video_url=link(repo,tag),caption=caption(meta),share_to_feed='true')).encode()
     box = call(f'{base}/{user}/media',form,label='Create')['id']
-    call(f'https://rupload.facebook.com/ig-api-upload/{API}/{box}',video,
-         {'Authorization':'OAuth '+os.environ['INSTAGRAM_TOKEN'],'offset':'0','file_size':str(len(video)),
-          'Content-Type':'application/octet-stream'},'Upload')
     for _ in range(20):
-        state = call(f'{base}/{box}?fields=status_code',label='Status')['status_code']
+        reply = call(f'{base}/{box}?fields=status_code,status',label='Status')
+        state = reply['status_code']
         if state=='FINISHED': break
-        if state in ('ERROR','EXPIRED'): sys.exit('Instagram could not process the video')
+        if state in ('ERROR','EXPIRED'): sys.exit(f"Instagram could not process the video: {str(reply.get('status'))[:200]}")
         time.sleep(30)
     else: sys.exit('Instagram is still processing the video. Nothing was posted.')
     # Mark first: a lost reply must never lead to the same story being posted twice.

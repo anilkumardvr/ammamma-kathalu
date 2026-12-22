@@ -22,7 +22,7 @@ class Post(unittest.TestCase):
             log.append(a[:2]+(a[-1],))
             if a[1]=='view': return json.dumps(dict(body=body))
             if a[1]=='download':
-                Path('publish/short.mp4').write_bytes(b'v'); Path('publish/meta.json').write_text(json.dumps(dict(title='t',script=['x'],english=['y'],narrated=narrated)))
+                Path('publish/meta.json').write_text(json.dumps(dict(title='t',script=['x'],english=['y'],narrated=narrated)))
             return ''
         def call(url,data=None,headers=None,label=''):
             log.append(label)
@@ -31,7 +31,7 @@ class Post(unittest.TestCase):
             return dict(id='7',status_code='FINISHED')
         env=dict(INSTAGRAM_TOKEN='x',GITHUB_REPOSITORY='o/r')
         old=os.getcwd()
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,env), mock.patch.object(p,'gh',gh), mock.patch.object(p,'call',call):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,env), mock.patch.object(p,'gh',gh), mock.patch.object(p,'call',call), mock.patch.object(p,'link',lambda *a:'https://x'):
             os.chdir(d)
             try: p.post('ammamma-a-1'); ok=True
             except SystemExit: ok=False
@@ -39,7 +39,7 @@ class Post(unittest.TestCase):
         return ok,log
     def test_success_order(self):
         ok,log=self.go(); self.assertTrue(ok)
-        self.assertEqual([x for x in log if isinstance(x,str)],['Account','Create','Upload','Status','Publish'])
+        self.assertEqual([x for x in log if isinstance(x,str)],['Account','Create','Status','Publish'])
         self.assertIn(p.POSTED,log[-1][2])
     def test_never_twice(self):
         for b in (p.STARTED,p.POSTED+' 1'):
