@@ -43,7 +43,7 @@ jobs:
           miss=""
           [ -n "$VOICE" ] || miss="$miss variable AMMAMMA_VOICE_ID,"
           [ -n "$KEY" ] || miss="$miss secret ELEVENLABS_API_KEY,"
-          [ -n "$CLAUDE" ] || miss="$miss secret CLAUDE_CODE_OAUTH_TOKEN,"
+          [ -n "$CLAUDE" ] || echo "::warning::No CLAUDE_CODE_OAUTH_TOKEN: only stories already in ammamma/stories/ can be made."
           [ -n "$CF" ] && [ -n "$CFA" ] || echo "::warning::No Cloudflare settings: all ten pictures will come from Pollinations (slower)."
           [ -z "$miss" ] || { echo "::error::Missing:${miss%,}. Add it in Settings → Secrets and variables → Actions."; exit 1; }
       - name: Pick today's tale
