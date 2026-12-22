@@ -69,7 +69,10 @@ jobs:
           SECRETS_TOKEN: ${{ secrets.SECRETS_TOKEN }}
         run: |
           test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see README)"; exit 1; }
-          test -n "$SECRETS_TOKEN" || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }
+          if [ -z "$SECRETS_TOKEN" ]; then
+            [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }
+            echo "::warning::SECRETS_TOKEN is missing. Scheduled runs need it to keep the ChatGPT sign-in fresh."
+          fi
           npm install -g @openai/codex@0.179.0
           H="$RUNNER_TEMP/codex"; mkdir -p "$H"; chmod 700 "$H"
           (umask 077; printf '%s' "$CODEX_AUTH_JSON" > "$H/auth.json")
@@ -91,7 +94,10 @@ jobs:
         run: |
           F="$CODEX_HOME/auth.json"
           jq -e '(.tokens.refresh_token//"")!=""' "$F" >/dev/null
-          [ "$(sha256sum "$F" | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/auth.sum")" ] || gh secret set CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY" < "$F"
+          if [ "$(sha256sum "$F" | cut -d' ' -f1)" != "$(cat "$RUNNER_TEMP/auth.sum")" ]; then
+            [ -n "$GH_TOKEN" ] || { echo "::error::ChatGPT renewed the sign-in but SECRETS_TOKEN is missing. Add it, then repeat the ChatGPT sign-in."; exit 1; }
+            gh secret set CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY" < "$F"
+          fi
           rm -f "$F"
       - name: Save the pictures made so far
         if: always() && env.STORY != '' && hashFiles('ak-art/**') != ''
