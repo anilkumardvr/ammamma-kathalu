@@ -1,6 +1,5 @@
-"""Story queue and Instagram publishing.
+"""Instagram publishing.
 
-  python ammamma/publish.py pick          print the next queued story
   python ammamma/publish.py post TAG      post the video of a release to Instagram
 
 State lives in this repository's private releases, so automation makes no commits.
@@ -9,9 +8,7 @@ video never needs a public address. Response bodies and tokens are never printed
 """
 import json, os, re, subprocess as sp, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
-import yaml
 
-A = Path('ammamma')
 API = 'v27.0'
 STARTED, POSTED = 'instagram: started', 'instagram: posted'
 TAGS = '#అమ్మమ్మకథలు #తెలుగుకథలు #AmmammaKathalu #TeluguStories #MoralStories #TeluguKids #BedtimeStories'
@@ -19,29 +16,9 @@ TAGS = '#అమ్మమ్మకథలు #తెలుగుకథలు #Amma
 def gh(*a):
     return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
 
-def releases():
-    repo = os.environ['GITHUB_REPOSITORY']
-    pages = json.loads(gh('api','--paginate','--slurp',f'repos/{repo}/releases?per_page=100'))
-    return [r for page in pages for r in page]
-
 def story_of(tag):
     m = re.fullmatch(r'ammamma-([a-z0-9_-]+)-\d+',tag)
     return m and m[1]
-
-def choose(queue, rels, posting):
-    """While posting is on, a story is finished once posted or attempted; otherwise once made."""
-    def finished(notes):
-        if STARTED in notes or POSTED in notes: return True
-        return not posting and 'Narration: false' not in notes      # silent previews do not count
-    done = {story_of(r['tag_name']) for r in rels if finished(r['body'] or '')}
-    return next((s for s in queue if s not in done),None)
-
-def pick():
-    queue = yaml.safe_load((A/'queue.yaml').read_text())
-    story = choose(queue,releases(),os.getenv('POSTING')=='on')
-    if not story:
-        sys.exit('Story queue is empty. Add stories to ammamma/stories and ammamma/queue.yaml.')
-    print(story)
 
 def caption(meta):
     return f"{meta['title']} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\nమరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{TAGS}"
@@ -92,4 +69,4 @@ def post(tag):
     print('Posted to Instagram')
 
 if __name__=='__main__':
-    {'pick':pick,'post':lambda:post(sys.argv[2])}[sys.argv[1]]()
+    {'post':lambda:post(sys.argv[2])}[sys.argv[1]]()

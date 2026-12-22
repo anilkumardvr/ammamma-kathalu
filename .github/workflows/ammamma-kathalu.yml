@@ -1,14 +1,12 @@
 name: Ammamma Kathalu
 on:
-  schedule:
-    - cron: '7 13 * * 1,3,5'   # Mon, Wed, Fri 18:37 India time; does nothing until AMMAMMA_SCHEDULE is on
   workflow_dispatch:
     inputs:
       story:
         description: Telugu story
         type: choice
-        options: [next-in-queue, fireflies, seed, crow, lion, axe, pigeons, tortoise]
-        default: next-in-queue
+        options: [fireflies, seed, crow, lion, axe, pigeons, tortoise]
+        default: fireflies
         required: true
       narration:
         description: Use ElevenLabs voice credits (otherwise music and Telugu captions only)
@@ -21,11 +19,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   film:
-    if: github.event_name == 'workflow_dispatch' || vars.AMMAMMA_SCHEDULE == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      NARRATE: ${{ github.event_name == 'schedule' || inputs.narration }}
+      STORY: ${{ inputs.story }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,84 +36,36 @@ jobs:
           sudo apt-get install -y ffmpeg g++ fonts-noto-core
           python -m pip install numpy scipy pyyaml
           fc-match 'Noto Sans Telugu' | grep -i Telugu
-      - name: Choose the story
-        env:
-          GH_TOKEN: ${{ github.token }}
-          POSTING: ${{ vars.AMMAMMA_POST }}
-          WANTED: ${{ inputs.story }}
-        run: |
-          python ammamma/test_publish.py
-          python ammamma/test_chatgpt.py
-          if [ -z "$WANTED" ] || [ "$WANTED" = next-in-queue ]; then WANTED=$(python ammamma/publish.py pick); fi
-          echo "STORY=$WANTED" >> "$GITHUB_ENV"
-          echo "TAG=ammamma-$WANTED-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
       - name: Check narration configuration
-        if: env.NARRATE == 'true'
+        if: inputs.narration
         env:
           VOICE: ${{ vars.AMMAMMA_VOICE_ID }}
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: test -n "$VOICE" && test -n "$KEY"
-      - name: Reuse pictures already made for this story
-        uses: actions/cache/restore@v4
-        with:
-          path: ak-art
-          key: art-${{ env.STORY }}-${{ hashFiles(format('ammamma/stories/{0}.yaml', env.STORY), 'ammamma/brand.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: art-${{ env.STORY }}-${{ hashFiles(format('ammamma/stories/{0}.yaml', env.STORY), 'ammamma/brand.yaml') }}-
-      - name: Sign in to ChatGPT
-        if: vars.AMMAMMA_ART != 'cloudflare' && env.STORY != 'fireflies'
-        env:
-          CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
-          SECRETS_TOKEN: ${{ secrets.SECRETS_TOKEN }}
-        run: |
-          test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see README)"; exit 1; }
-          if [ -z "$SECRETS_TOKEN" ]; then
-            [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }
-            echo "::warning::SECRETS_TOKEN is missing. Scheduled runs need it to keep the ChatGPT sign-in fresh."
-          fi
-          npm install -g @openai/codex@0.179.0
-          H="$RUNNER_TEMP/codex"; mkdir -p "$H"; chmod 700 "$H"
-          (umask 077; printf '%s' "$CODEX_AUTH_JSON" > "$H/auth.json")
-          jq -e '.auth_mode=="chatgpt" and ((.tokens.refresh_token//"")!="")' "$H/auth.json" >/dev/null \
-            || { echo "::error::CODEX_AUTH_JSON is not a ChatGPT sign-in"; exit 1; }
-          sha256sum "$H/auth.json" | cut -d' ' -f1 > "$RUNNER_TEMP/auth.sum"
-          printf 'cli_auth_credentials_store = "file"\nmodel_reasoning_effort = "low"\n' > "$H/config.toml"
-          echo "CODEX_HOME=$H" >> "$GITHUB_ENV"
-      - name: Illustrate ten shots
-        env:
-          AMMAMMA_ART: ${{ vars.AMMAMMA_ART }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Self-check
+        run: python ammamma/test_publish.py && python ammamma/test_chatgpt.py
+      - name: Frame the bundled fireflies pictures
+        if: inputs.story == 'fireflies'
         run: python ammamma/make.py art
-      - name: Keep the refreshed ChatGPT sign-in for the next run
-        if: always() && env.CODEX_HOME != ''
-        env:
-          GH_TOKEN: ${{ secrets.SECRETS_TOKEN }}
-        run: |
-          F="$CODEX_HOME/auth.json"
-          jq -e '(.tokens.refresh_token//"")!=""' "$F" >/dev/null
-          if [ "$(sha256sum "$F" | cut -d' ' -f1)" != "$(cat "$RUNNER_TEMP/auth.sum")" ]; then
-            [ -n "$GH_TOKEN" ] || { echo "::error::ChatGPT renewed the sign-in but SECRETS_TOKEN is missing. Add it, then repeat the ChatGPT sign-in."; exit 1; }
-            gh secret set CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY" < "$F"
-          fi
-          rm -f "$F"
-      - name: Save the pictures made so far
-        if: always() && env.STORY != '' && hashFiles('ak-art/**') != ''
-        uses: actions/cache/save@v4
+      - name: ChatGPT draws the pictures
+        if: inputs.story != 'fireflies'
+        uses: ./.github/actions/chatgpt-pictures
         with:
-          path: ak-art
-          key: art-${{ env.STORY }}-${{ hashFiles(format('ammamma/stories/{0}.yaml', env.STORY), 'ammamma/brand.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          story: ${{ inputs.story }}
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
       - name: Narrate in Telugu
-        if: env.NARRATE == 'true'
+        if: inputs.narration
         env:
           AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
         run: python ammamma/make.py voice
       - name: Animate, mix and validate 1500 frames
-        run: python ammamma/make.py ${{ env.NARRATE == 'true' && 'render' || 'preview' }}
+        run: python ammamma/make.py ${{ inputs.narration && 'render' || 'preview' }}
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.TAG }}
+          name: ammamma-${{ inputs.story }}-${{ github.run_id }}
           path: |
             out/short.mp4
             out/meta.json
@@ -126,13 +75,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" out/short.mp4 out/meta.json --repo "$GITHUB_REPOSITORY" --prerelease \
-            --title "అమ్మమ్మ కథలు · $STORY · run $GITHUB_RUN_ID" --notes "Narration: $NARRATE."
-          echo "Video: Releases → $TAG" >> "$GITHUB_STEP_SUMMARY"
-      - name: Post to Instagram (scheduled runs, once AMMAMMA_POST is on)
-        if: github.event_name == 'schedule' && vars.AMMAMMA_POST == 'on'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
-          INSTAGRAM_USER_ID: ${{ vars.INSTAGRAM_USER_ID }}
-        run: python ammamma/publish.py post "$TAG"
+          T="ammamma-${{ inputs.story }}-${{ github.run_id }}"
+          gh release create "$T" out/short.mp4 out/meta.json --repo "${{ github.repository }}" --prerelease \
+            --title "అమ్మమ్మ కథలు · ${{ inputs.story }} · run ${{ github.run_id }}" --notes "Review before sharing. Narration: ${{ inputs.narration }}."
+          echo "Video: Releases → $T" >> "$GITHUB_STEP_SUMMARY"

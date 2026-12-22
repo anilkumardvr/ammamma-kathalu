@@ -1,0 +1,128 @@
+# Steps 2 and 3 of the daily story. Two ways in:
+# - Automatic: once the variable AMMAMMA_SCHEDULE is "on", it starts when the daily story is written, and your ChatGPT
+#   plan draws the ten pictures through Codex.
+# - By upload: it also starts when ten pictures are pushed to ammamma/art/<id>/.
+# Then Ammamma narrates, the video is animated, checked (exactly 50 s, 1500 frames) and attached to a private
+# pre-release. Automatic runs post it to Instagram only when the variable AMMAMMA_POST is "on".
+name: Ammamma Kathalu render
+on:
+  push:
+    branches: [main]
+    paths: ["ammamma/art/**"]
+  workflow_run:
+    workflows: ["Ammamma Kathalu daily story"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      story_id:
+        description: "Story id (empty = first waiting story). ChatGPT draws any missing pictures"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: ammamma-kathalu
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.event_name != 'workflow_run' || (vars.AMMAMMA_SCHEDULE == 'on' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q numpy scipy pyyaml
+      - name: Which story is ready?
+        id: pick
+        env:
+          IN_ID: ${{ github.event.inputs.story_id }}
+        run: |
+          git pull -q --rebase || true
+          ids="$IN_ID"; [ -n "$ids" ] || ids=$(cat ammamma/waiting.txt 2>/dev/null)
+          for id in $ids; do
+            grep -qx "$id" ammamma/done.txt 2>/dev/null && [ -z "$IN_ID" ] && continue
+            if STORY="$id" python ammamma/make.py ready; then { echo "id=$id"; echo "draw="; } >> "$GITHUB_OUTPUT"; break; fi
+            # an upload only ever renders finished sets; every other start lets ChatGPT draw what is missing
+            if [ "$GITHUB_EVENT_NAME" != push ]; then { echo "id=$id"; echo "draw=yes"; } >> "$GITHUB_OUTPUT"; break; fi
+          done
+          grep -q '^id=' "$GITHUB_OUTPUT" || echo "Nothing ready yet (still waiting for pictures)."
+      - name: Install renderer
+        if: steps.pick.outputs.id
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg g++ fonts-noto-core
+          fc-match 'Noto Sans Telugu' | grep -i Telugu
+      - name: Enough ElevenLabs characters?
+        if: steps.pick.outputs.id
+        env:
+          STORY: ${{ steps.pick.outputs.id }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python ammamma/make.py check && python ammamma/make.py credits
+      - name: ChatGPT draws the pictures
+        if: steps.pick.outputs.draw
+        uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: ${{ steps.pick.outputs.id }}
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
+      - name: Frame the uploaded pictures
+        if: steps.pick.outputs.id && !steps.pick.outputs.draw
+        env: { STORY: "${{ steps.pick.outputs.id }}", ART_SOURCE: chatgpt }
+        run: python ammamma/make.py art
+      - name: Ammamma narrates
+        if: steps.pick.outputs.id
+        env:
+          STORY: ${{ steps.pick.outputs.id }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
+        run: python ammamma/make.py voice
+      - name: Animate, mix and validate 1500 frames
+        if: steps.pick.outputs.id
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: python ammamma/make.py render
+      - uses: actions/upload-artifact@v4
+        if: steps.pick.outputs.id
+        with:
+          name: ammamma-${{ steps.pick.outputs.id }}-${{ github.run_id }}
+          path: |
+            out/short.mp4
+            out/meta.json
+          retention-days: 14
+      - name: Attach the video to a private pre-release
+        if: steps.pick.outputs.id
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.pick.outputs.id }}
+        run: |
+          T="ammamma-$ID-${{ github.run_id }}"
+          echo "TAG=$T" >> "$GITHUB_ENV"
+          TITLE=$(python -c "import json;print(json.load(open('out/meta.json'))['title'])")
+          gh release create "$T" out/short.mp4 out/meta.json --repo "${{ github.repository }}" --prerelease \
+            --title "అమ్మమ్మ కథలు · $TITLE" --notes "Daily story $ID. Review before sharing."
+          { echo "## 🎬 $TITLE"; echo "Video: Releases → $T"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Mark it done
+        if: steps.pick.outputs.id
+        env: { ID: "${{ steps.pick.outputs.id }}" }
+        run: |
+          git config user.name "anilkumardvr"
+          git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          for i in 1 2 3; do
+            git pull --rebase -q || true
+            grep -qx "$ID" ammamma/done.txt 2>/dev/null || echo "$ID" >> ammamma/done.txt
+            sed -i "/^$ID$/d" ammamma/waiting.txt 2>/dev/null || true
+            git add ammamma/done.txt ammamma/waiting.txt
+            git commit -qm "Story rendered: $ID" || break
+            git push -q && break; sleep 5
+          done
+      - name: Post to Instagram (automatic runs, once AMMAMMA_POST is on)
+        if: steps.pick.outputs.id && github.event_name == 'workflow_run' && vars.AMMAMMA_POST == 'on'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ vars.INSTAGRAM_USER_ID }}
+        run: python ammamma/publish.py post "$TAG"

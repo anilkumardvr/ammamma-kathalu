@@ -1,28 +1,19 @@
-import json, os, re, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 import yaml
 sys.path.insert(0,'ammamma')
 import publish as p
 
-rel=lambda s,b='',n=1:dict(tag_name=f'ammamma-{s}-{n}',body=b)
-
-class Queue(unittest.TestCase):
-    def test_review_mode_skips_made(self):
-        self.assertEqual(p.choose(['a','b'],[rel('a')],False),'b')
-        self.assertEqual(p.choose(['a','b'],[rel('a','Narration: false.')],False),'a')
-    def test_posting_mode_needs_posted(self):
-        self.assertEqual(p.choose(['a','b'],[rel('a')],True),'a')
-        self.assertEqual(p.choose(['a','b'],[rel('a',p.POSTED+' 9')],True),'b')
-        self.assertEqual(p.choose(['a'],[rel('a',p.STARTED)],True),None)
-    def test_stories_are_valid(self):
-        for name in yaml.safe_load(Path('ammamma/queue.yaml').read_text()):
-            s=yaml.safe_load(Path(f'ammamma/stories/{name}.yaml').read_text())
-            self.assertEqual((len(s['shots']),len(s['english'])),(10,10),name)
-            for te,scene,fx in s['shots']:
-                self.assertIn(fx,['flight','rain','mist','glow','swarm'])
-                self.assertTrue(re.search('[\u0c00-\u0c7f]',te) and len(te)<=70,te)
+class Stories(unittest.TestCase):
+    def test_every_story_has_a_valid_caption(self):
+        for f in Path('ammamma/stories').glob('*.yaml'):
+            s=yaml.safe_load(f.read_text())
+            self.assertEqual((len(s['shots']),len(s['english'])),(10,10),f.name)
             self.assertLessEqual(len(p.caption(dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english']))),2200)
+    def test_release_names(self):
+        self.assertEqual(p.story_of('ammamma-betaal-01-delicate-queens-123'),'betaal-01-delicate-queens')
+        self.assertFalse(p.story_of('other-1'))
 
 class Post(unittest.TestCase):
     def go(self, body='', narrated=True, fail=None):

@@ -1,5 +1,5 @@
 """Run from repository root. No publishing or Git operations."""
-import json, os, re, subprocess as sp, sys
+import json, os, subprocess as sp, sys
 import chatgpt, providers
 from pathlib import Path
 import numpy as np
@@ -8,12 +8,18 @@ from scipy.io import wavfile
 
 A = Path('ammamma')
 OUT = Path('out')
+WORK = Path('ak-work') / os.getenv('STORY','fireflies')
 STORY = os.getenv('STORY', 'fireflies')
-if not re.fullmatch(r'[a-z0-9_-]{1,40}',STORY) or not (A/'stories'/f'{STORY}.yaml').is_file():
+if not STORY.replace('-','').replace('_','').isalnum():
     sys.exit('Unknown story')
-WORK = Path('ak-work') / STORY
 brand = yaml.safe_load((A/'brand.yaml').read_text())
-story = yaml.safe_load((A/'stories'/f'{STORY}.yaml').read_text())
+SFILE = next((f for f in (A/f'{STORY}.yaml', A/'stories'/f'{STORY}.yaml') if f.is_file()), None)
+if not SFILE:
+    sys.exit(f'No story file for {STORY} (ammamma/{STORY}.yaml or ammamma/stories/{STORY}.yaml)')
+story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
+# the spoken goodbye: "follow for more stories", one of brand.yaml's cta lines, picked per story so it varies
+CTAS = brand.get('cta') or ['మరిన్ని కథల కోసం అమ్మమ్మ కథలు ఫాలో అవ్వండి!']
+CTA = story.get('cta') or CTAS[sum(map(ord, STORY)) % len(CTAS)]
 shots = story['shots']
 if len(shots)!=10 or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
     sys.exit('Expected ten narrated shots with supported effects')
@@ -30,7 +36,10 @@ def art():
     for i,(_,scene,_) in enumerate(shots):
         prompt = ' '.join([scene+'.',brand['look'], 'Continuity reference, only include characters named in shot:',story['world']])
         print(f'Illustration {i+1}/10', flush=True)
-        local = A/'art'/STORY/f'{i+1:02}.png'
+        local = next((A/'art'/STORY/f'{i+1:02}{e}' for e in ('.png','.jpg','.jpeg','.webp') if (A/'art'/STORY/f'{i+1:02}{e}').exists()),
+                     A/'art'/STORY/f'{i+1:02}.png')
+        if os.getenv('ART_SOURCE')=='chatgpt' and not local.exists():
+            sys.exit(f'Picture {i+1:02} for {STORY} is not in ammamma/art/{STORY}/ yet (ChatGPT uploads them).')
         # Frame the individual film shots from the bundled production sheets.
         if STORY=='fireflies' and not local.exists():
             sheet=local.parent/('opening.png' if i<6 else 'ending.png')
@@ -41,32 +50,27 @@ def art():
                 ff('-i',sheet,'-vf',f'crop={w}:{h}:{x}:{y},scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920',
                    '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
                 continue
-        if local.exists():
-            data = local.read_bytes()
-        elif os.getenv('AMMAMMA_ART')=='cloudflare':
-            data = providers.draw(prompt,story['seed'])
-        else:
-            data = chatgpt.draw(i,scene,story,brand['look'],Path('ak-art')/STORY)
+        data = local.read_bytes() if local.exists() else chatgpt.draw(i,scene,story,brand['look'],Path('ak-art')/STORY) if os.getenv('ART_SOURCE')=='codex' else providers.draw(prompt,story['seed'],short=f"{scene}. {story['world'][:300]}")
         if not data:
             sys.exit('Empty illustration')
-        src = WORK/f'{i}.png'
+        src = WORK/f'{i}{local.suffix if local.exists() else ".png"}'
         src.write_bytes(data)
         ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
            '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
 
 def voice():
     sr=providers.SR
-    parts=[shot[0] for shot in shots]
+    parts=[shot[0] for shot in shots]+[CTA]
     clips=[]
     for i,line in enumerate(parts):
-        print(f'Narration {i+1}/10',flush=True)
+        print(f'Narration {i+1}/{len(parts)}',flush=True)
         clip=providers.narrate(line)
         if len(clip)<sr or not np.isfinite(clip).all() or np.std(clip)<.001:
             sys.exit(f'Invalid narration on line {i+1}')
         clips.append(clip)
     # Place silence between lines before making any small global tempo adjustment.
     speech=sum(map(len,clips))/sr
-    gap=min(1.55,max(.22,(49-speech-.6)/10))
+    gap=min(1.55,max(.22,(49-speech-.6)/len(parts)))
     seq=[np.zeros(int(.3*sr))]
     lines=[]
     for clip in clips:
@@ -132,13 +136,16 @@ def render(preview=False):
     if preview:
         speed=1
         cuts=list(range(0,1501,150))
+        cta_at=1425
     else:
         timing=json.loads((WORK/'data/lines.json').read_text())
         lines=timing['lines']
         speed=timing['duration']/49
-        if not .73<=speed<=1.24 or len(lines)!=10:
+        if not .73<=speed<=1.24 or len(lines) not in (10,11):
             sys.exit('Voice outside safe tempo range. Adjust script length instead of truncating speech.')
-        cuts=[0]+[round(30*(a['end']+b['start'])/(2*speed)) for a,b in zip(lines,lines[1:])]+[1500]
+        bounds=[round(30*(a['end']+b['start'])/(2*speed)) for a,b in zip(lines,lines[1:])]
+        cuts=[0]+bounds[:9]+[1500]
+        cta_at=bounds[9] if len(lines)==11 else None
     if any(b-a<36 for a,b in zip(cuts,cuts[1:])):
         sys.exit('Shot too short')
     ass="""[Script Info]
@@ -148,13 +155,17 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Caption,Noto Sans Telugu,68,&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,82,82,330,1
+Style: Follow,Noto Sans Telugu,64,&H0047D7FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,90,90,0,1
 Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,2,1,8,50,50,135,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ass+=f"Dialogue: 0,0:00:00.00,0:00:50.00,Brand,,0,0,0,,{brand['name']}\n"
     for i,(line,_,_) in enumerate(shots):
-        ass+=f'Dialogue: 0,{stamp(cuts[i])},{stamp(cuts[i+1])},Caption,,0,0,0,,{{\\fad(120,100)}}{line}\n'
+        end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
+        ass+=f'Dialogue: 0,{stamp(cuts[i])},{stamp(end)},Caption,,0,0,0,,{{\\fad(120,100)}}{line}\n'
+    if cta_at:
+        ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(1500)},Follow,,0,0,0,,{{\\fad(150,0)}}{CTA}\n'
     (WORK/'titles.ass').write_text(ass)
     y=score(cuts)+ambience(cuts)
     wavfile.write(WORK/'bed.wav',44100,(32767*np.clip(y,-.99,.99)).astype(np.int16))
@@ -192,6 +203,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     meta=dict(channel=brand['name'],title=story['title'],duration=50,story=STORY,
               narrated=not preview,frames=cuts,script=[s[0] for s in shots])
     meta["english"]=story["english"]
+    meta["cta"]=CTA
+    for k in ('source','kind','moral'):
+        if story.get(k): meta[k]=story[k]
     (OUT/'meta.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2))
     verify()
 
@@ -211,5 +225,46 @@ def verify():
         sys.exit('Audio too quiet')
     print('Verified 1080x1920, 1500 frames, 50 seconds, audio and metadata')
 
+def check():
+    """quick validation of a story file before any paid call: shape, effects, length of the Telugu lines"""
+    te=[x[0] for x in shots]
+    total=sum(map(len,te))+len(CTA)
+    bad=[i+1 for i,t in enumerate(te) if not 12<=len(t)<=75]
+    if len(story.get('english',[]))!=10: sys.exit('english must have ten lines')
+    if bad: sys.exit(f'lines {bad} should be 12-75 characters')
+    if not 330<=total<=600: sys.exit(f'{total} Telugu characters in all: keep it between 330 and 600 for 50 seconds')
+    for k in ('title','seed','world'):
+        if not story.get(k): sys.exit(f'missing {k}')
+    print(f'OK: {STORY} · {story["title"]} · {total} characters with the goodbye line')
+
+def credits():
+    need=sum(len(x[0]) for x in shots)+len(CTA)+60
+    left=providers.credits_left()
+    if left is None:
+        print('Could not read the ElevenLabs balance (the key may lack the user_read permission): going ahead'); return
+    print(f'ElevenLabs: {left} characters left, this story needs about {need}')
+    if left<need: sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed). No voice was made.')
+
+def prompts():
+    """ammamma/art/<id>/PROMPT.md: the ten picture prompts the ChatGPT agent draws from"""
+    d=A/'art'/STORY; d.mkdir(parents=True, exist_ok=True)
+    out=[f"# {story['title']} ({STORY})", '',
+         'Draw TEN separate vertical pictures, 1024x1536 (portrait 2:3), one per shot below, in the SAME conversation so',
+         'the characters stay identical in every picture. Save them as 01.png ... 10.png.', '',
+         '**Look (every picture):** ' + brand['look'].replace('\n',' '), '',
+         '**Characters and world (keep them exactly like this):** ' + story['world'].replace('\n',' '), '',
+         'No text, letters, captions, logos or watermarks in any picture. Keep the lower quarter calm (subtitles go there).',
+         'Family-friendly: nothing scary. Betaal is friendly and funny, never frightening.', '']
+    for i,(_,scene,_) in enumerate(shots):
+        out.append(f'{i+1:02}. {scene}')
+    (d/'PROMPT.md').write_text('\n'.join(out)+'\n', encoding='utf-8')
+    print(d/'PROMPT.md')
+
+def ready():
+    """exit 0 when all ten pictures are uploaded"""
+    have=[i for i in range(1,11) if any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
+    print(f'{STORY}: {len(have)} of 10 pictures')
+    sys.exit(0 if len(have)==10 else 3)
+
 if __name__=='__main__':
-    {'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()
+    {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()
