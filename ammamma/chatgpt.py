@@ -47,6 +47,6 @@ def draw(i, scene, story, look, folder):
     ask(f"{RULES}\nCharacter and setting reference sheet for an animated children's story: every character below, full body and face, on a plain background, no labels.\nCharacters and setting: {story['world']}\nStyle: {look}",sheet)
     shot = folder/f'{i+1:02}.png'
     ask(f"{RULES}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n"
-        "The attached image is the character reference. Match those faces, clothes, colours and painting style exactly, but show only the characters this scene names.\n"
+        "The attached image is the character reference. Match those faces, clothes, colours and painting style exactly, but show only the characters and objects this scene names. If it names none of them, show the place alone.\n"
         f"Characters and setting: {story['world']}\nStyle: {look}\nNo text, letters, borders or logos.",shot,[sheet])
     return shot.read_bytes()

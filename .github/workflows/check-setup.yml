@@ -1,0 +1,35 @@
+name: Check setup
+# Tells which settings work. Prints no values, makes no pictures, voices or posts.
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CODEX: ${{ secrets.CODEX_AUTH_JSON }}
+          SECRETS_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+          CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ELEVEN: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE: ${{ vars.AMMAMMA_VOICE_ID }}
+          IG: ${{ secrets.INSTAGRAM_TOKEN }}
+          IG_USER: ${{ vars.INSTAGRAM_USER_ID }}
+          SCHEDULE: ${{ vars.AMMAMMA_SCHEDULE }}
+          POST: ${{ vars.AMMAMMA_POST }}
+        run: |
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; }
+          has() { [ -n "$2" ] && say "OK       $1 is set" || say "MISSING  $1"; }
+          has CODEX_AUTH_JSON "$CODEX"; has CLAUDE_CODE_OAUTH_TOKEN "$CLAUDE"; has AMMAMMA_VOICE_ID "$VOICE"
+          if [ -z "$SECRETS_TOKEN" ]; then say "MISSING  SECRETS_TOKEN"
+          elif GH_TOKEN="$SECRETS_TOKEN" gh secret set SETUP_CHECK --repo "$GITHUB_REPOSITORY" --body ok >/dev/null 2>&1; then
+            GH_TOKEN="$SECRETS_TOKEN" gh secret delete SETUP_CHECK --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true
+            say "OK       SECRETS_TOKEN can save secrets"
+          else say "PROBLEM  SECRETS_TOKEN cannot save secrets"; fi
+          if [ -z "$ELEVEN" ]; then say "MISSING  ELEVENLABS_API_KEY"; else
+            LEFT=$(curl -s -m 30 -H "xi-api-key: $ELEVEN" https://api.elevenlabs.io/v1/user/subscription | jq -r 'if .character_limit then "\(.character_limit-.character_count) of \(.character_limit)" else "unknown (key cannot read the balance)" end' 2>/dev/null || echo unknown)
+            say "INFO     ElevenLabs characters left: $LEFT"; fi
+          if [ -z "$IG" ] || [ -z "$IG_USER" ]; then say "MISSING  INSTAGRAM_TOKEN or INSTAGRAM_USER_ID"; else
+            N=$(curl -s -m 30 -H "Authorization: Bearer $IG" "https://graph.facebook.com/v27.0/$IG_USER?fields=username" | jq -r '.username // empty')
+            [ -n "$N" ] && say "OK       Instagram token works for @$N" || say "PROBLEM  Instagram token or ID was rejected"; fi
+          say "INFO     AMMAMMA_SCHEDULE=${SCHEDULE:-off}, AMMAMMA_POST=${POST:-off}"
