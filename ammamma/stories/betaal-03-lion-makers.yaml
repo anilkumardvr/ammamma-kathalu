@@ -1,0 +1,34 @@
+title: సింహాన్ని బతికించిన నలుగురు
+seed: 5236
+kind: traditional
+source: "Traditional tale from the Vetala Panchavimshati (Betaal Pachisi), retold"
+moral: Book learning is not enough; common sense tells us when to use it.
+world: A moonlit old forest with a huge banyan tree, and a sunny golden forest clearing with tall teak trees and dry leaves. King Vikramarka is a brave, kind young Indian king with a neat black moustache, a tall golden crown, maroon and gold royal robes, a sword at his waist. Betaal is a small, friendly-looking ghostly spirit, pale blue-white and softly glowing, big round curious eyes, wild white hair, a mischievous grin, floating or riding on the king's shoulder. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. The four friends are young Telugu men in cotton dhotis; the first three are scholars in orange, green and blue shawls with palm-leaf books, and the fourth is a plain-looking friend in a simple white dhoti and brown towel with a cheerful face. The lion is big, with a thick amber mane and kind-looking golden eyes.
+shots:
+  - ["పిల్లలూ, ఎముకల నుంచి సింహాన్ని బతికిస్తే ఏమవుతుందో తెలుసా?", "Close-up of Ammamma with raised eyebrows on her veranda at dusk, a glowing blue-white Betaal shadow in the sky behind her", glow]
+  - ["రాజు విక్రమార్కుడు బేతాళుడిని మోస్తూ అడవిలో నడిచాడు.", "Wide shot, King Vikramarka walking through the moonlit forest with Betaal on his shoulder, banyan tree behind", mist]
+  - ["నలుగురు స్నేహితులు అడవిలో ఒక సింహం ఎముకలు చూశారు.", "Four friends, three scholars in orange, green and blue shawls and a plain friend in white, staring at a pile of lion bones in a sunny clearing", glow]
+  - ["మనం చదివిన విద్యతో దీన్ని బతికిద్దాం అన్నారు ముగ్గురు.", "Three scholars proudly holding palm-leaf books, the plain friend in white looking worried beside them", glow]
+  - ["ఒకడు ఎముకలు కూర్చాడు, ఇంకొకడు ఒళ్ళు తెచ్చాడు.", "Close view of glowing golden light weaving around a lion skeleton as two scholars chant with raised hands", swarm]
+  - ["ఆగండి, అది సింహం! అన్నాడు నాలుగో స్నేహితుడు.", "Plain friend in white and brown towel waving his arms urgently, scholars ignoring him, lion body half formed", mist]
+  - ["వాళ్ళు వినలేదు. అతను గబగబా చెట్టు ఎక్కేశాడు.", "Low angle, the plain friend climbing a tall teak tree fast while the scholars chant below", mist]
+  - ["బేతాళుడు అడిగాడు, విక్రమార్కా, ఈ నలుగురిలో ఎవరు తెలివైనవాడు?", "Betaal on the king's shoulder grinning and pointing at him, moonlit forest path with floating fireflies", mist]
+  - ["చెట్టెక్కిన వాడే, ఎందుకంటే చదువుకి తెలివి తోడవ్వాలి.", "Close-up of King Vikramarka answering calmly, his golden crown shining in the moonlight", glow]
+  - ["బేతాళుడు నవ్వుతూ ఎగిరాడు; తెలివి లేని చదువు వృథా బంగారాలూ!", "Betaal laughing and flying up to the old banyan tree under a big full moon, the king smiling below", flight]
+english:
+  - Children, do you know what happens when you bring a lion back from bones?
+  - King Vikramarka walked through the forest carrying Betaal.
+  - Four friends saw the bones of a lion in the forest.
+  - Three said, let us bring it alive with our learning.
+  - One joined the bones, another gave it a body.
+  - Wait, it is a lion! said the fourth friend.
+  - They did not listen. He quickly climbed a tree.
+  - Betaal asked, Vikramarka, which of the four is wise?
+  - The one who climbed the tree, for learning needs common sense.
+  - Betaal laughed and flew off; learning without sense is wasted, dear ones!
+sounds:
+  2: "Footsteps on dry leaves in a night forest, a distant owl"
+  5: "Soft magical shimmering chimes, gentle glowing sparkle"
+  7: "Quick scrambling and rustling of leaves and bark on a tree"
+  10: "Playful magical whoosh flying up into rustling tree leaves"
+cover: "Extreme close-up of a big golden-eyed lion's face with a thick amber mane, looking surprised, one simple soft green forest background"
