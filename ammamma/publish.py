@@ -45,7 +45,11 @@ def set_state(tag, line):
     gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\n\n{line}')
 
 def in_line(rels): return [r for r in rels if state(r['body'])=='ready']
-def posted_today(rels): return any(re.search(rf'^{POSTED} \d+ {today()}',r['body'] or '',re.M) for r in rels)
+def extra_today():
+    """each line of ammamma/extra_posts.txt with today's India date allows one more video today"""
+    f = Path('ammamma/extra_posts.txt')
+    return f.read_text(encoding='utf-8').split('\n').count(today()) if f.exists() else 0
+def posted_today(rels): return sum(bool(re.search(rf'^{POSTED} \d+ {today()}',r['body'] or '',re.M)) for r in rels) > extra_today()
 
 def tell(title, text, number=None):
     """GitHub e-mails (and pushes to its phone app) every issue or comment that names the owner"""
