@@ -59,6 +59,10 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y ffmpeg g++ fonts-noto-core
           fc-match 'Noto Sans Telugu' | grep -i Telugu
+      - name: Use the owner's Google Flow clip, if one was added
+        if: steps.pick.outputs.id
+        env: { GH_TOKEN: "${{ github.token }}", ID: "${{ steps.pick.outputs.id }}" }
+        run: python ammamma/flow.py fetch "$ID"
       - name: Enough ElevenLabs characters?
         if: steps.pick.outputs.id
         env:

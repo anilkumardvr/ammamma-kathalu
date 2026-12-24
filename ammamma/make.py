@@ -379,6 +379,9 @@ def check():
     if len(story.get('english',[]))!=10: sys.exit('english must have ten lines')
     if bad: sys.exit(f'lines {bad} should be 12-75 characters')
     if not 330<=total<=600: sys.exit(f'{total} Telugu characters in all: keep it between 330 and 600 for 50 seconds')
+    flow=story.get('flow')
+    if flow is not None and not (isinstance(flow,dict) and flow.get('shot') in range(2,10) and isinstance(flow.get('motion'),str) and 20<=len(flow['motion'])<=400):
+        sys.exit('flow needs shot (2-9) and motion (one English sentence, 20-400 characters)')
     if story.get('kind') and not (isinstance(story.get('cover'),str) and len(story['cover'])>=20):
         sys.exit('cover is missing: describe the thumbnail picture in one English line')
     # never the same story twice (the parts of one tale may of course share words)

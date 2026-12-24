@@ -23,6 +23,9 @@ english:          # exactly ten, the natural English meaning of each Telugu line
 cover: <one English line: the thumbnail picture, see Thumbnail>
 sounds:           # two to four real sound effects, {shot number: what is heard, English}
   2: "Footsteps on dry leaves in a night forest, a distant owl"
+flow:             # the one shot the owner may animate in Google Flow
+  shot: 5         # 2 to 9: the most striking shot, with one or two characters and one clear, simple action
+  motion: "The third queen covers her ears and shakes her head, her bangles moving, while the lamps flicker"
 ```
 
 ## Never repeat a story
@@ -81,6 +84,10 @@ half, so keep that part calm. No text in the picture. Keep `title` short (under 
   characters exactly as in `world` so the illustrator keeps them consistent. South Indian villages, palaces, forests.
 - Effects: `glow` (warm light, magic), `mist` (forest, dawn, quiet), `rain`, `flight` (Betaal flying, a bird),
   `swarm` (many lights or a crowd). Night forest shots look best with `mist` or `glow`.
+
+## Flow
+- `flow.motion` is one plain English sentence about what moves in that picture: one simple action per character that takes
+  about five seconds. No cuts, no new characters or objects, no speaking, nothing the picture does not already show.
 
 ## Sounds
 - Pick the two to four shots where a real sound tells the story (a splash, a pestle, wings, footsteps). Describe only

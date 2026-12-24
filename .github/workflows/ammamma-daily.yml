@@ -10,6 +10,7 @@ on:
     - cron: "23 9 * * *"         # every day 2:53 pm India
     - cron: "37 10 * * *"        # 4:07 pm India (second chance)
     - cron: "43 11 * * *"        # 5:13 pm India (third chance)
+  workflow_call:             # ammamma-tomorrow.yml: written a day early
   workflow_dispatch:
     inputs:
       story_id:
