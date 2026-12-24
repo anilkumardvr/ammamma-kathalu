@@ -1,0 +1,37 @@
+title: సోము దొరికిన సంచి
+seed: 5317
+kind: original
+source: "Original story in the traditional Vikram–Betaal frame"
+moral: Honesty is the truest wealth.
+world: A moonlit old forest with a huge banyan tree, a sunny village lane with mud-walled houses and a big neem tree in the square. King Vikramarka is a brave, kind young Indian king with a neat black moustache, a tall golden crown, maroon and gold royal robes, a sword at his waist. Betaal is a small, friendly-looking ghostly spirit, pale blue-white and softly glowing, big round curious eyes, wild white hair, a mischievous grin, floating or riding on the king's shoulder. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. Somu is a thin, poor young woodcutter with a faded orange head cloth, a patched white dhoti and a bundle of firewood on his back. Rangayya is a round, rich merchant with a big belly, a red silk turban, a green silk shirt and gold rings on every finger. The village elder is a kindly old man with a white moustache, a white shawl and a walking stick.
+shots:
+  - ["బంగారాలూ, అసలైన ధనవంతుడు ఎవరని బేతాళుడు అడిగాడో తెలుసా?", "Close-up of Ammamma with a curious smile on her veranda at dusk, a faint glowing blue-white Betaal shadow in the sky behind her", glow]
+  - ["విక్రమార్కుడు బేతాళుణ్ణి మోస్తూ వెన్నెల అడవిలో నడిచాడు.", "Wide shot, King Vikramarka walking through the moonlit forest with Betaal on his shoulder, banyan tree behind", mist]
+  - ["పేద కట్టెలవాడు సోముకి బంగారు నాణేల సంచి దొరికింది.", "Low angle, Somu in the orange head cloth kneeling on a forest path, finding a bulging cloth bag spilling shiny gold coins, firewood bundle beside him", glow]
+  - ["అతను ఆ సంచిని వ్యాపారి రంగయ్యకి తిరిగి ఇచ్చేశాడు.", "Medium shot, Somu handing the bag with both hands to round Rangayya in the red turban in a sunny village lane", glow]
+  - ["అత్యాశతో రంగయ్య, నాణేలు తక్కువ, బహుమతి లేదన్నాడు.", "Close-up of Rangayya wagging a finger and frowning, gold rings shining, Somu looking sad and puzzled behind him", mist]
+  - ["ఊరిపెద్ద లెక్కిస్తే వందా ఉన్నాయి; రంగయ్య సిగ్గుపడ్డాడు.", "Under the big neem tree the village elder counting neat rows of gold coins on a cloth, villagers watching, Rangayya hiding his face in his turban", glow]
+  - ["సోము కొద్దే తీసుకుని, అందరితో బువ్వ పంచుకున్నాడు.", "Warm wide shot, Somu smiling and serving rice onto banana leaves for happy village children in the square, lamps glowing", swarm]
+  - ["బేతాళుడు అడిగాడు, విక్రమార్కా, నిజంగా ధనవంతుడు ఎవరు?", "Betaal on the king's shoulder grinning and pointing at him, moonlit forest path with floating fireflies", mist]
+  - ["సోమే, ఎందుకంటే అతని మనసులో నిజాయితీ ఉంది.", "Close-up of King Vikramarka answering calmly, his golden crown shining in the moonlight", glow]
+  - ["బేతాళుడు నవ్వుతూ ఎగిరాడు; నిజాయితీయే అసలైన సంపద బంగారం!", "Betaal laughing and flying up to the old banyan tree under a big full moon, the king smiling below", flight]
+english:
+  - Children, do you know who Betaal said was truly rich today?
+  - King Vikramarka walked through the moonlit forest carrying Betaal.
+  - Poor woodcutter Somu found a bag of gold coins on the path.
+  - He gave the bag back to the merchant Rangayya.
+  - Greedy Rangayya said coins were missing and gave no reward.
+  - The elder counted all one hundred coins, and Rangayya felt ashamed.
+  - Somu took only a small reward and shared a meal with the villagers.
+  - Betaal asked, Vikramarka, who is truly rich?
+  - Somu, because his heart is honest.
+  - Betaal laughed and flew off; honesty is the real wealth, dear ones!
+cover: "Extreme close-up of Somu the poor woodcutter in his faded orange head cloth with wide, joyful eyes, a few gold coins glittering in his open palm, one simple soft moonlit blue background"
+sounds:
+  2: "Footsteps on dry leaves in a night forest, a distant owl"
+  3: "Gold coins clinking softly in a cloth bag"
+  6: "Coins being counted one by one onto a cloth"
+  10: "Playful magical whoosh flying up into rustling tree leaves"
+flow:
+  shot: 5
+  motion: "Rangayya wags his finger and shakes his head while Somu slowly lowers his head, and the gold rings on Rangayya's fingers glint"
