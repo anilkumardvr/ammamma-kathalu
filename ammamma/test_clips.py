@@ -20,6 +20,11 @@ class Clips(unittest.TestCase):
         with mock.patch.object(m,'STORY','crow'): self.assertIsNone(m.clip(9))
         with mock.patch.object(m,'PART',[1,2]): self.assertIsNone(m.clip(9))
         with mock.patch.object(m,'PART',[2,2]): self.assertEqual(m.clip(9),f)
+    def test_opening_is_the_first_shot_of_every_part(self):
+        f=self.make('ammamma-opening.mp4')
+        self.assertEqual([m.clip(i) for i in range(10)],[f]+[None]*9)
+        with mock.patch.object(m,'STORY','crow'): self.assertIsNone(m.clip(0))
+        with mock.patch.object(m,'PART',[2,3]): self.assertEqual(m.clip(0),f)
     def test_story_clip_wins(self):
         self.make('betaal-ending.mp4'); own=self.make(m.STORY+'/10.mp4'); self.assertEqual(m.clip(9),own)
     def test_exact_length(self):

@@ -56,8 +56,9 @@ pictures as `01.png` … `10.png` and `cover.png` into `ammamma/art/<id>/`. To c
 posting it, run Post an approved video with "Only let Instagram check".
 
 ## Animated clips
+- `ammamma/clips/ammamma-opening.mp4` is the first shot of every Betaal story (Ammamma starts a story for the children).
 - `ammamma/clips/betaal-ending.mp4` is the last shot of every Betaal story (Betaal flies back to the banyan tree). ChatGPT
-  then draws nine pictures instead of ten. Without the file, shot 10 is a picture as before.
+  then draws eight pictures instead of ten. Without a file, its shot is a picture as before.
 - `ammamma/clips/<story id>/04.mp4` replaces the picture of shot 4 in that one story (any shot from 01 to 10).
 - Vertical MP4, any length: a long clip is cut, a short one is slowed a little and its last frame held. Its sound is not used.
 
