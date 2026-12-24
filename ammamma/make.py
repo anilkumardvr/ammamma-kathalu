@@ -301,7 +301,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         words=lines[i].get('words') if lines else None
         ass+=caption(line,words and [[a/speed,b/speed] for a,b in words],cuts[i],end,'Caption')
     if cta_at:
-        ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(1500)},Follow,,0,0,0,,{{\\fad(150,0)}}{CTA}\n'
+        low='\\an2\\pos(540,1590)' if clip(9) else ''        # below the faces of the ending clip
+        ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(1500)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
     (WORK/'titles.ass').write_text(ass)
     composed=None if preview else theme()
     y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
