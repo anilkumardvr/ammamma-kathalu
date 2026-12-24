@@ -55,6 +55,12 @@ Everything runs by itself, one story a day:
 pictures as `01.png` … `10.png` and `cover.png` into `ammamma/art/<id>/`. To check a video with Instagram without
 posting it, run Post an approved video with "Only let Instagram check".
 
+## Animated clips
+- `ammamma/clips/betaal-ending.mp4` is the last shot of every Betaal story (Betaal flies back to the banyan tree). ChatGPT
+  then draws nine pictures instead of ten. Without the file, shot 10 is a picture as before.
+- `ammamma/clips/<story id>/04.mp4` replaces the picture of shot 4 in that one story (any shot from 01 to 10).
+- Vertical MP4, any length: a long clip is cut, a short one is slowed a little and its last frame held. Its sound is not used.
+
 ## ChatGPT sign-in
 
 Use a sign-in made only for this repository. Sharing one with Codex on your computer can sign either of them out. On your computer, with Codex and the GitHub CLI installed:

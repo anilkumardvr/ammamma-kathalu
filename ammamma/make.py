@@ -43,8 +43,31 @@ def run(*cmd):
 def ff(*cmd):
     run('ffmpeg','-loglevel','error','-y',*cmd)
 
+def clip(i):
+    """a ready-made animated clip for shot i (0-9), or None: ammamma/clips/<id>/NN.mp4 for one story, and
+    ammamma/clips/betaal-ending.mp4 (Betaal flies back to the banyan tree) as the last shot of every Betaal tale.
+    A part that goes on tomorrow ends on its own cliffhanger, so it keeps its own picture."""
+    own = A/'clips'/STORY/f'{i+1:02}.mp4'
+    if own.is_file(): return own
+    ending = A/'clips'/'betaal-ending.mp4'
+    if i==9 and STORY.startswith('betaal') and not (PART and PART[0]<PART[1]) and ending.is_file(): return ending
+    return None
+
+FIT = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
+
+def clip_frames(src, n):
+    """ffmpeg command giving exactly n frames of a clip: slowed by at most 15%, then the last frame is held"""
+    length = float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(src)]))
+    slow = min(1.15,max(1,n/30/length))
+    return ['ffmpeg','-v','error','-i',str(src),'-an','-vf',f'setpts=PTS*{slow:.4f},fps=30,{FIT},tpad=stop=-1:stop_mode=clone',
+            '-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
+
 def art():
     for i,(_,scene,_) in enumerate(shots):
+        if clip(i):                                  # already animated: no picture to draw
+            print(f'Shot {i+1}/10 uses {clip(i)}', flush=True)
+            ff('-i',clip(i),'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
+            continue
         prompt = ' '.join([scene+'.',brand['look'], 'Continuity reference, only include characters named in shot:',story['world']])
         print(f'Illustration {i+1}/10', flush=True)
         local = next((A/'art'/STORY/f'{i+1:02}{e}' for e in ('.png','.jpg','.jpeg','.webp') if (A/'art'/STORY/f'{i+1:02}{e}').exists()),
@@ -301,8 +324,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         tail=[]
         for i,(_,_,effect) in enumerate(shots):
             n=cuts[i+1]-cuts[i]+(X if i<len(shots)-1 else 0)
+            moving=clip(i)
             with (WORK/f'{i}.rgb').open('rb') as src:
-                cam=sp.Popen([str(WORK/'camera'),str(n),str(i),effect,str(story['seed'])],stdin=src,stdout=sp.PIPE)
+                cam=sp.Popen(clip_frames(moving,n) if moving else [str(WORK/'camera'),str(n),str(i),effect,str(story['seed'])],
+                             stdin=sp.DEVNULL if moving else src,stdout=sp.PIPE)
                 new=[]
                 for k in range(n):
                     fr=cam.stdout.read(FS)
@@ -395,8 +420,8 @@ def prompts():
     print(d/'PROMPT.md')
 
 def ready():
-    """exit 0 when all ten pictures are uploaded"""
-    have=[i for i in range(1,11) if any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
+    """exit 0 when every shot has its picture or clip"""
+    have=[i for i in range(1,11) if clip(i-1) or any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
     print(f'{STORY}: {len(have)} of 10 pictures')
     sys.exit(0 if len(have)==10 else 3)
 
