@@ -20,7 +20,9 @@ CHANNEL = 'ammammakathaluworld'
 STARTED, POSTED = 'instagram: started', 'instagram: posted'
 READY, HELD = 'instagram: ready', 'instagram: held'
 OWNER = 'anilkumardvr'
-TAGS = '#అమ్మమ్మకథలు #తెలుగుకథలు #AmmammaKathalu #TeluguStories #MoralStories #TeluguKids #BedtimeStories'
+# Instagram allows five hashtags per post: three of our own + one trending pair, a different pair every day
+TAGS = '#AmmammaKathalu #TeluguStories #MoralStories'
+TRENDING = ('#ViralReels #TrendingReels', '#ReelsInstagram #ExplorePage', '#Trending #IndianReels')
 
 def gh(*a):
     return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
@@ -85,10 +87,13 @@ def story_of(tag):
     m = re.fullmatch(r'ammamma-([a-z0-9_-]+)-\d+',tag)
     return m and m[1]
 
+def hashtags(day=None):
+    return TAGS+' '+TRENDING[datetime.date.fromisoformat(day or today()).toordinal()%len(TRENDING)]
+
 def caption(meta):
     part = f" · {meta['label']}" if meta.get('label') else ''
     more = '⏳ మిగతా కథ రేపు! ' if meta.get('part') and meta['part'][0]<meta['part'][1] else ''
-    return f"{meta['title']}{part} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\n{more}మరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{TAGS}"
+    return f"{meta['title']}{part} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\n{more}మరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{hashtags()}"
 
 def call(url, data=None, headers=None, label='Instagram'):
     auth = {'Authorization':'Bearer '+os.environ['INSTAGRAM_TOKEN']}

@@ -14,6 +14,10 @@ class Stories(unittest.TestCase):
             self.assertLessEqual(len(p.caption(m)),2200)
             self.assertNotIn('రేపు!',p.caption(m))
             self.assertIn('రేపు!',p.caption({**m,'part':[1,2],'label':'x'})); self.assertNotIn('రేపు!',p.caption({**m,'part':[2,2],'label':'x'}))
+    def test_five_hashtags_a_new_trending_pair_every_day(self):
+        sets=[p.hashtags(f'2026-12-{d}').split() for d in (25,26,27)]
+        self.assertTrue(all(len(set(s))==5 for s in sets)); self.assertEqual(len({tuple(s) for s in sets}),3)
+        self.assertEqual(p.caption(dict(title='t',script=['x'],english=['y'])).count('#'),5)
     def test_release_names(self):
         self.assertEqual(p.story_of('ammamma-betaal-01-delicate-queens-123'),'betaal-01-delicate-queens')
         self.assertFalse(p.story_of('other-1'))
