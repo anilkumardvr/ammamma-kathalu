@@ -56,6 +56,8 @@ half, so keep that part calm. No text in the picture. Keep `title` short (under 
 4. Shot 8: Betaal asks the riddle question. Ammamma may turn to the children: "మీరైతే ఏం చెబుతారు?"
 5. Shot 9: Vikramarka's wise answer (closes the loop; the answer must really follow from the tale).
 6. Shot 10: Betaal laughs and flies back to the tree; end with the moral in one warm line.
+   Every story shows the same animated clip here (`ammamma/clips/betaal-ending.mp4`: Betaal loops through the air, sits on
+   a banyan branch and waves, the king watches), so nothing else may happen in this shot or its line.
    The workflow adds the spoken "follow for more stories" goodbye after shot 10 itself: don't write one.
 
 ## Telugu

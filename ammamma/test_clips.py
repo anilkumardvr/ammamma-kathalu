@@ -1,0 +1,29 @@
+import os, subprocess as sp, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+sys.path.insert(0,'ammamma')
+os.environ['STORY']='betaal-01-delicate-queens'
+import make as m
+
+class Clips(unittest.TestCase):
+    def setUp(self):
+        t=tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.a=Path(t.name)
+        p=mock.patch.object(m,'A',self.a); p.start(); self.addCleanup(p.stop)
+    def make(self,name,sec=2):
+        f=self.a/'clips'/name; f.parent.mkdir(parents=True,exist_ok=True)
+        sp.run(['ffmpeg','-v','error','-y','-f','lavfi','-i',f'testsrc=s=72x128:r=24:d={sec}','-pix_fmt','yuv420p',str(f)],check=True); return f
+    def test_no_clip_keeps_the_picture(self):
+        self.assertTrue(all(m.clip(i) is None for i in range(10)))
+    def test_ending_is_the_last_shot_only(self):
+        f=self.make('betaal-ending.mp4')
+        self.assertEqual([m.clip(i) for i in range(10)],[None]*9+[f])
+        with mock.patch.object(m,'STORY','crow'): self.assertIsNone(m.clip(9))
+        with mock.patch.object(m,'PART',[1,2]): self.assertIsNone(m.clip(9))
+        with mock.patch.object(m,'PART',[2,2]): self.assertEqual(m.clip(9),f)
+    def test_story_clip_wins(self):
+        self.make('betaal-ending.mp4'); own=self.make(m.STORY+'/10.mp4'); self.assertEqual(m.clip(9),own)
+    def test_exact_length(self):
+        f=self.make('x.mp4')
+        for n in (36,60,95): self.assertEqual(len(sp.check_output(m.clip_frames(f,n))),n*1080*1920*3)
+
+if __name__=='__main__': unittest.main()

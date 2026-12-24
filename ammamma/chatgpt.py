@@ -41,6 +41,9 @@ def ask(prompt, dest, refs=()):
         print(f'No picture for {dest.stem} (try {attempt+1}). ChatGPT said:\n{tail(reply)}',flush=True)
         if 'usage limit' in text:
             sys.exit('ChatGPT plan limit reached. Finished pictures are kept: rerun after the limit resets.')
+        if 'image generation failed: http 403' in text:
+            sys.exit('ChatGPT refused to draw (403). This usually means the signed-in account has no paid plan now: check the '
+                     'plan at chatgpt.com, then repeat the ChatGPT sign-in steps in README.')
         if '401 unauthorized' in text or 'not logged in' in text or 'sign in again' in text or 'refresh token' in text:
             sys.exit('ChatGPT sign-in has expired. Repeat the ChatGPT sign-in steps in README.')
     sys.exit(f'ChatGPT returned no picture for {dest.stem}')
