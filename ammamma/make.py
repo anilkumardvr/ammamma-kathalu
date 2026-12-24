@@ -44,12 +44,14 @@ def ff(*cmd):
     run('ffmpeg','-loglevel','error','-y',*cmd)
 
 def clip(i):
-    """a ready-made animated clip for shot i (0-9), or None: ammamma/clips/<id>/NN.mp4 for one story, and
+    """a ready-made animated clip for shot i (0-9), or None: ammamma/clips/<id>/NN.mp4 for one story,
+    ammamma/clips/ammamma-opening.mp4 (Ammamma starts a story for the children) as the first shot of every Betaal tale, and
     ammamma/clips/betaal-ending.mp4 (Betaal flies back to the banyan tree) as the last shot of every Betaal tale.
     A part that goes on tomorrow ends on its own cliffhanger, so it keeps its own picture."""
     own = A/'clips'/STORY/f'{i+1:02}.mp4'
     if own.is_file(): return own
-    ending = A/'clips'/'betaal-ending.mp4'
+    opening, ending = A/'clips'/'ammamma-opening.mp4', A/'clips'/'betaal-ending.mp4'
+    if i==0 and STORY.startswith('betaal') and opening.is_file(): return opening
     if i==9 and STORY.startswith('betaal') and not (PART and PART[0]<PART[1]) and ending.is_file(): return ending
     return None
 

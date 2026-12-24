@@ -51,6 +51,8 @@ half, so keep that part calm. No text in the picture. Keep `title` short (under 
 ## The frame (every episode)
 1. Shot 1: Ammamma opens the loop, for example "పిల్లలూ, ఈ రోజు బేతాళుడు విక్రమార్కుడిని ఏం అడిగాడో తెలుసా?"
    (vary it every day; it must make a child want the answer).
+   Every story shows the same animated clip here (`ammamma/clips/ammamma-opening.mp4`: Ammamma on the lamp-lit veranda
+   starts a story for three grandchildren), so the line must be her speaking to the children.
 2. Shot 2: King Vikramarka carries Betaal from the old banyan tree through the moonlit forest; Betaal starts a tale.
 3. Shots 3-7: the tale itself, simple, vivid, one idea per line.
 4. Shot 8: Betaal asks the riddle question. Ammamma may turn to the children: "మీరైతే ఏం చెబుతారు?"
