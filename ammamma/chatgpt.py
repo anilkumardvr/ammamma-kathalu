@@ -3,7 +3,7 @@
 Codex saves pictures under CODEX_HOME/generated_images. This module collects them there
 instead of trusting the agent to copy files, so Codex can stay in a read-only sandbox.
 """
-import os, subprocess as sp, sys
+import os, re, subprocess as sp, sys
 from pathlib import Path
 
 HOME = Path(os.getenv('CODEX_HOME') or Path.home()/'.codex')
@@ -11,6 +11,10 @@ TYPES = {'.png','.jpg','.jpeg','.webp'}
 
 def pictures():
     return {f for f in (HOME/'generated_images').rglob('*') if f.suffix.lower() in TYPES and f.stat().st_size>20000}
+
+def tail(text):
+    """The end of Codex's reply for the log, with anything that looks like a key or token removed."""
+    return re.sub(r'[A-Za-z0-9_\-.+/=]{32,}','[hidden]',text.strip())[-900:]
 
 def ask(prompt, dest, refs=()):
     """Create one picture at dest. Existing pictures are kept, so a rerun continues where it stopped."""
@@ -25,15 +29,16 @@ def ask(prompt, dest, refs=()):
         before = pictures()
         try:
             r = sp.run([*cmd,'-'],input=prompt,text=True,capture_output=True,env=env,timeout=600)
-            text = (r.stdout+r.stderr).lower()
+            reply = r.stderr+'\n'+r.stdout; text = reply.lower()
         except sp.TimeoutExpired:
-            text = 'timed out'
+            reply = text = 'timed out'
         except FileNotFoundError:
             sys.exit('Codex is not installed')
         new = sorted(pictures()-before,key=lambda f:f.stat().st_mtime)
         if new:
             dest.write_bytes(new[-1].read_bytes())
             return
+        print(f'No picture for {dest.stem} (try {attempt+1}). ChatGPT said:\n{tail(reply)}',flush=True)
         if 'usage limit' in text:
             sys.exit('ChatGPT plan limit reached. Finished pictures are kept: rerun after the limit resets.')
         if '401 unauthorized' in text or 'not logged in' in text or 'sign in again' in text or 'refresh token' in text:
