@@ -59,6 +59,9 @@ posting it, run Post an approved video with "Only let Instagram check".
 - `ammamma/clips/ammamma-opening.mp4` is the first shot of every Betaal story (Ammamma starts a story for the children).
 - `ammamma/clips/betaal-ending.mp4` is the last shot of every Betaal story (Betaal flies back to the banyan tree). ChatGPT
   then draws eight pictures instead of ten. Without a file, its shot is a picture as before.
+- **Daily Flow clip:** right after the daily post, tomorrow's story is written and drawn (`ammamma-tomorrow.yml`). You get a
+  notice with a page (release `flow-<story id>`) that has the best picture and a prompt for https://flow.google.com. Drop
+  your clip on that page. No clip: the video uses the picture. Flow has no official free automation, so this step is by hand.
 - `ammamma/clips/<story id>/04.mp4` replaces the picture of shot 4 in that one story (any shot from 01 to 10).
 - Vertical MP4, any length: a long clip is cut, a short one is slowed a little and its last frame held. Its sound is not used.
 

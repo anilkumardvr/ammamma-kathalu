@@ -3,6 +3,9 @@ ak-art/
 ak-audio/
 auth.json
 out/
+flow-in/
+flow-picture.png
+publish/
 __pycache__/
 *.pyc
 .env*
