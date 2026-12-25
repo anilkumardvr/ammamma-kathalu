@@ -1,11 +1,11 @@
 // Exact-time timer for Ammamma Kathalu (its own Cloudflare Worker, shared with no other channel).
 // GitHub's own timer often starts hours late. This one tells GitHub "start now" at the right minute.
 //
-// Two stories a day. Cron triggers to add (UTC):
-//   23 9,14 * * *    09:23 = 2:53 pm India: make the video for the 5:30 pm post
-//                    14:23 = 7:53 pm India: make the video for the 7:00 am post
-//   27 1 * * *       6:57 am India: post (live at about 7:00 am)
-//   57 11 * * *      5:27 pm India: post (live at about 5:30 pm)
+// Two stories a day. The two cron triggers (UTC). Only two, because Cloudflare's free plan allows five in the whole account:
+//   27 1 * * *           6:57 am India: post (live at about 7:00 am)
+//   57 9,11,14 * * *     3:27 pm India: make the video for the 5:30 pm post
+//                        5:27 pm India: post (live at about 5:30 pm)
+//                        8:27 pm India: make the video for the 7:00 am post
 // Secret to add: GITHUB_TOKEN = a fine-grained GitHub key for this one repo, permission "Actions: Read and write".
 const REPO = "anilkumardvr/ammamma-kathalu";
 
@@ -44,6 +44,6 @@ export default {
     if (new URL(request.url).pathname !== "/") return new Response("Not found", { status: 404 });
     if (!env.GITHUB_TOKEN) return new Response("Timer: the GITHUB_TOKEN secret is missing.");
     const r = await github(env, "actions/workflows/ammamma-post.yml");
-    return new Response(r.ok ? "Timer: ready. GitHub accepts the key." : `Timer: GitHub refused the key (${r.status}).`);
+    return new Response(r.ok ? "Timer: ready. Two stories a day." : `Timer: GitHub refused the key (${r.status}).`);
   },
 };

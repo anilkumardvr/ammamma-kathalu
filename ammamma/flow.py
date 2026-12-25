@@ -49,7 +49,7 @@ def offer(story):
             f'3. Paste this prompt and make the clip:\n\n```\n{prompt(motion)}\n```\n\n'
             f'4. Download the clip, [open this page for editing]({page}/edit/{tag(story)}), drop the file into the box for files '
             f'and press **Update release**. Any file name is fine.\n\n'
-            f'The video is made at about **2:53 pm India time** (4:23 am Toronto) for the 5:30 pm post, or **7:53 pm India time** (9:23 am Toronto) for the 7:00 am post. Without a clip it uses the normal picture.')
+            f'The video is made at about **3:27 pm India time** (4:57 am Toronto) for the 5:30 pm post, or **8:27 pm India time** (9:57 am Toronto) for the 7:00 am post. Without a clip it uses the normal picture.')
     publish.gh('release','create',tag(story),str(pic),'--repo',repo,'--prerelease','--title',f'🎨 Flow clip: {title}','--notes',text)
     publish.tell(f'🎨 Flow clip for the next story: {title}',f"the next story is ready for its Flow clip.\n\nPicture, prompt and upload: {page}/tag/{tag(story)}\n\n"
                  'Busy today? Do nothing: the video is made with the normal picture.')

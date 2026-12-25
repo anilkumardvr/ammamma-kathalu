@@ -44,7 +44,7 @@ For a music-only render run preview instead of voice and render. The renderer fa
 
 Everything runs by itself, two stories a day (7:00 am and 5:30 pm India time):
 
-1. **Story** (2:53 pm India for the 5:30 pm post, 7:53 pm for the 7:00 am post): Claude writes the next tale from
+1. **Story** (3:27 pm India for the 5:30 pm post, 8:27 pm for the 7:00 am post): Claude writes the next tale from
    `ammamma/tales.yml`. A long tale becomes 2 to 4 parts, shown one after the other. A check rejects repeats.
 2. **Render**: ChatGPT draws the pictures and the thumbnail, Ammamma narrates, and the video is made and saved as a
    private pre-release. You get a GitHub notice with the link. **Close that notice before the posting time to stop the post.**
