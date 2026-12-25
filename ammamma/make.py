@@ -30,16 +30,22 @@ LABEL = ('చివరి భాగం' if PART[0]==PART[1] else ['మొదట�
 shots = story['shots']
 # long: true = the channel's story format since Dec 25 2026: 12 to 20 shots, as long as the telling needs (at most 170 s)
 LONG = story.get('long') is True
+# wide: true (with long: true) = the big weekend story for YouTube: 1920x1080, 30 to 56 shots, rules in WEEKEND.md. A shot whose
+# scene is "same" goes on with the picture before it, seen from nearer.
+WIDE = LONG and story.get('wide') is True
+W, H = (1920,1080) if WIDE else (1080,1920)
+def drawn(i): return i-1 if WIDE and shots[i][1]=='same' else i
+if WIDE: CTA, chatgpt.SHAPE, brand['look'] = brand['weekend_cta'], chatgpt.WIDE, brand['look'].replace('Vertical 9:16','Widescreen 16:9')
 N = len(shots)
-LONGEST = 170
+LONGEST = 540 if WIDE else 170
 TOTAL = 1500                                               # frames; a long story sets its own in render()
 plain = providers.plain                                    # a line without its voice directions, such as [laughs]
 # optional sound effects: {shot number: what is heard}, at most four
 sounds = story.get('sounds') or {}
 if not isinstance(sounds,dict) or len(sounds)>4 or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
     sys.exit('sounds must map up to four shot numbers to a short English description')
-if not (12<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
-    sys.exit('Expected '+('12 to 20' if LONG else 'ten')+' narrated shots with supported effects')
+if not (30<=N<=56 if WIDE else 12<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
+    sys.exit('Expected '+('30 to 56' if WIDE else '12 to 20' if LONG else 'ten')+' narrated shots with supported effects')
 WORK.mkdir(exist_ok=True, parents=True)
 OUT.mkdir(exist_ok=True)
 
@@ -54,6 +60,7 @@ def clip(i):
     ammamma/clips/ammamma-opening.mp4 (Ammamma starts a story for the children) as the first shot of every Betaal tale, and
     ammamma/clips/betaal-ending.mp4 (Betaal flies back to the banyan tree) as the last shot of every Betaal tale.
     A part that goes on tomorrow ends on its own cliffhanger, so it keeps its own picture."""
+    if WIDE: return None
     own = A/'clips'/STORY/f'{i+1:02}.mp4'
     if own.is_file(): return own
     opening, ending = A/'clips'/'ammamma-opening.mp4', A/'clips'/'betaal-ending.mp4'
@@ -61,7 +68,7 @@ def clip(i):
     if i==N-1 and STORY.startswith('betaal') and not (PART and PART[0]<PART[1]) and ending.is_file(): return ending
     return None
 
-FIT = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
+FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 
 def clip_frames(src, n):
     """ffmpeg command giving exactly n frames of a clip: slowed by at most 15%, then the last frame is held"""
@@ -72,6 +79,8 @@ def clip_frames(src, n):
 
 def art():
     for i,(_,scene,_) in enumerate(shots):
+        if drawn(i)!=i:
+            (WORK/f'{i}.rgb').write_bytes((WORK/f'{i-1}.rgb').read_bytes()); continue
         if clip(i):                                  # already animated: no picture to draw
             print(f'Shot {i+1}/{N} uses {clip(i)}', flush=True)
             ff('-i',clip(i),'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
@@ -97,7 +106,7 @@ def art():
             sys.exit('Empty illustration')
         src = WORK/f'{i}{local.suffix if local.exists() else ".png"}'
         src.write_bytes(data)
-        ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
+        ff('-i',src,'-vf',FIT,
            '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
 
 def pictures():
@@ -110,7 +119,7 @@ def cover_art(source):
     data = own.read_bytes() if own else chatgpt.draw(N,story['cover'],story,brand['look'],Path('ak-art')/STORY) if source=='codex' and story.get('cover') else None
     if data:
         src = WORK/'cover.src'; src.write_bytes(data)
-        ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920','-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/'cover.rgb')
+        ff('-i',src,'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/'cover.rgb')
     else:
         (WORK/'cover.rgb').write_bytes((WORK/'3.rgb').read_bytes())
 
@@ -125,6 +134,7 @@ def wrap(title):
 
 def cover():
     """out/cover.jpg: the thumbnail. All lettering sits low, inside the middle 3:4 area that the profile grid shows."""
+    if WIDE: return wide_cover()
     px = np.frombuffer((WORK/'cover.rgb').read_bytes(),np.uint8).reshape(1920,1080,3).astype(np.float32)
     lines = wrap(story['title'])
     size = int(min(300,940/(.225*max(map(len,lines)))))
@@ -154,6 +164,29 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if LABEL: ass += say('Part',first-pitch*.98,LABEL)
     (WORK/'cover.ass').write_text(ass)
     ff('-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-i',WORK/'cover2.rgb','-vf',f'ass={WORK}/cover.ass:fontsdir={A}/fonts','-frames:v','1','-q:v','2',OUT/'cover.jpg')
+    print('Thumbnail ready')
+
+def wide_cover():
+    """out/cover.jpg, 1280x720: the picture with its subject on the right, two to four big words on the left"""
+    px = np.frombuffer((WORK/'cover.rgb').read_bytes(),np.uint8).reshape(H,W,3).astype(np.float32)
+    keep = np.clip((np.arange(W,dtype=np.float32)-250)/1000,.12,1)[None,:,None]; tint = np.array([42,10,34],np.float32)
+    (WORK/'cover2.rgb').write_bytes(np.clip(px*keep+tint*(1-keep)*.9,0,255).astype(np.uint8).tobytes())
+    lines = wrap(story['thumb']); size = int(min(330,980/(.225*max(map(len,lines))))); pitch = int(size*.68); first = 540-pitch*(len(lines)-1)//2
+    ass = f"""[Script Info]
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Title,Ramabhadra,{size},&H0055D0FF,&H00FFFFFF,&H00220A2A,&H90000000,0,0,0,0,100,100,0,0,1,14,6,4,0,0,0,1
+Style: Name,Ramabhadra,110,&H00FFFFFF,&H00FFFFFF,&H00220A2A,&H90000000,0,0,0,0,100,100,0,0,1,6,2,4,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    for i,line in enumerate(lines): ass += f'Dialogue: 0,0:00:00.00,0:00:09.00,Title,,0,0,0,,{{\\pos(70,{first+i*pitch})}}{line}\n'
+    ass += f"Dialogue: 0,0:00:00.00,0:00:09.00,Name,,0,0,0,,{{\\pos(76,965)}}{brand['name']}\n"
+    (WORK/'cover.ass').write_text(ass)
+    ff('-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-i',WORK/'cover2.rgb','-vf',f'ass={WORK}/cover.ass:fontsdir={A}/fonts,scale=1280:720','-frames:v','1','-q:v','2',OUT/'cover.jpg')
     print('Thumbnail ready')
 
 def voice():
@@ -237,7 +270,7 @@ def pieces(line,words,start,end):
     text=line.split(); groups=[]
     for i,w in enumerate(text):
         g=groups[-1] if groups else None
-        if g and len(' '.join(text[g[0]:i+1]))<=46 and not (re.search(r'[.!?:]$',text[i-1]) and len(' '.join(text[g[0]:i]))>14): g[1]=i+1
+        if g and len(' '.join(text[g[0]:i+1]))<=(58 if WIDE else 46) and not (re.search(r'[.!?:]$',text[i-1]) and len(' '.join(text[g[0]:i]))>14): g[1]=i+1
         else: groups.append([i,i+1])
     if len(groups)>1 and groups[-1][1]-groups[-1][0]==1 and groups[-2][1]-groups[-2][0]>2: groups[-2][1]-=1; groups[-1][0]-=1
     if words: at=[start]+[max(start,min(end,words[g[0]][0]*30)) for g in groups[1:]]+[end]
@@ -313,15 +346,15 @@ def render(preview=False):
         cta_at=bounds[N-1] if len(lines)==N+1 else None
     if any(b-a<36 for a,b in zip(cuts,cuts[1:])):
         sys.exit('Shot too short')
-    ass="""[Script Info]
-PlayResX: 1080
-PlayResY: 1920
+    ass=f"""[Script Info]
+PlayResX: {W}
+PlayResY: {H}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Noto Sans Telugu,68,&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,82,82,330,1
+Style: Caption,Noto Sans Telugu,68,&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,82,82,{70 if WIDE else 330},1
 Style: Follow,Noto Sans Telugu,64,&H0047D7FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,90,90,0,1
-Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,2,1,8,50,50,135,1
+Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,2,1,8,50,50,{36 if WIDE else 135},1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -332,15 +365,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         words=words and [[a/speed,b/speed] for a,b in words]; line=plain(line)
         for text,w,a,b in pieces(line,words,cuts[i],end) if LONG else [(line,words,cuts[i],end)]: ass+=caption(text,w,a,b,'Caption')
     if cta_at:
-        low='\\an2\\pos(540,1590)' if LONG or clip(N-1) else ''        # below the faces
+        low='\\an2\\pos(960,1010)' if WIDE else '\\an2\\pos(540,1590)' if LONG or clip(N-1) else ''        # below the faces
         ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(TOTAL)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
     (WORK/'titles.ass').write_text(ass)
     composed=None if preview else theme()
     y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
     if not preview: y+=effects(cuts)
     wavfile.write(WORK/'bed.wav',44100,(32767*np.clip(y,-.99,.99)).astype(np.int16))
-    run('g++','-O3','-fopenmp',A/'camera.cpp','-o',WORK/'camera')
-    args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30',
+    run('g++','-O3','-fopenmp',f'-DWIDTH={W}',f'-DHEIGHT={H}',A/'camera.cpp','-o',WORK/'camera')
+    args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30',
           '-i','-','-i',str(WORK/'bed.wav')]
     if not preview:
         args+=['-i',str(WORK/'data/narration.wav'),'-filter_complex',
@@ -358,7 +391,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             n=cuts[i+1]-cuts[i]+(X if i<len(shots)-1 else 0)
             moving=clip(i)
             with (WORK/f'{i}.rgb').open('rb') as src:
-                cam=sp.Popen(clip_frames(moving,n) if moving else [str(WORK/'camera'),str(n),str(i),effect,str(story['seed'])],
+                cam=sp.Popen(clip_frames(moving,n) if moving else [str(WORK/'camera'),str(n),str(i),effect,str(story['seed']),'0.3' if drawn(i)!=i else '0'],
                              stdin=sp.DEVNULL if moving else src,stdout=sp.PIPE)
                 new=[]
                 for k in range(n):
@@ -376,9 +409,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         sys.exit('Encoder failed')
     meta=dict(channel=brand['name'],title=story['title'],duration=TOTAL//30,story=STORY,
               narrated=not preview,frames=cuts,script=[plain(s[0]) for s in shots])
-    meta["english"]=story["english"]
+    meta["english"]=story.get("english") or ['']*N
     meta["cta"]=CTA
     if story.get('caption'): meta['caption']=story['caption']
+    if WIDE: meta['wide']=True
     if PART: meta['part'],meta['label']=PART,LABEL
     for k in ('source','kind','moral'):
         if story.get(k): meta[k]=story[k]
@@ -390,7 +424,7 @@ def verify():
     streams=json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',mp4]))['streams']
     video=next(s for s in streams if s['codec_type']=='video')
     audio=next(s for s in streams if s['codec_type']=='audio')
-    if (video['width'],video['height'],int(video['nb_frames']),video['r_frame_rate'])!=(1080,1920,sec*30,'30/1'):
+    if (video['width'],video['height'],int(video['nb_frames']),video['r_frame_rate'])!=(W,H,sec*30,'30/1'):
         sys.exit('Invalid video dimensions or frames')
     if any(abs(float(s['duration'])-sec)>.024 for s in (video,audio)):
         sys.exit('Invalid duration')
@@ -399,7 +433,7 @@ def verify():
     pcm=sp.check_output(['ffmpeg','-v','error','-i',mp4,'-vn','-ar','8000','-f','s16le','-'])
     if not pcm or np.std(np.frombuffer(pcm,dtype='<i2'))<185:
         sys.exit('Audio too quiet')
-    print(f'Verified 1080x1920, {sec*30} frames, {sec} seconds, audio and metadata')
+    print(f'Verified {W}x{H}, {sec*30} frames, {sec} seconds, audio and metadata')
 
 def check():
     """quick validation of a story file before any paid call: shape, effects, length of the Telugu lines"""
@@ -409,10 +443,16 @@ def check():
     total=sum(map(len,te))+len(CTA)
     who={w for x in shots for w in providers.WHO.findall(x[0])}
     if who-set(brand['voices'])-{'ammamma'} or any(c in t for t in te for c in '{}[]'): sys.exit(f"speaker marks can only be {sorted(brand['voices'])} or ammamma, like {{betaal}}")
-    if STORY.startswith('betaal') and STORY not in done and not {'betaal','vikram'}<=who and not PART: sys.exit('Betaal and Vikramarka speak in their own voices: mark their words with {betaal} and {vikram} (see CLAUDE.md)')
-    most,low,high=(150,900,1800) if LONG else (75,330,600)
+    if (WIDE or STORY.startswith('betaal')) and STORY not in done and not {'betaal','vikram'}<=who and not PART: sys.exit('Betaal and Vikramarka speak in their own voices: mark their words with {betaal} and {vikram} (see CLAUDE.md)')
+    most,low,high=(190,2300,4400) if WIDE else (150,900,1800) if LONG else (75,330,600)
+    if WIDE:
+        own=[x[1] for x in shots if x[1]!='same']
+        if shots[0][1]=='same' or any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])) or not 18<=len(own)<=32: sys.exit(f'{len(own)} pictures: keep it between 18 and 32, the first shot needs its own, never "same" twice in a row')
+        if any(len(x)<40 for x in own): sys.exit('a scene is too short: subject, one action, place, camera angle, light')
+        if not 6<=len(story.get('thumb') or '')<=26: sys.exit('thumb: the two to four Telugu words printed on the thumbnail, at most 26 characters')
+        if len(story['title'])>60: sys.exit('title: at most 60 characters')
     bad=[i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
-    if len(story.get('english',[]))!=N: sys.exit(f'english must have {N} lines')
+    if not WIDE and len(story.get('english',[]))!=N: sys.exit(f'english must have {N} lines')
     if bad: sys.exit(f'lines {bad} should be 12-{most} characters')
     if not low<=total<=high: sys.exit(f'{total} Telugu characters in all: keep it between {low} and {high}')
     cap=story.get('caption')

@@ -1,0 +1,87 @@
+"""The big widescreen weekend story for YouTube, one a week by itself (.github/workflows/weekend.yml, rules in WEEKEND.md).
+
+  python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
+  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Sunday at 11:00 am India time
+  python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
+
+Stories are ammamma/stories/weekend-<Sunday>.yaml. ammamma/weekend_posted.txt: id | title | YouTube id | state | time (UTC).
+State: uploading, private (the last step failed: tried again), booked, live, held. Until the owner has approved the first weekend
+story (it is then in ammamma/stories/ as the model), nothing is written or made.
+"""
+import datetime as dt, json, os, subprocess as sp, sys
+from pathlib import Path
+import yt_api, youtube
+
+DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
+INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
+HOUR = 11                                              # Sunday 11 am India: between the two daily stories
+LISTS = youtube.LISTS+['Weekend','Long']
+
+def now(): return dt.datetime.now(dt.timezone.utc)
+def gh(*a): return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
+def rows(): return [[x.strip() for x in l.split('|')] for l in DONE.read_text(encoding='utf-8').splitlines() if l.count('|')==4] if DONE.is_file() else []
+def utc(t): return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+def when(s): return dt.datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
+def write(lines): DONE.write_text(''.join(' | '.join(r)+'\n' for r in lines),encoding='utf-8')
+def save(story, title, video, state, at): write([r for r in rows() if r[0]!=story]+[[story,title.replace('|','/'),video,state,at]])
+
+def slot():
+    """the next free Sunday 11 am"""
+    t = now().astimezone(INDIA); day = t.date()+dt.timedelta(days=6-t.weekday()); taken = {r[4] for r in rows()}
+    while True:
+        at = dt.datetime.combine(day,dt.time(HOUR),INDIA)
+        if at-t>dt.timedelta(minutes=30) and utc(at) not in taken: return at
+        day += dt.timedelta(days=7)
+
+def step():
+    done = {r[0]:r for r in rows()}; have = sorted(f.stem for f in STORIES.glob('weekend-*.yaml'))
+    for r in done.values():
+        if r[3]=='private': return r[0],'make'
+    left = [i for i in have if i not in done]
+    if left: return left[0],'make'
+    story = f'weekend-{slot().date()}'
+    if not have or slot()-now()>dt.timedelta(days=4): return story,'none'       # no approved model yet, or this week has its story
+    return story,'write'
+
+def tell(title, text, close=False):
+    n = gh('issue','create','--repo',os.environ['GITHUB_REPOSITORY'],'--title',title,'--body',f'@{OWNER} {text}').strip().rsplit('/',1)[-1]
+    if close: gh('issue','close',n,'--repo',os.environ['GITHUB_REPOSITORY'])
+
+def channel(): api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel(); return api
+
+def details(meta):
+    te, en = meta.get('caption') or ('','')
+    tags = youtube.TAGS.replace('#Shorts ','').replace('#TeluguShorts #ViralShorts #TrendingShorts ','#Trending ')
+    return f"{meta['title']} | Big Vikram Betaal Telugu Story"[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే పెద్ద విక్రమార్క బేతాళ కథ. ప్రతి ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long Vikram Betaal story in Telugu, told by Ammamma. A new one every Sunday.\n\n{tags}"
+
+def post(story, pause=15):
+    meta = json.loads((OUT/'meta.json').read_text(encoding='utf-8')); old = {r[0]:r for r in rows()}.get(story)
+    if meta['story']!=story or not meta.get('wide') or not meta['narrated']: sys.exit('out/ holds another video')
+    if old and old[3]!='private': sys.exit(f'{story} is already on YouTube ({old[3]}): see {DONE}')
+    api, (title,text), video = channel(), details(meta), old[2] if old else ''
+    if not video:
+        save(story,title,'','uploading','')            # first: it must never go up twice
+        try: video = api.upload(OUT/'short.mp4',title,text,youtube.WORDS,True,pause)
+        except Exception as e:
+            if getattr(e,'code',500)<500: write([r for r in rows() if r[0]!=story])
+            raise
+        save(story,title,video,'private','')
+    at = slot(); missing = api.finish(video,OUT/'cover.jpg',[] if old else LISTS,True,pause=pause,at=utc(at)); save(story,title,video,'booked',utc(at))
+    text = (f"the big weekend story is on YouTube and goes public by itself on **Sunday {at:%d %B} at 11:00 am India time**.\n\n**{title}**\n\n"
+            f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.'+''.join(f'\n\n⚠️ Without its {x}' for x in missing))
+    print(text); tell(f'🎬 Ready for Sunday: {title}',text)
+
+def live():
+    due = [r for r in rows() if r[3]=='booked' and when(r[4])<now()]
+    if not due: print('Nothing new is live'); return
+    api = channel()
+    for story,title,video,_,at in due:
+        if api.state(video)=='public': save(story,title,video,'live',at); tell(f'✅ Posted: {title}',f'the big weekend story is live on YouTube: https://youtu.be/{video}',True); print('Live:',video)
+        elif now()-when(at)>dt.timedelta(hours=3): save(story,title,video,'held',at); print('Not public: left as it is')
+
+if __name__=='__main__':
+    what = sys.argv[1]
+    if what=='step': print('id={}\nstep={}'.format(*step()))
+    elif what=='post': post(sys.argv[2])
+    elif what=='live': live()
+    else: sys.exit('Unknown command')

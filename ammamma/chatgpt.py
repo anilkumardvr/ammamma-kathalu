@@ -48,13 +48,15 @@ def ask(prompt, dest, refs=()):
             sys.exit('ChatGPT sign-in has expired. Repeat the ChatGPT sign-in steps in README.')
     sys.exit(f'ChatGPT returned no picture for {dest.stem}')
 
-RULES = 'Use $imagegen to create exactly ONE image, then stop. Do not run commands or write files. Tall vertical 9:16 portrait composition.'
+RULES = 'Use $imagegen to create exactly ONE image, then stop. Do not run commands or write files. '
+SHAPE = 'Tall vertical 9:16 portrait composition.'          # make.py sets WIDE for the weekend story
+WIDE = 'Wide horizontal 16:9 landscape composition (1536x1024 or wider), the subject inside the middle band so that the top and bottom can be trimmed.'
 
 def draw(i, scene, story, look, folder):
     sheet = folder/'characters.png'
-    ask(f"{RULES}\nCharacter and setting reference sheet for an animated children's story: every character below, full body and face, on a plain background, no labels.\nCharacters and setting: {story['world']}\nStyle: {look}",sheet)
+    ask(f"{RULES}{SHAPE}\nCharacter and setting reference sheet for an animated children's story: every character below, full body and face, on a plain background, no labels.\nCharacters and setting: {story['world']}\nStyle: {look}",sheet)
     shot = folder/f'{i+1:02}.png'
-    ask(f"{RULES}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n"
+    ask(f"{RULES}{SHAPE}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n"
         "The attached image is the character reference. Match those faces, clothes, colours and painting style exactly, but show only the characters and objects this scene names. If it names none of them, show the place alone.\n"
         f"Characters and setting: {story['world']}\nStyle: {look}\nNo text, letters, borders or logos.",shot,[sheet])
     return shot.read_bytes()
