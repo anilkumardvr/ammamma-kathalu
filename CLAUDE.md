@@ -64,7 +64,8 @@ lines are short and the workflow speaks them faster, so never make them longer:
   బేతాళుడు." It adds a thought of its own and doesn't just repeat Vikramarka (see `betaal-07-the-greedy-cook.yaml`).
 - Betaal bursts out laughing: he spoke! "వెంటనే బేతాళుడు పకపకా నవ్వాడు: కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!"
 - He flies off laughing and sits on his tree again.
-The workflow adds the spoken "follow for more stories" goodbye itself: don't write one.
+The workflow adds the spoken "follow for more stories" goodbye itself, and right after line 1 a quick subscribe question
+("...ఇప్పుడు కథలోకి వెళ్దామా?"): don't write either.
 
 ChatGPT draws every picture, the opening and the ending too. Vary the place, time of day, angle and poses from story to story.
 

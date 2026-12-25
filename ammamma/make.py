@@ -34,6 +34,7 @@ LONG = story.get('long') is True
 # scene is "same" goes on with the picture before it, seen from nearer.
 WIDE = LONG and story.get('wide') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
+ASK = brand['ask'] if LONG else None                       # the subscribe question: spoken after line 1, on its picture
 def drawn(i): return i-1 if WIDE and shots[i][1]=='same' else i
 if WIDE: CTA, chatgpt.SHAPE, brand['look'] = brand['weekend_cta'], chatgpt.WIDE, brand['look'].replace('Vertical 9:16','Widescreen 16:9')
 N = len(shots)
@@ -192,9 +193,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def voice():
     sr=providers.SR
     parts=[shot[0] for shot in shots]+[CTA]
+    if ASK: parts.insert(1,ASK)
     clips=[]
     spoken=[]
-    quick=(0,1) if LONG and not (PART and PART[0]>1) else ()      # a tale starts briskly
+    quick=(0,1,2) if LONG and not (PART and PART[0]>1) else (1,) if ASK else ()      # a tale starts briskly
     for i,line in enumerate(parts):
         print(f'Narration {i+1}/{len(parts)}',flush=True)
         clip,times=providers.dialogue(line,brand['voices']) if providers.WHO.search(line) else providers.narrate(line)
@@ -328,6 +330,7 @@ def stamp(frame):
 def render(preview=False):
     # Snap edits to pauses between spoken lines. Reserve the last second for the resolve.
     global TOTAL
+    asked=None
     if preview:
         speed=1; lines=[]
         TOTAL=N*150
@@ -336,6 +339,7 @@ def render(preview=False):
     else:
         timing=json.loads((WORK/'data/lines.json').read_text())
         lines=timing['lines']
+        if ASK: asked=lines.pop(1); told=lines[0]['end']; lines[0]['end']=asked['end']       # shot 1 lasts until the question is over
         if LONG:                                            # as long as the voice
             speed=max(1,timing['duration']/(LONGEST-2)); TOTAL=int(np.ceil(timing['duration']/speed+1))*30
         else: speed=timing['duration']/49
@@ -363,6 +367,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
         words=lines[i].get('words') if lines else None
         words=words and [[a/speed,b/speed] for a,b in words]; line=plain(line)
+        if asked and i==0:
+            start=30*(told+asked['start'])/(2*speed); said=asked['words'] and [[a/speed,b/speed] for a,b in asked['words']]
+            for text,w,a,b in pieces(plain(ASK),said,start,end): ass+=caption(text,w,a,b,'Caption')
+            end=start
         for text,w,a,b in pieces(line,words,cuts[i],end) if LONG else [(line,words,cuts[i],end)]: ass+=caption(text,w,a,b,'Caption')
     if cta_at:
         low='\\an2\\pos(960,1010)' if WIDE else '\\an2\\pos(540,1590)' if LONG or clip(N-1) else ''        # below the faces
@@ -482,7 +490,7 @@ def check():
     print(f'OK: {STORY} · {story["title"]} · {total} characters with the goodbye line')
 
 def credits():
-    need=sum(len(providers.WHO.sub('',x[0])) for x in shots)+len(CTA)+60
+    need=sum(len(providers.WHO.sub('',x[0])) for x in shots)+len(CTA)+len(ASK or '')+60
     left=providers.credits_left()
     if left is None:
         print('Could not read the ElevenLabs balance (the key may lack the user_read permission): going ahead'); return
