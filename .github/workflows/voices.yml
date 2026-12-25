@@ -1,0 +1,21 @@
+# Find and try voices for the characters. Started by hand only; it never touches a story or a post.
+name: Character voices
+on:
+  workflow_dispatch:
+    inputs:
+      what: { description: "list = look for voices, sample = make the sound sample", type: choice, options: [list, sample], default: list }
+permissions: { contents: read }
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", WHAT: "${{ inputs.what }}" }
+        run: |
+          mkdir -p casting
+          if [ "$WHAT" = sample ]; then sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python -m pip install -q numpy scipy; fi
+          python ammamma/casting.py "$WHAT" | tee casting/list.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: casting, path: casting, retention-days: 7 }
