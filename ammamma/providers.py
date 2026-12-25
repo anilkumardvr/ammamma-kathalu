@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -133,6 +134,24 @@ def decode(audio, channels=1):
                                    '-ar',str(SR),'-f','f32le','pipe:1'],input=audio)
     return np.frombuffer(pcm,dtype='<f4')
 
+DIRECTION = re.compile(r'\[[a-z ,]+\]')
+
+def plain(line):
+    """the line as it is heard, without voice directions such as [laughs] or [low mysterious voice]"""
+    return ' '.join(DIRECTION.sub(' ',line).split())
+
+def spoken(line, times):
+    """the timing of the heard words only: ElevenLabs may or may not count the words of a direction"""
+    if not times: return None
+    if len(times)==len(plain(line).split()): return times
+    if len(times)!=len(line.split()): return None
+    out, inside = [], False
+    for w,t in zip(line.split(),times):
+        if w.startswith('['): inside = True
+        if not inside: out.append(t)
+        if w.endswith(']'): inside = False
+    return out if len(out)==len(plain(line).split()) else None
+
 def words(alignment):
     """[[start, end], ...] for each space-separated word, or None when the timing is unusable"""
     try:
@@ -156,8 +175,8 @@ def narrate(line):
         raise SystemExit('Voice provider returned silence')
     first = max(0,active[0]-SR//25)
     x = x[first:active[-1]+SR//12]
-    times = words(reply.get('alignment'))
-    if not times or len(times)!=len(line.split()):
+    times = spoken(line,words(reply.get('alignment')))
+    if not times:
         print('No word timing for this line: its caption is shown whole', flush=True)
         return x, None
     end = len(x)/SR

@@ -84,9 +84,13 @@ def due(last=False):
     if not line:
         if last: tell('⚠️ No story was posted '+('this morning' if slot()=='am' else 'this evening'),'no finished video was in line at the posting time. The next one is made for the next posting time.')
         print('Nothing in line'); return
-    r = line[0]; n = notice(r['body'])
-    if n and json.loads(gh('issue','view',n,'--repo',os.environ['GITHUB_REPOSITORY'],'--json','state'))['state']=='CLOSED':
-        set_state(r['tag_name'],HELD); print('Held: its notice was closed'); return
+    closed = lambda r: (n := notice(r['body'])) and json.loads(gh('issue','view',n,'--repo',os.environ['GITHUB_REPOSITORY'],'--json','state'))['state']=='CLOSED'
+    r = line[0]
+    if closed(r):
+        set_state(r['tag_name'],HELD); print('Held: its notice was closed')
+        # a remake of the same story takes its place; any other story keeps its own time
+        r = next((x for x in line[1:] if story_of(x['tag_name'])==story_of(r['tag_name']) and not closed(x)),None)
+        if not r: return
     post(r['tag_name'])
 
 def story_of(tag):
@@ -99,7 +103,8 @@ def hashtags(day=None):
 def caption(meta):
     part = f" · {meta['label']}" if meta.get('label') else ''
     more = '⏳ మిగతా కథ తర్వాతి వీడియోలో! ' if meta.get('part') and meta['part'][0]<meta['part'][1] else ''
-    return f"{meta['title']}{part} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\n{more}మరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{hashtags()}"
+    te, en = meta.get('caption') or (meta['script'][-1],meta['english'][-1])
+    return f"{meta['title']}{part} 👵🏽📖\n\n✨ {te}\n{en}\n\n{more}మరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{hashtags()}"
 
 def call(url, data=None, headers=None, label='Instagram'):
     auth = {'Authorization':'Bearer '+os.environ['INSTAGRAM_TOKEN']}

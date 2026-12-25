@@ -9,7 +9,7 @@ class Stories(unittest.TestCase):
     def test_every_story_has_a_valid_caption(self):
         for f in Path('ammamma/stories').glob('*.yaml'):
             s=yaml.safe_load(f.read_text())
-            self.assertEqual((len(s['shots']),len(s['english'])),(10,10),f.name)
+            n=len(s['shots']); self.assertTrue(12<=n<=20 if s.get('long') else n==10,f.name); self.assertEqual(len(s['english']),n,f.name)
             m=dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english'])
             self.assertLessEqual(len(p.caption(m)),2200)
             self.assertNotIn('మిగతా కథ',p.caption(m))
@@ -105,6 +105,9 @@ class Daily(unittest.TestCase):
         n=f.log.count('Publish'); f.run(p.due); self.assertEqual(f.log.count('Publish'),n)
     def test_closing_the_notice_holds_it(self):
         f=Fake([(A,'n')],closed=('7',)); f.run(p.ready,A); f.run(p.due); self.assertEqual(p.state(f.rels[A]),'held'); self.assertNotIn('Create',f.log)
+    def test_a_remake_takes_the_place_of_a_held_video(self):
+        f=Fake([(A,p.READY+'\nnotice: #7'),(B,p.READY),('ammamma-a-3',p.READY)],closed=('7',)); f.run(p.due)
+        self.assertEqual([p.state(b) for b in f.rels.values()],['held','ready','posted'])
     def test_empty_line_reported_once(self):
         f=Fake([(A,'n')]); f.run(p.due); self.assertEqual(f.log,[]); f.run(p.due,True); self.assertEqual(f.log,['create'])
 

@@ -68,7 +68,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
-            Write the next story (one file, or 2 to 4 part files when the tale is long). Follow CLAUDE.md exactly.
+            Write the next story in the owner's approved pattern. Follow CLAUDE.md and its model story exactly.
             id: ${{ steps.pick.outputs.id }}
             kind: ${{ steps.pick.outputs.kind }}
             hint: ${{ steps.pick.outputs.hint }}

@@ -1,5 +1,5 @@
 name: ChatGPT pictures
-description: Draws the missing pictures of a story with the owner's ChatGPT plan (Codex) and frames all ten.
+description: Draws the missing pictures of a story with the owner's ChatGPT plan (Codex) and frames them all.
 inputs:
   story: {description: Story id, required: true}
   auth: {description: CODEX_AUTH_JSON secret, required: true}
@@ -41,7 +41,7 @@ runs:
         sha256sum "$H/auth.json" | cut -d' ' -f1 > "$RUNNER_TEMP/auth.sum"
         printf 'cli_auth_credentials_store = "file"\nmodel_reasoning_effort = "low"\n' > "$H/config.toml"
         echo "home=$H" >> "$GITHUB_OUTPUT"
-    - name: Draw and frame ten pictures
+    - name: Draw and frame the pictures
       shell: bash
       env:
         STORY: ${{ inputs.story }}

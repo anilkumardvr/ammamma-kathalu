@@ -1,8 +1,8 @@
 # Steps 2 and 3 of the daily story. Two ways in:
 # - Automatic: once the variable AMMAMMA_SCHEDULE is "on", it starts when the daily story is written, and your ChatGPT
-#   plan draws the ten pictures through Codex.
-# - By upload: it also starts when ten pictures are pushed to ammamma/art/<id>/.
-# Then Ammamma narrates, the video is animated, checked (exactly 50 s, 1500 frames) and attached to a private
+#   plan draws the pictures through Codex.
+# - By upload: it also starts when all pictures are pushed to ammamma/art/<id>/.
+# Then Ammamma narrates, the video is animated, checked (length, frames, sound) and attached to a private
 # pre-release with its thumbnail. The owner is told, and the peak-hour workflow posts it (variable AMMAMMA_POST).
 name: Ammamma Kathalu render
 on:
@@ -101,7 +101,7 @@ jobs:
         with:
           path: ak-audio
           key: audio-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Animate, mix and validate 1500 frames
+      - name: Animate, mix and validate
         if: steps.pick.outputs.id
         env: { STORY: "${{ steps.pick.outputs.id }}" }
         run: python ammamma/make.py render && python ammamma/make.py cover

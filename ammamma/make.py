@@ -28,12 +28,18 @@ if PART is not None:
     if PART[0]<PART[1]: CTA = brand['continued'][PART[0] % len(brand['continued'])]
 LABEL = ('చివరి భాగం' if PART[0]==PART[1] else ['మొదటి భాగం','రెండో భాగం','మూడో భాగం'][PART[0]-1]) if PART else ''
 shots = story['shots']
+# long: true = the channel's story format since Dec 25 2026: 12 to 20 shots, as long as the telling needs (at most 170 s)
+LONG = story.get('long') is True
+N = len(shots)
+LONGEST = 170
+TOTAL = 1500                                               # frames; a long story sets its own in render()
+plain = providers.plain                                    # a line without its voice directions, such as [laughs]
 # optional sound effects: {shot number: what is heard}, at most four
 sounds = story.get('sounds') or {}
-if not isinstance(sounds,dict) or len(sounds)>4 or any(k not in range(1,11) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
-    sys.exit('sounds must map up to four shot numbers (1-10) to a short English description')
-if len(shots)!=10 or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
-    sys.exit('Expected ten narrated shots with supported effects')
+if not isinstance(sounds,dict) or len(sounds)>4 or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
+    sys.exit('sounds must map up to four shot numbers to a short English description')
+if not (12<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
+    sys.exit('Expected '+('12 to 20' if LONG else 'ten')+' narrated shots with supported effects')
 WORK.mkdir(exist_ok=True, parents=True)
 OUT.mkdir(exist_ok=True)
 
@@ -52,7 +58,7 @@ def clip(i):
     if own.is_file(): return own
     opening, ending = A/'clips'/'ammamma-opening.mp4', A/'clips'/'betaal-ending.mp4'
     if i==0 and STORY.startswith('betaal') and opening.is_file(): return opening
-    if i==9 and STORY.startswith('betaal') and not (PART and PART[0]<PART[1]) and ending.is_file(): return ending
+    if i==N-1 and STORY.startswith('betaal') and not (PART and PART[0]<PART[1]) and ending.is_file(): return ending
     return None
 
 FIT = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
@@ -67,11 +73,11 @@ def clip_frames(src, n):
 def art():
     for i,(_,scene,_) in enumerate(shots):
         if clip(i):                                  # already animated: no picture to draw
-            print(f'Shot {i+1}/10 uses {clip(i)}', flush=True)
+            print(f'Shot {i+1}/{N} uses {clip(i)}', flush=True)
             ff('-i',clip(i),'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
             continue
         prompt = ' '.join([scene+'.',brand['look'], 'Continuity reference, only include characters named in shot:',story['world']])
-        print(f'Illustration {i+1}/10', flush=True)
+        print(f'Illustration {i+1}/{N}', flush=True)
         local = next((A/'art'/STORY/f'{i+1:02}{e}' for e in ('.png','.jpg','.jpeg','.webp') if (A/'art'/STORY/f'{i+1:02}{e}').exists()),
                      A/'art'/STORY/f'{i+1:02}.png')
         if os.getenv('ART_SOURCE')=='chatgpt' and not local.exists():
@@ -101,7 +107,7 @@ def pictures():
 def cover_art(source):
     """the picture behind the thumbnail: its own drawing when there is one, else a strong shot of the story"""
     own = next((f for e in ('.png','.jpg','.jpeg','.webp') if (f:=A/'art'/STORY/f'cover{e}').exists()),None)
-    data = own.read_bytes() if own else chatgpt.draw(10,story['cover'],story,brand['look'],Path('ak-art')/STORY) if source=='codex' and story.get('cover') else None
+    data = own.read_bytes() if own else chatgpt.draw(N,story['cover'],story,brand['look'],Path('ak-art')/STORY) if source=='codex' and story.get('cover') else None
     if data:
         src = WORK/'cover.src'; src.write_bytes(data)
         ff('-i',src,'-vf','scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920','-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/'cover.rgb')
@@ -164,7 +170,7 @@ def voice():
         clips.append(clip)
     # Place silence between lines before making any small global tempo adjustment.
     speech=sum(map(len,clips))/sr
-    gap=min(1.55,max(.22,(49-speech-.6)/len(parts)))
+    gap=.4 if LONG else min(1.55,max(.22,(49-speech-.6)/len(parts)))
     seq=[np.zeros(int(.3*sr))]
     lines=[]
     for clip,times in zip(clips,spoken):
@@ -192,12 +198,15 @@ def theme():
     """the channel's composed theme, or None to use the built-in score"""
     f=WORK/'data/theme.npy'
     if not f.exists(): return None
-    sr=44100; x=np.load(f)[:sr*50].astype(np.float64); y=np.zeros(sr*50); y[:len(x)]=level(x,.075)
-    end=len(x); y[max(0,end-3*sr):end]*=np.linspace(1,0,end-max(0,end-3*sr))
+    sr=44100; n=TOTAL//30*sr; x=level(np.load(f)[:sr*50].astype(np.float64),.075); y=np.zeros(n)
+    fade=min(3*sr,len(x)//3); x[-fade:]*=np.linspace(1,0,fade)
+    if n>len(x): x[:fade//3]*=np.linspace(0,1,fade//3)      # a long story hears the theme again and again, softly joined
+    for a in range(0,n,max(1,len(x)-fade)): b=min(n,a+len(x)); y[a:b]+=x[:b-a]
+    y[-3*sr:]*=np.linspace(1,0,3*sr)
     return y
 
 def effects(cuts):
-    sr=44100; y=np.zeros(sr*50)
+    sr=44100; y=np.zeros(TOTAL//30*sr)
     for k in sounds:
         f=WORK/f'data/sound{k}.npy'
         if not f.exists(): continue
@@ -221,11 +230,24 @@ def caption(line,words,start,end,style):
         out+=head.format(stamp(a),stamp(b))+fade+lit+'\n'
     return out
 
+def pieces(line,words,start,end):
+    """a long line as a few short captions, one after the other: [(text, its word timing or None, start, end)]"""
+    text=line.split(); groups=[]
+    for i,w in enumerate(text):
+        g=groups[-1] if groups else None
+        if g and len(' '.join(text[g[0]:i+1]))<=46 and not (re.search(r'[.!?:]$',text[i-1]) and len(' '.join(text[g[0]:i]))>14): g[1]=i+1
+        else: groups.append([i,i+1])
+    if len(groups)>1 and groups[-1][1]-groups[-1][0]==1 and groups[-2][1]-groups[-2][0]>2: groups[-2][1]-=1; groups[-1][0]-=1
+    if words: at=[start]+[max(start,min(end,words[g[0]][0]*30)) for g in groups[1:]]+[end]
+    else:
+        size=[len(' '.join(text[a:b]))+3 for a,b in groups]; at=[start+(end-start)*sum(size[:i])/sum(size) for i in range(len(size)+1)]
+    return [(' '.join(text[a:b]),words and words[a:b],s,e) for (a,b),s,e in zip(groups,at,at[1:])]
+
 def score(cuts):
     sr=44100
-    y=np.zeros(sr*50)
+    y=np.zeros(TOTAL//30*sr)
     chords=[[50,57,61,66,69],[47,54,57,62,66],[43,50,57,59,66],[45,52,59,61,64]]
-    for i in range(25):
+    for i in range(TOTAL//60):
         chord=chords[i%4]
         for j,n in enumerate(chord+[chord[(i*3)%4+1]+12]):
             start=int(sr*(2*i+j*.084))
@@ -241,7 +263,7 @@ def ambience(cuts):
     """natural night sounds under the music: rain on rain shots, soft wind on mist shots, crickets elsewhere,
     crossfaded at the shot cuts. Synthesised here, so nothing is downloaded or licensed."""
     from scipy.signal import butter, sosfilt
-    sr=44100; n=sr*50; rng=np.random.default_rng(story['seed'])
+    sr=44100; n=TOTAL//30*sr; rng=np.random.default_rng(story['seed'])
     white=rng.standard_normal(n)
     rain=sosfilt(butter(2,[400,7000],'band',fs=sr,output='sos'),white)
     rain+=0.6*sosfilt(butter(2,1800,'high',fs=sr,output='sos'),white*(rng.random(n)>.9985)*8)   # drops
@@ -266,23 +288,27 @@ def ambience(cuts):
 
 def stamp(frame):
     s,cs=divmod(round(frame*100/30),100)
-    return f'0:00:{s:02}.{cs:02}'
+    return f'0:{s//60:02}:{s%60:02}.{cs:02}'
 
 def render(preview=False):
     # Snap edits to pauses between spoken lines. Reserve the last second for the resolve.
+    global TOTAL
     if preview:
         speed=1; lines=[]
-        cuts=list(range(0,1501,150))
-        cta_at=1425
+        TOTAL=N*150
+        cuts=list(range(0,TOTAL+1,150))
+        cta_at=TOTAL-75
     else:
         timing=json.loads((WORK/'data/lines.json').read_text())
         lines=timing['lines']
-        speed=timing['duration']/49
-        if not .73<=speed<=1.24 or len(lines) not in (10,11):
+        if LONG:                                            # as long as the voice
+            speed=max(1,timing['duration']/(LONGEST-2)); TOTAL=int(np.ceil(timing['duration']/speed+1))*30
+        else: speed=timing['duration']/49
+        if not .73<=speed<=1.24 or len(lines) not in (N,N+1):
             sys.exit('Voice outside safe tempo range. Adjust script length instead of truncating speech.')
         bounds=[round(30*(a['end']+b['start'])/(2*speed)) for a,b in zip(lines,lines[1:])]
-        cuts=[0]+bounds[:9]+[1500]
-        cta_at=bounds[9] if len(lines)==11 else None
+        cuts=[0]+bounds[:N-1]+[TOTAL]
+        cta_at=bounds[N-1] if len(lines)==N+1 else None
     if any(b-a<36 for a,b in zip(cuts,cuts[1:])):
         sys.exit('Shot too short')
     ass="""[Script Info]
@@ -297,14 +323,15 @@ Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    ass+=f"Dialogue: 0,0:00:00.00,0:00:50.00,Brand,,0,0,0,,{brand['name']}{' · '+LABEL if LABEL else ''}\n"
+    ass+=f"Dialogue: 0,0:00:00.00,{stamp(TOTAL)},Brand,,0,0,0,,{brand['name']}{' · '+LABEL if LABEL else ''}\n"
     for i,(line,_,_) in enumerate(shots):
         end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
         words=lines[i].get('words') if lines else None
-        ass+=caption(line,words and [[a/speed,b/speed] for a,b in words],cuts[i],end,'Caption')
+        words=words and [[a/speed,b/speed] for a,b in words]; line=plain(line)
+        for text,w,a,b in pieces(line,words,cuts[i],end) if LONG else [(line,words,cuts[i],end)]: ass+=caption(text,w,a,b,'Caption')
     if cta_at:
-        low='\\an2\\pos(540,1590)' if clip(9) else ''        # below the faces of the ending clip
-        ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(1500)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
+        low='\\an2\\pos(540,1590)' if LONG or clip(N-1) else ''        # below the faces
+        ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(TOTAL)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
     (WORK/'titles.ass').write_text(ass)
     composed=None if preview else theme()
     y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
@@ -319,10 +346,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                '[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[bed];'      # music dips under the voice
                '[bed][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]',
                '-map','0:v','-map','[a]']
-    args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,ass={WORK}/titles.ass,fade=in:d=0.35,fade=out:st=49.4:d=0.6",
+    args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,ass={WORK}/titles.ass,fade=in:d=0.35,fade=out:st={TOTAL/30-.6}:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',
-           '-c:a','aac','-movflags','+faststart','-t','50',str(OUT/'short.mp4')]
-    FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, total stays exactly 1500 frames
+           '-c:a','aac','-movflags','+faststart','-t',str(TOTAL/30),str(OUT/'short.mp4')]
+    FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, the total stays exact
     with sp.Popen(args,stdin=sp.PIPE) as enc:
         tail=[]
         for i,(_,_,effect) in enumerate(shots):
@@ -345,10 +372,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         enc.stdin.close()
     if enc.returncode:
         sys.exit('Encoder failed')
-    meta=dict(channel=brand['name'],title=story['title'],duration=50,story=STORY,
-              narrated=not preview,frames=cuts,script=[s[0] for s in shots])
+    meta=dict(channel=brand['name'],title=story['title'],duration=TOTAL//30,story=STORY,
+              narrated=not preview,frames=cuts,script=[plain(s[0]) for s in shots])
     meta["english"]=story["english"]
     meta["cta"]=CTA
+    if story.get('caption'): meta['caption']=story['caption']
     if PART: meta['part'],meta['label']=PART,LABEL
     for k in ('source','kind','moral'):
         if story.get(k): meta[k]=story[k]
@@ -356,41 +384,48 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     verify()
 
 def verify():
-    mp4=OUT/'short.mp4'
+    mp4=OUT/'short.mp4'; sec=json.loads((OUT/'meta.json').read_text())['duration']
     streams=json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',mp4]))['streams']
     video=next(s for s in streams if s['codec_type']=='video')
     audio=next(s for s in streams if s['codec_type']=='audio')
-    if (video['width'],video['height'],int(video['nb_frames']),video['r_frame_rate'])!=(1080,1920,1500,'30/1'):
+    if (video['width'],video['height'],int(video['nb_frames']),video['r_frame_rate'])!=(1080,1920,sec*30,'30/1'):
         sys.exit('Invalid video dimensions or frames')
-    if any(abs(float(s['duration'])-50)>.024 for s in (video,audio)):
+    if any(abs(float(s['duration'])-sec)>.024 for s in (video,audio)):
         sys.exit('Invalid duration')
     if not json.loads((OUT/'meta.json').read_text())['title']:
         sys.exit('No title')
     pcm=sp.check_output(['ffmpeg','-v','error','-i',mp4,'-vn','-ar','8000','-f','s16le','-'])
     if not pcm or np.std(np.frombuffer(pcm,dtype='<i2'))<185:
         sys.exit('Audio too quiet')
-    print('Verified 1080x1920, 1500 frames, 50 seconds, audio and metadata')
+    print(f'Verified 1080x1920, {sec*30} frames, {sec} seconds, audio and metadata')
 
 def check():
     """quick validation of a story file before any paid call: shape, effects, length of the Telugu lines"""
-    te=[x[0] for x in shots]
+    te=[plain(x[0]) for x in shots]
+    done=(A/'done.txt').read_text().split() if (A/'done.txt').is_file() else []
+    if STORY.startswith('betaal') and not LONG and STORY not in done: sys.exit('Betaal stories use the long format now: add "long: true" (see CLAUDE.md)')
     total=sum(map(len,te))+len(CTA)
-    bad=[i+1 for i,t in enumerate(te) if not 12<=len(t)<=75]
-    if len(story.get('english',[]))!=10: sys.exit('english must have ten lines')
-    if bad: sys.exit(f'lines {bad} should be 12-75 characters')
-    if not 330<=total<=600: sys.exit(f'{total} Telugu characters in all: keep it between 330 and 600 for 50 seconds')
+    most,low,high=(150,900,1800) if LONG else (75,330,600)
+    bad=[i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
+    if len(story.get('english',[]))!=N: sys.exit(f'english must have {N} lines')
+    if bad: sys.exit(f'lines {bad} should be 12-{most} characters')
+    if not low<=total<=high: sys.exit(f'{total} Telugu characters in all: keep it between {low} and {high}')
+    cap=story.get('caption')
+    if LONG and not (isinstance(cap,list) and len(cap)==2 and all(isinstance(x,str) and 10<=len(x)<=200 for x in cap)): sys.exit('caption must be [one Telugu line, the same in English] for the Instagram post')
     flow=story.get('flow')
-    if flow is not None and not (isinstance(flow,dict) and flow.get('shot') in range(2,10) and isinstance(flow.get('motion'),str) and 20<=len(flow['motion'])<=400):
-        sys.exit('flow needs shot (2-9) and motion (one English sentence, 20-400 characters)')
+    if flow is not None and not (isinstance(flow,dict) and flow.get('shot') in range(2,N) and isinstance(flow.get('motion'),str) and 20<=len(flow['motion'])<=400):
+        sys.exit(f'flow needs shot (2-{N-1}) and motion (one English sentence, 20-400 characters)')
     if story.get('kind') and not (isinstance(story.get('cover'),str) and len(story['cover'])>=20):
         sys.exit('cover is missing: describe the thumbnail picture in one English line')
     # never the same story twice (the parts of one tale may of course share words)
     tale=STORY.rsplit('-p',1)[0] if PART else STORY
-    mine=set(' '.join(te[2:9]).split())
+    # a long story opens and closes the same way every time, so only the tale itself is compared
+    own=lambda s: set(' '.join(plain(x[0]) for x in (s['shots'][5:-4] if s.get('long') else s['shots'][2:9])).split())
+    mine=own(story)
     for f in [*(A/'stories').glob('*.yaml'),A/'fireflies.yaml',A/'seed.yaml']:
         if f.stem==STORY or (PART and f.stem.rsplit('-p',1)[0]==tale): continue
         other=yaml.safe_load(f.read_text(encoding='utf-8'))
-        theirs=set(' '.join(x[0] for x in other['shots'][2:9]).split())
+        theirs=own(other)
         if other['title'].strip()==story['title'].strip() or len(mine&theirs)>.4*min(len(mine),len(theirs)):
             sys.exit(f'too close to the earlier story {f.stem}: tell a different tale')
     if PART:
@@ -410,11 +445,11 @@ def credits():
     if left<need: sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed). No voice was made.')
 
 def prompts():
-    """ammamma/art/<id>/PROMPT.md: the ten picture prompts the ChatGPT agent draws from"""
+    """ammamma/art/<id>/PROMPT.md: the picture prompts the ChatGPT agent draws from"""
     d=A/'art'/STORY; d.mkdir(parents=True, exist_ok=True)
     out=[f"# {story['title']} ({STORY})", '',
-         'Draw TEN separate vertical pictures, 1024x1536 (portrait 2:3), one per shot below, in the SAME conversation so',
-         'the characters stay identical in every picture. Save them as 01.png ... 10.png.', '',
+         f'Draw {N} separate vertical pictures, 1024x1536 (portrait 2:3), one per shot below, in the SAME conversation so',
+         'the characters stay identical in every picture. Save them as 01.png, 02.png and so on.', '',
          '**Look (every picture):** ' + brand['look'].replace('\n',' '), '',
          '**Characters and world (keep them exactly like this):** ' + story['world'].replace('\n',' '), '',
          'No text, letters, captions, logos or watermarks in any picture. Keep the lower quarter calm (subtitles go there).',
@@ -427,9 +462,9 @@ def prompts():
 
 def ready():
     """exit 0 when every shot has its picture or clip"""
-    have=[i for i in range(1,11) if clip(i-1) or any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
-    print(f'{STORY}: {len(have)} of 10 pictures')
-    sys.exit(0 if len(have)==10 else 3)
+    have=[i for i in range(1,N+1) if clip(i-1) or any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
+    print(f'{STORY}: {len(have)} of {N} pictures')
+    sys.exit(0 if len(have)==N else 3)
 
 if __name__=='__main__':
     {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':pictures,'cover':cover,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()

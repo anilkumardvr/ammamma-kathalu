@@ -29,6 +29,9 @@ class Audio(unittest.TestCase):
     def test_bad_timing_falls_back(self):
         with self.reply('ఒక కాకి',drop=5): self.assertIsNone(p.narrate('ఒక కాకి')[1])
         self.assertIsNone(p.words(None))
+    def test_voice_directions_are_not_captions(self):
+        line='[low mysterious voice] ఒక కాకి [laughs]'; self.assertEqual(p.plain(line),'ఒక కాకి')
+        t=[[i,i+1] for i in range(6)]; self.assertEqual(p.spoken(line,t),[[3,4],[4,5]]); self.assertEqual(p.spoken(line,t[:2]),t[:2]); self.assertIsNone(p.spoken(line,t[:4]))
     def test_music_failure_is_not_fatal(self):
         def no(*a,**k): raise SystemExit('Music: HTTP 402')
         with mock.patch.object(p,'post',no): self.assertIsNone(p.music('x'))

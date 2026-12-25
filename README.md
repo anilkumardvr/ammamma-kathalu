@@ -56,7 +56,7 @@ pictures as `01.png` … `10.png` and `cover.png` into `ammamma/art/<id>/`. To c
 posting it, run Post an approved video with "Only let Instagram check".
 
 ## Animated clips
-- ChatGPT draws all ten pictures of every story, the opening and the ending too. (A file `ammamma/clips/ammamma-opening.mp4` or
+- ChatGPT draws all pictures of every story, the opening and the ending too. (A file `ammamma/clips/ammamma-opening.mp4` or
   `betaal-ending.mp4` would replace that shot in every Betaal story. Both were removed on purpose.)
 - **Flow clip:** right after each post, the next story is written and drawn (`ammamma-tomorrow.yml`). You get a
   notice with a page (release `flow-<story id>`) that has the best picture and a prompt for https://flow.google.com. Drop

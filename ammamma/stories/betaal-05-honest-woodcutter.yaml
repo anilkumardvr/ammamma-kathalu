@@ -1,37 +1,54 @@
-title: సోము దొరికిన సంచి
+title: సోముకు దొరికిన సంచి
+long: true
 seed: 5317
 kind: original
 source: "Original story in the traditional Vikram–Betaal frame"
 moral: Honesty is the truest wealth.
-world: A moonlit old forest with a huge banyan tree, a sunny village lane with mud-walled houses and a big neem tree in the square. King Vikramarka is a brave, kind young Indian king with a neat black moustache, a tall golden crown, maroon and gold royal robes, a sword at his waist. Betaal is a small, friendly-looking ghostly spirit, pale blue-white and softly glowing, big round curious eyes, wild white hair, a mischievous grin, floating or riding on the king's shoulder. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. Somu is a thin, poor young woodcutter with a faded orange head cloth, a patched white dhoti and a bundle of firewood on his back. Rangayya is a round, rich merchant with a big belly, a red silk turban, a green silk shirt and gold rings on every finger. The village elder is a kindly old man with a white moustache, a white shawl and a walking stick.
+caption: ["వీళ్లలో నిజమైన ధనవంతుడు ఎవరు? మీరైతే ఏం చెబుతారు?", "Who is the truly rich one here? What would you say?"]
+cta: "మరిన్ని కథల కోసం, అమ్మమ్మ కథలు ఫాలో అవ్వండి బంగారాలూ!"
+world: A dense moonlit old forest with a huge banyan tree, and a sunny village with mud-walled houses and a big neem tree in the square. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. King Vikramarka is a brave, kind young Indian king with a neat black moustache, a tall golden crown, maroon and gold royal robes, a sword at his waist. Betaal is a small, friendly-looking ghostly spirit, pale blue-white and softly glowing, big round curious eyes, wild white hair, a mischievous grin, floating or riding on the king's shoulder. Somu is a thin, poor young woodcutter with a faded orange head cloth, a patched white dhoti and a kind face. Rangayya is a round, rich merchant with a big belly, a red silk turban, a green silk shirt and gold rings on every finger. The village elders are three kindly old men with white moustaches and white shawls, the first one with a walking stick.
 shots:
-  - ["బంగారాలూ, అసలైన ధనవంతుడు ఎవరని బేతాళుడు అడిగాడో తెలుసా?", "Close-up of Ammamma with a curious smile on her veranda at dusk, a faint glowing blue-white Betaal shadow in the sky behind her", glow]
-  - ["విక్రమార్కుడు బేతాళుణ్ణి మోస్తూ వెన్నెల అడవిలో నడిచాడు.", "Wide shot, King Vikramarka walking through the moonlit forest with Betaal on his shoulder, banyan tree behind", mist]
-  - ["పేద కట్టెలవాడు సోముకి బంగారు నాణేల సంచి దొరికింది.", "Low angle, Somu in the orange head cloth kneeling on a forest path, finding a bulging cloth bag spilling shiny gold coins, firewood bundle beside him", glow]
-  - ["అతను ఆ సంచిని వ్యాపారి రంగయ్యకి తిరిగి ఇచ్చేశాడు.", "Medium shot, Somu handing the bag with both hands to round Rangayya in the red turban in a sunny village lane", glow]
-  - ["అత్యాశతో రంగయ్య, నాణేలు తక్కువ, బహుమతి లేదన్నాడు.", "Close-up of Rangayya wagging a finger and frowning, gold rings shining, Somu looking sad and puzzled behind him", mist]
-  - ["ఊరిపెద్ద లెక్కిస్తే వందా ఉన్నాయి; రంగయ్య సిగ్గుపడ్డాడు.", "Under the big neem tree the village elder counting neat rows of gold coins on a cloth, villagers watching, Rangayya hiding his face in his turban", glow]
-  - ["సోము కొద్దే తీసుకుని, అందరితో బువ్వ పంచుకున్నాడు.", "Warm wide shot, Somu smiling and serving rice onto banana leaves for happy village children in the square, lamps glowing", swarm]
-  - ["బేతాళుడు అడిగాడు, విక్రమార్కా, నిజంగా ధనవంతుడు ఎవరు?", "Betaal on the king's shoulder grinning and pointing at him, moonlit forest path with floating fireflies", mist]
-  - ["సోమే, ఎందుకంటే అతని మనసులో నిజాయితీ ఉంది.", "Close-up of King Vikramarka answering calmly, his golden crown shining in the moonlight", glow]
-  - ["బేతాళుడు నవ్వుతూ ఎగిరాడు; నిజాయితీయే అసలైన సంపద బంగారం!", "Betaal laughing and flying up to the old banyan tree under a big full moon, the king smiling below", flight]
+  - ["పిల్లలూ, ఈ రోజు మీకు ఒక మంచి కథ చెబుతాను, వినండి!", "Ammamma sits on her lamp-lit veranda at dusk with three small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front", glow]
+  - ["ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి భుజం మీద వేసుకుని దట్టమైన అడవిలోంచి తీసుకొస్తున్నాడు.", "Wide shot, King Vikramarka walks through the dense moonlit forest with Betaal riding on his shoulder, twisted banyan roots on both sides, blue mist", mist]
+  - ["[low mysterious voice] అప్పుడు బేతాళుడు అన్నాడు: విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, నేను ఎక్కడి నుంచి వచ్చానో అక్కడికే వెళ్లిపోతాను!", "Close-up, Betaal leans to King Vikramarka's ear on his shoulder and lifts one warning finger with a sly grin, soft blue glow on both faces", mist]
+  - ["విక్రమార్కుడు ఏమీ మాట్లాడకుండా, సరే అని తల ఊపాడు.", "Close-up of King Vikramarka with his lips firmly closed, nodding with calm eyes, Betaal peeking happily over his shoulder, moonlight on the golden crown", glow]
+  - ["అయితే ఒక కథ చెబుతాను, విను అన్నాడు బేతాళుడు. ఒక ఊళ్లో సోము అనే పేద కట్టెలవాడు ఉండేవాడు.", "Somu walks along a sunny village lane carrying a big bundle of firewood on his back, small mud-walled houses behind him, full body, morning light", glow]
+  - ["ఒక రోజు అతనికి ఒక సంచి దొరికింది. [surprised] తెరిచి చూస్తే, నిండా బంగారు నాణేలు!", "Low angle, Somu kneels on a forest path and opens a bulging cloth bag, golden light from the coins inside shines on his amazed face, firewood dropped beside him", swarm]
+  - ["అది వ్యాపారి రంగయ్యదని సోముకి తెలిసింది. వెంటనే వెళ్లి, ఆ సంచిని అతనికి తిరిగి ఇచ్చేశాడు.", "Medium shot, Somu holds out the cloth bag with both hands to Rangayya at the door of the merchant's big house, honest smile, sunny day", glow]
+  - ["కానీ రంగయ్యకి అత్యాశ! ఏంటిది? ఇందులో నాణేలు తక్కువగా ఉన్నాయే అన్నాడు.", "Close-up of Rangayya peering into the open cloth bag with a greedy frown and one raised eyebrow, gold rings shining on his fingers", mist]
+  - ["లేదు రంగయ్య గారూ, నేను ఒక్క నాణెం కూడా తీసుకోలేదు అన్నాడు సోము.", "Somu stands with folded hands and sad honest eyes, pleading to Rangayya who turns his face away with crossed arms, medium shot, village lane", mist]
+  - ["అప్పుడు ఊరి పెద్దలు వచ్చి, రంగయ్యా, ఇందులో ఎన్ని నాణేలు ఉండాలి అని అడిగారు. వంద ఉండాలి అన్నాడు రంగయ్య.", "Under the big neem tree the three village elders stand facing Rangayya, the first elder points his walking stick at the closed cloth bag, Somu waits at the side, wide shot", glow]
+  - ["పెద్దలు లెక్కపెడితే, సరిగ్గా వంద నాణేలు ఉన్నాయి! రంగయ్య సిగ్గుతో తల దించుకున్నాడు.", "High angle, the village elders sit around a cloth covered with neat rows of gold coins under the neem tree, Rangayya beside them hangs his head in shame, villagers watch", swarm]
+  - ["ఏ తప్పూ చేయని సోము మీద నింద వేశావు, అందుకు అతనికి పది నాణేలు ఇవ్వు అన్నారు పెద్దలు. రంగయ్య ఇచ్చాడు.", "Rangayya, embarrassed, puts a few gold coins into Somu's open palms while the first village elder watches with a firm kind face, medium close shot", glow]
+  - ["సోము ఆ పది నాణేలు తన కోసమే దాచుకోలేదు. ఊళ్లో అందరికీ కావాల్సినవి కొనిచ్చి, వాళ్లతో కలిసి సంతోషంగా తిన్నాడు.", "Joyful wide shot at evening, Somu sits on the ground eating from banana leaves together with happy village families in the square, new clothes and fruit baskets around them, lamps glowing", swarm]
+  - ["కథ ముగించి బేతాళుడు అడిగాడు: విక్రమార్కా, వీళ్లలో నిజమైన ధనవంతుడు ఎవరు?", "Back in the moonlit forest Betaal floats in front of King Vikramarka, chin on his hands, looking at him with big curious eyes, side view, fireflies", mist]
+  - ["సోమూయే! ఎందుకంటే అతని మనసులో నిజాయితీ ఉంది అన్నాడు విక్రమార్కుడు.", "Close-up of King Vikramarka speaking with a proud warm smile, one hand on his heart, his golden crown shining in the moonlight", glow]
+  - ["[laughing] బేతాళుడు పకపకా నవ్వాడు: నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!", "Betaal rolls in the air laughing and holding his belly, pointing at King Vikramarka who claps a hand over his own mouth in surprise, medium shot, moonlit forest", swarm]
+  - ["అంటూ నవ్వుకుంటూ ఎగిరిపోయి, మళ్లీ చెట్టు మీద కూర్చున్నాడు.", "Betaal sits on a high branch of the huge banyan tree in front of a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle", flight]
 english:
-  - Children, do you know who Betaal said was truly rich today?
-  - King Vikramarka walked through the moonlit forest carrying Betaal.
-  - Poor woodcutter Somu found a bag of gold coins on the path.
-  - He gave the bag back to the merchant Rangayya.
-  - Greedy Rangayya said coins were missing and gave no reward.
-  - The elder counted all one hundred coins, and Rangayya felt ashamed.
-  - Somu took only a small reward and shared a meal with the villagers.
-  - Betaal asked, Vikramarka, who is truly rich?
-  - Somu, because his heart is honest.
-  - Betaal laughed and flew off; honesty is the real wealth, dear ones!
-cover: "Extreme close-up of Somu the poor woodcutter in his faded orange head cloth with wide, joyful eyes, a few gold coins glittering in his open palm, one simple soft moonlit blue background"
+  - Children, today I will tell you a good story. Listen!
+  - One day, Vikramarka was carrying Betaal on his shoulder through a dense forest.
+  - Then Betaal said, Vikramarka, if you open your mouth and speak, I will go right back to where I came from!
+  - Without a word, Vikramarka nodded yes.
+  - Then I will tell you a story, said Betaal. In a village lived a poor woodcutter named Somu.
+  - One day he found a bag. He opened it, and it was full of gold coins!
+  - Somu learned that it belonged to the merchant Rangayya. He went at once and gave the bag back.
+  - But Rangayya was greedy! What is this? There are fewer coins in here, he said.
+  - No, sir, I did not take even one coin, said Somu.
+  - The village elders came and asked, Rangayya, how many coins should there be? A hundred, he said.
+  - The elders counted. There were exactly a hundred! Rangayya hung his head in shame.
+  - You blamed Somu, who did nothing wrong. Give him ten coins for that, said the elders. Rangayya did.
+  - Somu did not keep the ten coins for himself. He bought what everyone in the village needed and ate happily with them.
+  - Betaal finished the story and asked, Vikramarka, who is the truly rich one here?
+  - Somu! Because there is honesty in his heart, said Vikramarka.
+  - Betaal burst out laughing. You opened your mouth! Our deal was no talking!
+  - And, still laughing, he flew off and sat on his tree again.
+cover: "Extreme close-up of Somu the poor woodcutter in his faded orange head cloth with wide amazed eyes and open mouth, an open cloth bag full of shining gold coins held up beside his cheek lighting his face, one simple soft moonlit blue background"
 sounds:
   2: "Footsteps on dry leaves in a night forest, a distant owl"
-  3: "Gold coins clinking softly in a cloth bag"
-  6: "Coins being counted one by one onto a cloth"
-  10: "Playful magical whoosh flying up into rustling tree leaves"
+  6: "Gold coins clinking softly in a cloth bag"
+  11: "Coins being counted one by one onto a cloth"
+  17: "Playful magical whoosh flying up into rustling tree leaves"
 flow:
-  shot: 5
-  motion: "Rangayya wags his finger and shakes his head while Somu slowly lowers his head, and the gold rings on Rangayya's fingers glint"
+  shot: 8
+  motion: "Rangayya looks into the bag, frowns and slowly shakes his head while his gold rings glint"

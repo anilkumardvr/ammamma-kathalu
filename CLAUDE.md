@@ -1,32 +1,23 @@
 # అమ్మమ్మ కథలు: rules for Claude (daily story run in GitHub Actions)
 
-This repo makes 50-second Telugu animated stories for children and families: a warm grandmother (అమ్మమ్మ)
+This repo makes two-minute Telugu animated stories for children and families: a warm grandmother (అమ్మమ్మ)
 tells a **విక్రమార్క–బేతాళ** (Vikram and Betaal) story. Your only job in the run is to WRITE the story file. The workflow
 draws, voices, renders and publishes it. Nobody is watching: never ask questions, decide and finish.
 
 ## What to write
 The prompt gives a story `id`, its `kind` and a `hint` from `ammamma/tales.yml`. Write `ammamma/stories/<id>.yaml`
-(UTF-8) in exactly the shape of `ammamma/fireflies.yaml`, then run `STORY=<id> python ammamma/make.py check` and fix
-it until it prints OK. Do not edit any existing file. Do not commit, push or call any voice or image service.
+(UTF-8), then run `STORY=<id> python ammamma/make.py check` and fix it until it prints OK. Do not edit any existing file.
+Do not commit, push or call any voice or image service.
 
-```yaml
-title: <short Telugu title, curious, max 40 characters>
-seed: <any number 1000-9999>
-kind: traditional | original
-source: "Traditional tale from the Vetala Panchavimshati (Betaal Pachisi), retold"   # or "Original story in the traditional Vikram–Betaal frame"
-moral: <one short English line>
-world: <one paragraph, English: the setting plus the FIXED look of every character who appears (see below)>
-shots:            # exactly ten: [Telugu line, English scene for the illustrator, effect]
-  - ["<Telugu>", "<scene>", glow]
-english:          # exactly ten, the natural English meaning of each Telugu line
-  - <English>
-cover: <one English line: the thumbnail picture, see Thumbnail>
-sounds:           # two to four real sound effects, {shot number: what is heard, English}
-  2: "Footsteps on dry leaves in a night forest, a distant owl"
-flow:             # the one shot the owner may animate in Google Flow
-  shot: 5         # 2 to 9: the most striking shot, with one or two characters and one clear, simple action
-  motion: "The third queen covers her ears and shakes her head, her bangles moving, while the lamps flicker"
-```
+**`ammamma/stories/betaal-05-honest-woodcutter.yaml` is the model. The owner wrote and approved its script. Read it first and
+make every story in the same shape, the same step-by-step telling and the same voice.** Its fields:
+`title` (short, curious, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
+`seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([Betaal's riddle put to the viewer in Telugu, the same in English], for the
+Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (14 to 18 lists of
+[Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
+`sounds` (two to four, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow picks a goodbye line.
+`source` is "Traditional tale from the Vetala Panchavimshati (Betaal Pachisi), retold" or "Original story in the traditional
+Vikram–Betaal frame".
 
 ## Never repeat a story
 Before writing, read the titles, morals and shots of every file in `ammamma/stories/` and every hint in
@@ -34,15 +25,15 @@ Before writing, read the titles, morals and shots of every file in `ammamma/stor
 moral. Vary the first line, the setting and the jokes too. The check rejects stories that are too close.
 
 ## Long tales: parts
-Most tales fit one video. When a tale is truly long (it needs more than ten shots, about a minute, to be told well), do
-not squeeze it: write it in 2 to 4 parts, one per video (two videos a day: morning and evening). Never stretch a short tale into parts.
+One video holds up to 20 shots (about two minutes), so nearly every tale fits. Only a truly long one goes into 2 to 4 parts, one per
+video (two videos a day: morning and evening). Never stretch a short tale into parts.
 - Files: `ammamma/stories/<id>-p1.yaml`, `<id>-p2.yaml`, ... instead of `<id>.yaml`. Each one is a full story file with
-  ten shots, plus `part: [1, 3]` (this part, total parts). Same `world` text in all parts, a different title for each
+  12 to 18 shots, plus `part: [1, 3]` (this part, total parts). Same `world` text in all parts, a different title for each
   part, and a different `cover`.
-- Part 1: shots 1-2 as in the frame below, then the tale. It stops at the most exciting moment in shot 10.
+- Part 1: opens as in the pattern below, then the tale. It stops at the most exciting moment in its last shot.
 - Middle parts: shot 1 recalls the last part in one line ("... గుర్తుందా బంగారాలూ?", never "నిన్న" or "రేపు": the next part may come the same day), then the tale goes on and
   again stops at an exciting moment.
-- Last part: shot 1 recalls, the tale ends, then shots 8-10 of the frame (riddle, answer, moral).
+- Last part: shot 1 recalls, the tale ends, then the closing of the pattern (question, answer, Betaal laughs and flies off).
 - Don't write "the story goes on": the workflow adds that spoken line to every part except the last.
 - Run the check for every part.
 
@@ -51,25 +42,38 @@ not squeeze it: write it in 2 to 4 parts, one per video (two videos a day: morni
 astonishing object of this tale, in the upper half, with one simple background. The title is printed over the lower
 half, so keep that part calm. No text in the picture. Keep `title` short (under 28 characters is best).
 
-## The frame (every episode)
-1. Shot 1: Ammamma opens the loop, for example "పిల్లలూ, ఈ రోజు బేతాళుడు విక్రమార్కుడిని ఏం అడిగాడో తెలుసా?"
-   (vary it every day; it must make a child want the answer).
-   ChatGPT draws this picture for each story: Ammamma speaking to her grandchildren. Vary the place, the time of day, the angle
-   and what the children are doing, so no two videos open alike.
-2. Shot 2: King Vikramarka carries Betaal from the old banyan tree through the moonlit forest; Betaal starts a tale.
-3. Shots 3-7: the tale itself, simple, vivid, one idea per line.
-4. Shot 8: Betaal asks the riddle question. Ammamma may turn to the children: "మీరైతే ఏం చెబుతారు?"
-5. Shot 9: Vikramarka's wise answer (closes the loop; the answer must really follow from the tale).
-6. Shot 10: Betaal laughs and flies back to the tree; end with the moral in one warm line.
-   ChatGPT draws this picture for each story too: Betaal flying back to the banyan tree while the king watches. Vary the angle
-   and his pose.
-   The workflow adds the spoken "follow for more stories" goodbye after shot 10 itself: don't write one.
+## The pattern (every episode, the owner's own)
+**Opening, 4 shots, nearly the same every time** (change a few words, the place in the forest and the pictures):
+1. Ammamma to the children: "పిల్లలూ, ఈ రోజు మీకు ఒక మంచి కథ చెబుతాను, వినండి!"
+2. "ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి భుజం మీద వేసుకుని దట్టమైన అడవిలోంచి తీసుకొస్తున్నాడు."
+3. Betaal's condition: "విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, నేను ఎక్కడి నుంచి వచ్చానో అక్కడికే వెళ్లిపోతాను!"
+4. Vikramarka says nothing and nods.
+
+**The tale, 6 to 11 shots.** Betaal says "అయితే ఒక కథ చెబుతాను, విను" and starts: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు."
+- A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
+- Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
+- Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").
+- Link each line to the one before (అప్పుడు, వెంటనే, కానీ, అందుకు, ఎందుకంటే). No squeezed lines, no half sentences.
+- Make it lively: someone wrongly blamed, a clever elder, a surprise. It ends well.
+
+**Closing, 4 shots, always in this order:**
+- "కథ ముగించి బేతాళుడు అడిగాడు: విక్రమార్కా, ...?" The riddle question.
+- Vikramarka's answer with its reason ("ఎందుకంటే ..."). It must really follow from the tale. That is the lesson: no extra moral line.
+- Betaal bursts out laughing: he spoke! "నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!"
+- He flies off laughing and sits on his tree again.
+The workflow adds the spoken "follow for more stories" goodbye itself: don't write one.
+
+ChatGPT draws every picture, the opening and the ending too. Vary the place, time of day, angle and poses from story to story.
+
+## Voice
+Three to five directions per story, in English in square brackets, right before the words they are for. They are acted, not read:
+`[low mysterious voice]` for Betaal's condition, `[surprised]` for a discovery, `[laughing]` for Betaal's laugh at the end,
+`[sad]` or `[angry]` where a person speaks that way.
 
 ## Telugu
-- Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple
-  words a 6-year-old understands. Numbers as words.
-- Each line 25-60 characters (the check allows 12-75), all ten lines together 380-520 characters. Short lines sound
-  better and keep the video at 50 seconds.
+- Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a
+  6-year-old understands. Correct grammar and case endings. Numbers as words.
+- Each line 30 to 120 characters (the check allows 12 to 150), all lines together 1100 to 1500: about two minutes.
 - Names: విక్రమార్కుడు (King Vikramarka), బేతాళుడు (Betaal).
 
 ## Characters (keep their look identical in `world` every day, so the pictures match across episodes)
