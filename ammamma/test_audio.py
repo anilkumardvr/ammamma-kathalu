@@ -46,6 +46,8 @@ class Audio(unittest.TestCase):
         def speak(line,cast=None,seed=0): got.append(seed); return np.ones(p.SR*(1 if seed==0 else 4)),None
         with mock.patch.object(p,'speak',speak): x,_=p.narrate('అ'*60,dict(id='b'))
         self.assertEqual(got,[0,1]); self.assertEqual(len(x),p.SR*4)
+    def test_a_quicker_opening_keeps_its_word_timing(self):
+        x,w=p.faster(np.sin(np.arange(p.SR*4)*.05),[[0,2],[2,4]],1.25); self.assertAlmostEqual(len(x)/p.SR,3.2,1); self.assertEqual(w,[[0,1.6],[1.6,3.2]])
     def test_music_failure_is_not_fatal(self):
         def no(*a,**k): raise SystemExit('Music: HTTP 402')
         with mock.patch.object(p,'post',no): self.assertIsNone(p.music('x'))

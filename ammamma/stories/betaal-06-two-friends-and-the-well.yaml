@@ -7,8 +7,8 @@ moral: Real help is the help that gets everyone safely out of trouble.
 caption: ["ఇద్దరిలో ఎక్కువ సాయం చేసింది ఎవరు? మీరైతే ఏం చెబుతారు?", "Who helped more of the two? What would you say?"]
 world: A dense moonlit old forest with a huge banyan tree, and a sunny green village with mud-walled houses, paddy fields and an old round stone well with a mango tree beside it. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. King Vikramarka is a brave, kind young Indian king with a neat black moustache, a tall golden crown, maroon and gold royal robes, a sword at his waist. Betaal is a small, friendly-looking ghostly spirit, pale blue-white and softly glowing, big round curious eyes, wild white hair, a mischievous grin, floating or riding on the king's shoulder. Ravi is a sturdy young village boy with a yellow shirt, a blue checked lungi and short curly hair. Gopi is a slim young village boy with a red shirt, a white dhoti and a round face with big eyes. Bujji is a small white calf with one brown patch over its left eye and a red thread around its neck. Two village men are strong farmers with white turbans and brown shawls.
 shots:
-  - ["పిల్లలూ, ఈ రోజు మీకు ఒక మంచి కథ చెబుతాను, వినండి!", "Ammamma sits on a woven cot in her moonlit courtyard with four small grandchildren cuddled around her, one finger raised as she begins a story, warm medium shot from the front", glow]
-  - ["ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి భుజం మీద వేసుకుని దట్టమైన అడవిలోంచి తీసుకొస్తున్నాడు.", "Wide shot from behind, King Vikramarka walks along a narrow path in the dense old forest with Betaal riding on his shoulder, tall trees and blue mist, silver moonlight", mist]
+  - ["పిల్లలూ, ఈ రోజు మీకు ఒక కథ చెప్తా, వినండి!", "Ammamma sits on a woven cot in her moonlit courtyard with four small grandchildren cuddled around her, one finger raised as she begins a story, warm medium shot from the front", glow]
+  - ["ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి తన భుజం పైన వేసుకుని వెళ్తూ ఉన్నాడు.", "Wide shot from behind, King Vikramarka walks along a narrow path in the dense old forest with Betaal riding on his shoulder, tall trees and blue mist, silver moonlight", mist]
   - ["అప్పుడు బేతాళుడు అన్నాడు: {betaal} [low mysterious voice] విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, నేను ఎక్కడి నుంచి వచ్చానో అక్కడికే వెళ్లిపోతాను!", "Close-up, Betaal floats beside King Vikramarka's face and wags a warning finger with a sly grin, soft blue glow on both faces", mist]
   - ["విక్రమార్కుడు ఏమీ మాట్లాడకుండా, సరే అని తల ఊపాడు.", "Close-up of King Vikramarka with lips pressed together, nodding calmly, Betaal grinning on his shoulder, golden crown glinting in moonlight", glow]
   - ["{betaal} అయితే ఒక కథ చెబుతాను, విను {ammamma} అన్నాడు బేతాళుడు. ఒక ఊళ్లో రవి, గోపి అనే ఇద్దరు మంచి స్నేహితులు ఉండేవాళ్లు.", "Ravi and Gopi walk arm in arm along a sunny paddy field path, Ravi leading a small white calf Bujji on a rope, Gopi laughing, full body, bright morning light", glow]
@@ -26,8 +26,8 @@ shots:
   - ["వెంటనే బేతాళుడు పకపకా నవ్వాడు: {betaal} [laughing] కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!", "Betaal tumbles in the air laughing and holding his belly, pointing at King Vikramarka who covers his own mouth in surprise, medium shot, moonlit forest", swarm]
   - ["అంటూ నవ్వుకుంటూ ఎగిరిపోయి, మళ్లీ చెట్టు మీద కూర్చున్నాడు.", "Betaal sits on a high branch of the huge banyan tree against a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle", flight]
 english:
-  - Children, today I will tell you a good story. Listen!
-  - One day, Vikramarka was carrying Betaal on his shoulder through a dense forest.
+  - Children, I have a story for you today. Listen!
+  - One day, Vikramarka was walking along with Betaal on his shoulder.
   - Then Betaal said, Vikramarka, if you open your mouth and speak, I will go right back to where I came from!
   - Without a word, Vikramarka nodded yes.
   - Then I will tell you a story, said Betaal. In a village lived two good friends, Ravi and Gopi.

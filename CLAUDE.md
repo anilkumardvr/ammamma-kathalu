@@ -43,9 +43,10 @@ astonishing object of this tale, in the upper half, with one simple background. 
 half, so keep that part calm. No text in the picture. Keep `title` short (under 28 characters is best).
 
 ## The pattern (every episode, the owner's own)
-**Opening, 4 shots, nearly the same every time** (change a few words, the place in the forest and the pictures):
-1. Ammamma to the children: "పిల్లలూ, ఈ రోజు మీకు ఒక మంచి కథ చెబుతాను, వినండి!"
-2. "ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి భుజం మీద వేసుకుని దట్టమైన అడవిలోంచి తీసుకొస్తున్నాడు."
+**Opening, 4 shots, the same words every time** (change the place in the forest and the pictures). It is quick: the first two
+lines are short and the workflow speaks them faster, so never make them longer:
+1. Ammamma to the children: "పిల్లలూ, ఈ రోజు మీకు ఒక కథ చెప్తా, వినండి!"
+2. "ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి తన భుజం పైన వేసుకుని వెళ్తూ ఉన్నాడు."
 3. Betaal's condition: "విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, నేను ఎక్కడి నుంచి వచ్చానో అక్కడికే వెళ్లిపోతాను!"
 4. Vikramarka says nothing and nods.
 

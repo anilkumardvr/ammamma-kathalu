@@ -161,9 +161,11 @@ def voice():
     parts=[shot[0] for shot in shots]+[CTA]
     clips=[]
     spoken=[]
+    quick=(0,1) if LONG and not (PART and PART[0]>1) else ()      # a tale starts briskly
     for i,line in enumerate(parts):
         print(f'Narration {i+1}/{len(parts)}',flush=True)
         clip,times=providers.dialogue(line,brand['voices']) if providers.WHO.search(line) else providers.narrate(line)
+        if i in quick: clip,times=providers.faster(clip,times,brand['opening_speed'])
         spoken.append(times)
         if len(clip)<sr or not np.isfinite(clip).all() or np.std(clip)<.001:
             sys.exit(f'Invalid narration on line {i+1}')
@@ -171,12 +173,12 @@ def voice():
     # Place silence between lines before making any small global tempo adjustment.
     speech=sum(map(len,clips))/sr
     gap=.4 if LONG else min(1.55,max(.22,(49-speech-.6)/len(parts)))
-    seq=[np.zeros(int(.3*sr))]
+    seq=[np.zeros(int((.12 if quick else .3)*sr))]
     lines=[]
-    for clip,times in zip(clips,spoken):
+    for i,(clip,times) in enumerate(zip(clips,spoken)):
         start=sum(map(len,seq))/sr
         lines.append(dict(start=start,end=start+len(clip)/sr,words=times and [[start+a,start+b] for a,b in times]))
-        seq.extend([clip,np.zeros(int(gap*sr))])
+        seq.extend([clip,np.zeros(int((.18 if i in quick else gap)*sr))])
     seq.append(np.zeros(int(.3*sr)))
     y=np.concatenate(seq)
     data=WORK/'data'

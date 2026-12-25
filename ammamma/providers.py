@@ -192,6 +192,12 @@ def narrate(line, cast=None):
         print('A line came out too short: once more',flush=True)
     return best
 
+def faster(x, times, speed):
+    """the same voice at a quicker pace, with its word timing"""
+    pcm = subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','pipe:0','-af',f'atempo={speed}','-f','f32le','pipe:1'],
+                         input=np.asarray(x,'<f4').tobytes(),capture_output=True,check=True).stdout
+    return np.frombuffer(pcm,dtype='<f4'), times and [[a/speed,b/speed] for a,b in times]
+
 def tone(audio, cast):
     """a character's pitch, pace and echo, and how much longer the sound became"""
     pitch, tempo = cast.get('pitch',1), cast.get('tempo',1)
