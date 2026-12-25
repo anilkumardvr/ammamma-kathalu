@@ -9,7 +9,9 @@ class Stories(unittest.TestCase):
     def test_every_story_has_a_valid_caption(self):
         for f in Path('ammamma/stories').glob('*.yaml'):
             s=yaml.safe_load(f.read_text())
-            n=len(s['shots']); self.assertTrue(12<=n<=20 if s.get('long') else n==10,f.name); self.assertEqual(len(s['english']),n,f.name)
+            n=len(s['shots'])
+            if s.get('wide'): self.assertTrue(30<=n<=56 and s['teaser']<n,f.name); continue
+            self.assertTrue(12<=n<=20 if s.get('long') else n==10,f.name); self.assertEqual(len(s['english']),n,f.name)
             m=dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english'])
             self.assertLessEqual(len(p.caption(m)),2200)
             self.assertNotIn('మిగతా కథ',p.caption(m))

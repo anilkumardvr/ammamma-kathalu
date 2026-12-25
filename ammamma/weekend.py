@@ -3,14 +3,16 @@
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
   python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Sunday at 11:00 am India time
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
+  python ammamma/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
+  python ammamma/weekend.py reel      posts the Reel of a video that is live. ammamma/weekend_reels.txt: id | started, or the Instagram link
 
 Stories are ammamma/stories/weekend-<Sunday>.yaml. ammamma/weekend_posted.txt: id | title | YouTube id | state | time (UTC).
 State: uploading, private (the last step failed: tried again), booked, live, held. Until the owner has approved the first weekend
 story (it is then in ammamma/stories/ as the model), nothing is written or made.
 """
-import datetime as dt, json, os, subprocess as sp, sys
+import datetime as dt, json, os, subprocess as sp, sys, time, urllib.parse
 from pathlib import Path
-import yt_api, youtube
+import publish as ig, yt_api, youtube
 
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
 INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
@@ -71,6 +73,42 @@ def post(story, pause=15):
             f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.'+''.join(f'\n\n⚠️ Without its {x}' for x in missing))
     print(text); tell(f'🎬 Ready for Sunday: {title}',text)
 
+def keep(story):
+    meta = json.loads(Path('reel/meta.json').read_text(encoding='utf-8')); repo = os.environ['GITHUB_REPOSITORY']
+    if meta['story']!=story: sys.exit('reel/ holds another story')
+    te = (meta.get('caption') or [''])[0]
+    Path('reel/caption.txt').write_text(f"{meta['title']} 👵🏽📖\n\n✨ {te}\n\n▶️ పూర్తి కథ మన YouTube ఛానల్‌లో ఉంది: @AmmammaKathaluWorld\n🔗 లింక్ బయోలో ఉంది. Subscribe చేసుకోండి బంగారాలూ!\n\n{ig.hashtags()}",encoding='utf-8')
+    files = [f'reel/{n}' for n in ('short.mp4','cover.jpg','caption.txt')]
+    try: gh('release','view',f'reel-{story}','--repo',repo,'--json','tagName'); gh('release','upload',f'reel-{story}',*files,'--clobber','--repo',repo)
+    except sp.CalledProcessError: gh('release','create',f'reel-{story}',*files,'--repo',repo,'--prerelease','--title',f"📱 {meta['title']}",'--notes','The first half for Instagram. It is posted by itself when the full video is live on YouTube.')
+    print('Reel kept')
+
+def reel():
+    """after the full video, never before it, and never twice"""
+    f = Path('ammamma/weekend_reels.txt'); repo = os.environ['GITHUB_REPOSITORY']
+    had = {l.split('|')[0].strip() for l in f.read_text(encoding='utf-8').splitlines()} if f.is_file() else set()
+    for story,title,video,state,at in rows():
+        if state!='live' or story in had or now()-when(at)>dt.timedelta(days=3): continue
+        tag = f'reel-{story}'
+        try: gh('release','download',tag,'--repo',repo,'--dir','reel-post','--clobber','-p','caption.txt')
+        except sp.CalledProcessError: print('No Reel for',story); continue
+        base = f'https://graph.facebook.com/{ig.API}'; user = ig.account(base); old = f.read_text(encoding='utf-8') if f.is_file() else ''
+        form = lambda **k: urllib.parse.urlencode(k).encode()
+        box = ig.call(f'{base}/{user}/media',form(media_type='REELS',video_url=ig.link(repo,tag),cover_url=ig.link(repo,tag,'cover.jpg'),share_to_feed='true',
+                      caption=Path('reel-post/caption.txt').read_text(encoding='utf-8')),label='Create')['id']
+        for _ in range(40):
+            reply = ig.call(f'{base}/{box}?fields=status_code,status',label='Status')
+            if reply['status_code']=='FINISHED': break
+            if reply['status_code'] in ('ERROR','EXPIRED'): sys.exit(f"Instagram could not process the Reel: {str(reply.get('status'))[:200]}")
+            time.sleep(30)
+        else: sys.exit('Instagram is still processing the Reel. Nothing was posted.')
+        f.write_text(old+f'{story} | started\n',encoding='utf-8')          # first: it must never be posted twice
+        media = ig.call(f'{base}/{user}/media_publish',form(creation_id=box),label='Publish')['id']
+        try: where = ig.call(f'{base}/{media}?fields=permalink',label='Link')['permalink']
+        except SystemExit: where = f'https://www.instagram.com/{ig.CHANNEL}/'
+        f.write_text(old+f'{story} | {where}\n',encoding='utf-8')
+        tell(f'✅ Posted: first half of {title}',f'the first half is on Instagram: {where}\n\nThe full story: https://youtu.be/{video}',True); print('Reel:',where)
+
 def live():
     due = [r for r in rows() if r[3]=='booked' and when(r[4])<now()]
     if not due: print('Nothing new is live'); return
@@ -84,4 +122,6 @@ if __name__=='__main__':
     if what=='step': print('id={}\nstep={}'.format(*step()))
     elif what=='post': post(sys.argv[2])
     elif what=='live': live()
+    elif what=='keep': keep(sys.argv[2])
+    elif what=='reel': reel()
     else: sys.exit('Unknown command')

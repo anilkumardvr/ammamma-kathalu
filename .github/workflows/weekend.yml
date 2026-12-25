@@ -1,6 +1,6 @@
 # The big widescreen story of the week for YouTube (4 to 6 minutes): Claude writes it (WEEKEND.md), ChatGPT draws it, Ammamma tells
 # it, and YouTube itself publishes it on Sunday at 11:00 am India time. The owner gets a notice when it is ready and one when it is
-# live. Every start does only what is still missing, so a failed step is tried again at the next start. Few starts: this
+# live; then the first half goes to Instagram as a vertical Reel that sends people to YouTube. Every start does only what is still missing, so a failed step is tried again at the next start. Few starts: this
 # private repository pays with free minutes.
 name: Ammamma Kathalu weekend story
 on:
@@ -9,8 +9,10 @@ on:
     - cron: "23 15 * * 5"        # Friday evening and Saturday: only when something is missing
     - cron: "23 7 * * 6"
     - cron: "23 17 * * 6"
-    - cron: "41 5 * * 0"         # Sunday 11:11 am: tell the owner that it is live
+    - cron: "59 5 * * 0"         # Sunday: live notice and Reel (timer/worker.js starts it on time at 11:27 am India, this is the backup)
   workflow_dispatch:
+    inputs:
+      reel: { description: "Only make the Instagram half of this story (its id)", required: false, default: "" }
 permissions:
   contents: write
   id-token: write
@@ -35,12 +37,22 @@ jobs:
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git add ammamma/weekend_posted.txt; git commit -qm "Weekend story is live [skip ci]"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+      - name: The first half on Instagram
+        env: { INSTAGRAM_TOKEN: "${{ secrets.INSTAGRAM_TOKEN }}" }
+        run: python3 ammamma/weekend.py reel
+      - name: Remember the Reel
+        if: always()
+        run: |
+          [ -n "$(git status --porcelain ammamma/weekend_reels.txt)" ] || exit 0
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add ammamma/weekend_reels.txt; git commit -qm "Weekend Reel on Instagram [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
       - id: s
         run: python3 ammamma/weekend.py step | tee -a "$GITHUB_OUTPUT"
-      - if: steps.s.outputs.step == 'write'
+      - if: steps.s.outputs.step == 'write' && !inputs.reel
         run: python3 -m pip install -q --break-system-packages numpy scipy pyyaml
       - name: Claude writes the story
-        if: steps.s.outputs.step == 'write'
+        if: steps.s.outputs.step == 'write' && !inputs.reel
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -52,7 +64,7 @@ jobs:
             --max-turns 120
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Check the story and save it
-        if: steps.s.outputs.step == 'write'
+        if: steps.s.outputs.step == 'write' && !inputs.reel
         env: { STORY: "${{ steps.s.outputs.id }}" }
         run: |
           python3 ammamma/make.py check
@@ -62,10 +74,10 @@ jobs:
 
   make:
     needs: write
-    if: needs.write.outputs.step != 'none'
+    if: needs.write.outputs.step != 'none' || inputs.reel
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    env: { STORY: "${{ needs.write.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
+    env: { STORY: "${{ inputs.reel || needs.write.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }
@@ -79,7 +91,7 @@ jobs:
       - name: ChatGPT draws the pictures
         uses: ./.github/actions/chatgpt-pictures
         with:
-          story: ${{ needs.write.outputs.id }}
+          story: ${{ inputs.reel || needs.write.outputs.id }}
           auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
       - name: Reuse the theme and any sound already made
@@ -89,6 +101,7 @@ jobs:
           key: audio-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: audio-
       - name: Ammamma narrates
+        if: ${{ !inputs.reel }}
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
@@ -101,8 +114,10 @@ jobs:
           path: ak-audio
           key: audio-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Animate, mix and validate
+        if: ${{ !inputs.reel }}
         run: python ammamma/make.py render && python ammamma/make.py cover
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.reel }}
         with:
           name: ammamma-${{ needs.write.outputs.id }}
           path: |
@@ -112,6 +127,7 @@ jobs:
           retention-days: 5
       - name: Upload it; YouTube publishes it on Sunday
         id: up
+        if: ${{ !inputs.reel }}
         env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
         run: python ammamma/weekend.py post "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remember it
@@ -121,6 +137,16 @@ jobs:
           git add ammamma/weekend_posted.txt; git diff --cached --quiet && exit 0
           git commit -qm "Weekend story on YouTube: $STORY [skip ci]"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+
+      - name: The first half for Instagram
+        env:
+          REEL: "1"
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
+        run: |
+          python -c "import yaml,sys; sys.exit(not yaml.safe_load(open('ammamma/brand.yaml')).get('reel'))" || { echo "No approved goodbye line for the Reel yet"; exit 0; }
+          python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover && python ammamma/weekend.py keep "$STORY"
 
   failed:
     needs: [write, make]

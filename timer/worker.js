@@ -2,12 +2,13 @@
 // GitHub's own timer often starts hours late. This one tells GitHub "start now" at the right minute.
 //
 // Two stories a day. One cron trigger (UTC), because Cloudflare's free plan allows only five in the whole account:
-//   27,57 1,11,19 * * *     it wakes six times a day and does something at the four times in JOBS
+//   27,57 1,5,11,19 * * *   it wakes eight times a day and does something at the times in JOBS
 // Secret to add: GITHUB_TOKEN = a fine-grained GitHub key for this one repo, permission "Actions: Read and write".
 const REPO = "anilkumardvr/ammamma-kathalu";
 
 const JOBS = {
   "01:27": { file: "ammamma-post.yml", inputs: {} },                      // 6:57 am India: post (live at about 7:00 am)
+  "05:57": { file: "weekend.yml", inputs: {}, day: 0 },                   // Sunday 11:27 am India: the big story is live, its first half goes to Instagram
   "11:57": { file: "ammamma-post.yml", inputs: {} },                      // 5:27 pm India: post (live at about 5:30 pm)
   "19:27": { file: "ammamma-daily.yml", inputs: { source: "timer" } },    // 12:57 am India: make the first video
   "19:57": { file: "ammamma-daily.yml", inputs: { source: "timer" } },    // 1:27 am India: make the second. Both ready by about 2 am
@@ -33,7 +34,7 @@ async function start(env, job, wait) {
 export default {
   async scheduled(controller, env) {
     const job = JOBS[new Date(controller.scheduledTime).toISOString().slice(11, 16)];
-    if (!job) return;
+    if (!job || ("day" in job && job.day !== new Date(controller.scheduledTime).getUTCDay())) return;
     await start(env, job, (ms) => new Promise((ok) => setTimeout(ok, ms)));
   },
   // Opening the Worker's address only checks the setup. It never starts anything.

@@ -14,6 +14,8 @@ cta:
 ask: "అమ్మమ్మ కథలు సబ్‌స్క్రైబ్ చేసుకున్నారా బంగారాలూ? లేకపోతే ఇప్పుడే చేసుకోండి! ఇప్పుడు కథలోకి వెళ్దామా?"
 # After the big weekend story on YouTube.
 weekend_cta: "ప్రతి వారం ఒక పెద్ద కథ చెబుతాను. మరిన్ని కథల కోసం అమ్మమ్మ కథలు Subscribe చేసుకోండి బంగారాలూ!"
+# The vertical first half for Instagram ends with the line "reel" (no Reel is made while that line is missing).
+reel_foot: "పూర్తి కథ మన YouTube ఛానల్‌లో"
 # Spoken instead of the goodbye when a long tale goes on in the next video (the same evening or the next morning).
 continued:
   - "ఈ కథ ఇంకా ఉంది! మిగతా కథ తర్వాతి వీడియోలో చెబుతాను, ఫాలో అవ్వండి బంగారాలూ!"

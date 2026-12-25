@@ -9,3 +9,5 @@ publish/
 __pycache__/
 *.pyc
 .env*
+reel/
+reel-post/
