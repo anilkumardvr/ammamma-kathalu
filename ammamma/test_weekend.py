@@ -35,4 +35,9 @@ class Render(unittest.TestCase):
         r=sp.run([sys.executable,'-c',code],env={**os.environ,'STORY':'zz-wide-test'},capture_output=True,text=True); self.assertIn('Verified 1920x1080',r.stdout,r.stderr)
         self.assertIn('1280x720',sp.run(['ffprobe','-v','error','-show_entries','stream=width,height','-of','csv=p=0:s=x','out/cover.jpg'],capture_output=True,text=True).stdout)
 
+class Reel(unittest.TestCase):
+    def test_the_half_ends_with_the_line_that_sends_people_to_youtube(self):
+        code="import sys;sys.path.insert(0,'ammamma');import make as m;print(m.N,m.story['teaser'],m.CTA==m.brand['reel'],m.OUT,m.PH)"
+        r=sp.run([sys.executable,'-c',code],env={**os.environ,'STORY':'weekend-2026-12-27','REEL':'1'},capture_output=True,text=True); self.assertEqual(r.stdout.split(),['25','25','True','reel','1920'],r.stderr)
+
 if __name__=='__main__': unittest.main()

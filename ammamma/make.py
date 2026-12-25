@@ -46,7 +46,7 @@ STAND = ('split[a][b];[b]scale=-2:270,crop=152:270,gblur=sigma=12,scale=1080:192
          '[a]scale=1080:608[mid];[bg][mid]overlay=0:570')
 ASK = brand['ask'] if LONG else None                       # the subscribe question: spoken after line 1, on its picture
 def drawn(i): return i-1 if WIDE and shots[i][1]=='same' else i
-if WIDE: CTA, chatgpt.SHAPE, brand['look'] = brand['weekend_cta'], chatgpt.WIDE, brand['look'].replace('Vertical 9:16','Widescreen 16:9')
+if WIDE: CTA, chatgpt.SHAPE, brand['look'] = brand['reel'] if REEL else brand['weekend_cta'], chatgpt.WIDE, brand['look'].replace('Vertical 9:16','Widescreen 16:9')
 N = len(shots)
 LONGEST = 540 if WIDE else 170
 TOTAL = 1500                                               # frames; a long story sets its own in render()
