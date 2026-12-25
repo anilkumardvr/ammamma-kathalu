@@ -14,7 +14,7 @@ import publish as ig
 API, UPLOAD = 'https://api.buffer.com', 'https://uploads.buffer.com/uploads/url'
 CHANNEL = '6b2e8d1a01be4a856cf50fa5'                       # అమ్మమ్మ కథలు in Buffer; the account holds another channel too
 GAP = datetime.timedelta(hours=24,minutes=1)
-TAGS = '#TeluguStories #Shorts #VikramBetaal #TeluguKathalu #NeethiKathalu #MoralStories #KidsStories #BedtimeStories #AmmammaKathalu'
+TAGS = '#TeluguStories #Shorts #VikramBetaal #TeluguShorts #ViralShorts #TrendingShorts #TeluguKathalu #NeethiKathalu #MoralStories #KidsStories #BedtimeStories #AmmammaKathalu'
 CREATE = '''mutation($input: CreatePostInput!) { createPost(input: $input) { __typename
   ... on PostActionSuccess { post { id } } ... on MutationError { message } } }'''
 
