@@ -89,9 +89,15 @@ class Daily(unittest.TestCase):
         for clock,want in ((at(1,30),0),(at(6,40),0),(at(6,57),1),(at(11),1),(at(17,10),1),(at(17,27),2),(at(23,50),2),(at(0,30,6),2),(at(6,57,6),3)):
             with clock: f.run(p.due,True); self.assertEqual(n(),want)
         self.assertNotIn('⚠️',str(f.log))
-    def test_needed_only_when_nothing_waits(self):
-        f=Fake([(A,p.READY)]); self.assertEqual(len(p.in_line([dict(body=b) for b in f.rels.values()])),1)
-        f.run(p.due); self.assertEqual(p.in_line([dict(body=b) for b in f.rels.values()]),[])
+    def test_two_videos_are_kept_ready(self):
+        import subprocess, runpy
+        def needed(n):
+            rels=[dict(tag_name=f'ammamma-{x}-1',body=p.READY,created_at=x) for x in 'abc'[:n]]
+            with mock.patch.dict(os.environ,GITHUB_REPOSITORY='o/r'), mock.patch.object(sys,'argv',['publish.py','needed']), \
+                 mock.patch.object(subprocess,'run',lambda *a,**k: mock.Mock(stdout=json.dumps([rels]))):
+                try: runpy.run_path('ammamma/publish.py',run_name='__main__'); return True
+                except SystemExit: return False
+        self.assertEqual([needed(n) for n in range(4)],[True,True,False,False])
     def test_ready_then_one_a_time_in_order(self):
         f=Fake([(A,'n'),(B,'n')])
         f.run(p.ready,A); f.run(p.ready,B); self.assertEqual(p.notice(f.rels[A]),'7')

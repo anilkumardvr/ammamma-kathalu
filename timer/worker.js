@@ -2,15 +2,15 @@
 // GitHub's own timer often starts hours late. This one tells GitHub "start now" at the right minute.
 //
 // Two stories a day. One cron trigger (UTC), because Cloudflare's free plan allows only five in the whole account:
-//   27,57 1,9,11,14 * * *     it wakes eight times a day and does something at the four times in JOBS
+//   27,57 1,11,19 * * *     it wakes six times a day and does something at the four times in JOBS
 // Secret to add: GITHUB_TOKEN = a fine-grained GitHub key for this one repo, permission "Actions: Read and write".
 const REPO = "anilkumardvr/ammamma-kathalu";
 
 const JOBS = {
   "01:27": { file: "ammamma-post.yml", inputs: {} },                      // 6:57 am India: post (live at about 7:00 am)
-  "09:57": { file: "ammamma-daily.yml", inputs: { source: "timer" } },    // 3:27 pm India: make the video for the 5:30 pm post
   "11:57": { file: "ammamma-post.yml", inputs: {} },                      // 5:27 pm India: post (live at about 5:30 pm)
-  "14:57": { file: "ammamma-daily.yml", inputs: { source: "timer" } },    // 8:27 pm India: make the video for the 7:00 am post
+  "19:27": { file: "ammamma-daily.yml", inputs: { source: "timer" } },    // 12:57 am India: make the first video
+  "19:57": { file: "ammamma-daily.yml", inputs: { source: "timer" } },    // 1:27 am India: make the second. Both ready by about 2 am
 };
 
 const github = (env, path, options = {}) => fetch(`https://api.github.com/repos/${REPO}/${path}`, {

@@ -5,7 +5,7 @@
   python ammamma/publish.py repost TAG    post again after the owner deleted the first reel
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
   python ammamma/publish.py due [last]    post the next video in line: one for 7:00 am, one for 5:30 pm India time
-  python ammamma/publish.py needed        exit 0 when no finished video is waiting for the next post
+  python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (one for the morning, one for the evening)
   python ammamma/publish.py problem TEXT  tell the owner that something failed
 
 State lives in this repository's private releases, so automation makes no commits.
@@ -190,6 +190,6 @@ if __name__=='__main__':
     elif what=='ready': ready(rest[0])
     elif what=='due': due(rest==['last'])
     elif what=='needed':
-        if in_line(releases()): sys.exit('A video is already waiting for the next post')
+        if len(in_line(releases()))>=2: sys.exit('Both videos are already waiting: morning and evening')
     elif what=='problem': tell('⚠️ '+rest[0],f"{rest[0]}. Details: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}")
     else: sys.exit('Unknown command')

@@ -44,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git pull -q --rebase || true
-          if [ -z "$IN_ID" ] && ! python ammamma/publish.py needed; then exit 0; fi      # a finished video is still waiting to be posted
+          if [ -z "$IN_ID" ] && ! python ammamma/publish.py needed; then exit 0; fi      # both videos of the day are ready
           ids="$IN_ID"; [ -n "$ids" ] || ids=$(cat ammamma/waiting.txt 2>/dev/null)
           for id in $ids; do
             grep -qx "$id" ammamma/done.txt 2>/dev/null && [ -z "$IN_ID" ] && continue
