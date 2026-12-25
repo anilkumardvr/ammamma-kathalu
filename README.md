@@ -56,9 +56,8 @@ pictures as `01.png` … `10.png` and `cover.png` into `ammamma/art/<id>/`. To c
 posting it, run Post an approved video with "Only let Instagram check".
 
 ## Animated clips
-- `ammamma/clips/ammamma-opening.mp4` is the first shot of every Betaal story (Ammamma starts a story for the children).
-- `ammamma/clips/betaal-ending.mp4` is the last shot of every Betaal story (Betaal flies back to the banyan tree). ChatGPT
-  then draws eight pictures instead of ten. Without a file, its shot is a picture as before.
+- ChatGPT draws all ten pictures of every story, the opening and the ending too. (A file `ammamma/clips/ammamma-opening.mp4` or
+  `betaal-ending.mp4` would replace that shot in every Betaal story. Both were removed on purpose.)
 - **Flow clip:** right after each post, the next story is written and drawn (`ammamma-tomorrow.yml`). You get a
   notice with a page (release `flow-<story id>`) that has the best picture and a prompt for https://flow.google.com. Drop
   your clip on that page. No clip: the video uses the picture. Flow has no official free automation, so this step is by hand.
