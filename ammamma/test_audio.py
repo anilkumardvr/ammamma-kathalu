@@ -32,6 +32,20 @@ class Audio(unittest.TestCase):
     def test_voice_directions_are_not_captions(self):
         line='[low mysterious voice] ఒక కాకి [laughs]'; self.assertEqual(p.plain(line),'ఒక కాకి')
         t=[[i,i+1] for i in range(6)]; self.assertEqual(p.spoken(line,t),[[3,4],[4,5]]); self.assertEqual(p.spoken(line,t[:2]),t[:2]); self.assertIsNone(p.spoken(line,t[:4]))
+    def test_characters_speak_in_their_own_voices(self):
+        line='రాజు అన్నాడు: {betaal} [laughing] ఒక కాకి {ammamma} అని.'; cast=dict(betaal=dict(id='b',pitch=1.1,tempo=.94,echo=True))
+        self.assertEqual(p.plain(line),'రాజు అన్నాడు: ఒక కాకి అని.'); self.assertEqual([w for w,_ in p.turns(line)],['ammamma','betaal','ammamma'])
+        def post(url,h,body,label,attempts=1):
+            self.calls.append(url.split('/')[5]); s=body['text']
+            return json.dumps(dict(audio_base64=base64.b64encode(mp3()).decode(),alignment=dict(characters=list(s),
+                character_start_times_seconds=[i*.05 for i in range(len(s))],character_end_times_seconds=[i*.05+.05 for i in range(len(s))]))).encode()
+        with mock.patch.object(p,'post',post): x,w=p.dialogue(line,cast)
+        self.assertEqual(self.calls,['v','b','v']); self.assertEqual(len(w),5); self.assertTrue(all(a[0]<b[0] for a,b in zip(w,w[1:]))); self.assertLess(w[-1][1],len(x)/p.SR+.01)
+    def test_a_line_that_lost_words_is_spoken_again(self):
+        got=[]
+        def speak(line,cast=None,seed=0): got.append(seed); return np.ones(p.SR*(1 if seed==0 else 4)),None
+        with mock.patch.object(p,'speak',speak): x,_=p.narrate('అ'*60,dict(id='b'))
+        self.assertEqual(got,[0,1]); self.assertEqual(len(x),p.SR*4)
     def test_music_failure_is_not_fatal(self):
         def no(*a,**k): raise SystemExit('Music: HTTP 402')
         with mock.patch.object(p,'post',no): self.assertIsNone(p.music('x'))

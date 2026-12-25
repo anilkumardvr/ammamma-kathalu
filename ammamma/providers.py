@@ -136,9 +136,16 @@ def decode(audio, channels=1):
 
 DIRECTION = re.compile(r'\[[a-z ,]+\]')
 
+WHO = re.compile(r'\{([a-z]+)\}')
+
 def plain(line):
-    """the line as it is heard, without voice directions such as [laughs] or [low mysterious voice]"""
-    return ' '.join(DIRECTION.sub(' ',line).split())
+    """the line as it is heard, without voice directions such as [laughs] and speaker marks such as {betaal}"""
+    return ' '.join(DIRECTION.sub(' ',WHO.sub(' ',line)).split())
+
+def turns(line):
+    """[(speaker, words), ...]: a line belongs to Ammamma until a mark such as {betaal} hands it over"""
+    bits = WHO.split(line); out = [('ammamma',bits[0])]+list(zip(bits[1::2],bits[2::2]))
+    return [(who,' '.join(t.split())) for who,t in out if plain(t)]
 
 def spoken(line, times):
     """the timing of the heard words only: ElevenLabs may or may not count the words of a direction"""
@@ -164,12 +171,43 @@ def words(alignment):
     except (KeyError,TypeError,ValueError):
         return None
 
-def narrate(line):
+def dialogue(line, voices):
+    """a line in which characters speak their own words: every turn in its own voice, equally loud, joined with a short breath"""
+    out, times, at = [], [], 0.
+    for who,text in turns(line):
+        x, t = narrate(text,voices[who] if who!='ammamma' else {})
+        x = x*min(.09/max(1e-6,float(np.sqrt(np.mean(x**2)))),.95/max(1e-6,float(np.max(np.abs(x)))))
+        times = times+[[a+at,b+at] for a,b in t] if t and times is not None else None
+        rest = np.zeros(int(.14*SR),x.dtype); out += [x,rest]; at += (len(x)+len(rest))/SR
+    return np.concatenate(out[:-1]), times
+
+def narrate(line, cast=None):
+    """one voice; a character's line that comes out far too fast has lost words, so it is spoken again"""
+    if not cast: return speak(line)
+    best = None
+    for seed in range(3):
+        got = speak(line,cast,seed)
+        if best is None or len(got[0])>len(best[0]): best = got
+        if len(best[0])/SR>=.055*len(plain(line)): break
+        print('A line came out too short: once more',flush=True)
+    return best
+
+def tone(audio, cast):
+    """a character's pitch, pace and echo, and how much longer the sound became"""
+    pitch, tempo = cast.get('pitch',1), cast.get('tempo',1)
+    if pitch==1 and tempo==1 and not cast.get('echo'): return decode(audio), 1.
+    f = f'aresample={SR},asetrate={int(SR*pitch)},aresample={SR},atempo={tempo}'+(',aecho=0.85:0.6:45|95:0.22|0.12' if cast.get('echo') else '')
+    pcm = subprocess.run(['ffmpeg','-v','error','-i','pipe:0','-af',f,'-ac','1','-ar',str(SR),'-f','f32le','pipe:1'],input=audio,capture_output=True,check=True).stdout
+    return np.frombuffer(pcm,dtype='<f4'), 1/(pitch*tempo)
+
+def speak(line, cast=None, seed=0):
     """the spoken line and the start and end of each of its words, in seconds"""
-    voice = quote(setting('AMMAMMA_VOICE_ID'),safe='')
+    voice = quote(cast['id'] if cast else setting('AMMAMMA_VOICE_ID'),safe='')
     model = os.environ.get('AMMAMMA_MODEL', 'eleven_v3').strip() or 'eleven_v3'
-    reply = json.loads(eleven(f'text-to-speech/{voice}/with-timestamps',{'text':line,'language_code':'te','model_id':model},'Narration'))
-    x = decode(base64.b64decode(reply['audio_base64']))
+    body = {'text':line,'language_code':'te','model_id':model}
+    if seed: body['seed'] = seed
+    reply = json.loads(eleven(f'text-to-speech/{voice}/with-timestamps',body,'Narration'))
+    x, slow = tone(base64.b64decode(reply['audio_base64']),cast or {})
     active = np.flatnonzero(np.abs(x)>.003)
     if not len(active):
         raise SystemExit('Voice provider returned silence')
@@ -179,7 +217,7 @@ def narrate(line):
     if not times:
         print('No word timing for this line: its caption is shown whole', flush=True)
         return x, None
-    end = len(x)/SR
+    end = len(x)/SR; times = [[a*slow,b*slow] for a,b in times]
     return x, [[min(end,max(0,a-first/SR)),min(end,max(0,b-first/SR))] for a,b in times]
 
 def extra(path, body, label):

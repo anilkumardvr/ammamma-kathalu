@@ -67,10 +67,20 @@ The workflow adds the spoken "follow for more stories" goodbye itself: don't wri
 
 ChatGPT draws every picture, the opening and the ending too. Vary the place, time of day, angle and poses from story to story.
 
-## Voice
-Three to five directions per story, in English in square brackets, right before the words they are for. They are acted, not read:
-`[low mysterious voice]` for Betaal's condition, `[surprised]` for a discovery, `[laughing]` for Betaal's laugh at the end,
-`[sad]` or `[angry]` where a person speaks that way.
+## Voices
+Ammamma tells the story, and **every character speaks the own words in an own voice**. Put the speaker's mark in curly brackets right
+before the words that person says, and `{ammamma}` where Ammamma goes on:
+`"కానీ రంగయ్యకి అత్యాశ! {man} ఏంటిది? ఇందులో నాణేలు తక్కువగా ఉన్నాయే {ammamma} అన్నాడు."` Every line starts with Ammamma, so she needs
+no mark there. The marks are not heard and not shown.
+- `{betaal}` and `{vikram}`: Betaal and Vikramarka, in every story, wherever they speak.
+- `{man}`: a grown man (merchant, cook, farmer). `{elder}`: an old king or village elder. `{child}`: a small girl or boy.
+  `{boy}`: a big boy or young man. Women and grandmothers are spoken by Ammamma, without a mark. Two people who talk to each
+  other get two different voices.
+- Only the spoken words go inside. "అన్నాడు", "అని అడిగింది" and names of speakers belong to Ammamma.
+- Three to six directions per story, in English in square brackets, after the mark and right before the words they are for. They
+  are acted, not read: `{betaal} [low mysterious voice]` for Betaal's condition, `[surprised]`, `[nervous]`, `[sad]`, `[curious]` or
+  `[angry]` where a person speaks that way, `{betaal} [laughing]` for his laugh at the end. Betaal is playful, a little
+  mysterious and a little spooky, never frightening.
 
 ## Telugu
 - Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a

@@ -163,7 +163,7 @@ def voice():
     spoken=[]
     for i,line in enumerate(parts):
         print(f'Narration {i+1}/{len(parts)}',flush=True)
-        clip,times=providers.narrate(line)
+        clip,times=providers.dialogue(line,brand['voices']) if providers.WHO.search(line) else providers.narrate(line)
         spoken.append(times)
         if len(clip)<sr or not np.isfinite(clip).all() or np.std(clip)<.001:
             sys.exit(f'Invalid narration on line {i+1}')
@@ -405,6 +405,9 @@ def check():
     done=(A/'done.txt').read_text().split() if (A/'done.txt').is_file() else []
     if STORY.startswith('betaal') and not LONG and STORY not in done: sys.exit('Betaal stories use the long format now: add "long: true" (see CLAUDE.md)')
     total=sum(map(len,te))+len(CTA)
+    who={w for x in shots for w in providers.WHO.findall(x[0])}
+    if who-set(brand['voices'])-{'ammamma'} or any(c in t for t in te for c in '{}[]'): sys.exit(f"speaker marks can only be {sorted(brand['voices'])} or ammamma, like {{betaal}}")
+    if STORY.startswith('betaal') and STORY not in done and not {'betaal','vikram'}<=who and not PART: sys.exit('Betaal and Vikramarka speak in their own voices: mark their words with {betaal} and {vikram} (see CLAUDE.md)')
     most,low,high=(150,900,1800) if LONG else (75,330,600)
     bad=[i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if len(story.get('english',[]))!=N: sys.exit(f'english must have {N} lines')
@@ -437,7 +440,7 @@ def check():
     print(f'OK: {STORY} · {story["title"]} · {total} characters with the goodbye line')
 
 def credits():
-    need=sum(len(x[0]) for x in shots)+len(CTA)+60
+    need=sum(len(providers.WHO.sub('',x[0])) for x in shots)+len(CTA)+60
     left=providers.credits_left()
     if left is None:
         print('Could not read the ElevenLabs balance (the key may lack the user_read permission): going ahead'); return

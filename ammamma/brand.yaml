@@ -19,3 +19,13 @@ music: >-
   Warm, magical instrumental underscore for a South Indian grandmother telling children a bedtime story.
   Soft veena and bansuri flute melody, gentle mridangam pulse, light finger bells and warm strings.
   Curious and tender, a little mysterious in the middle, happy gentle resolve at the end. Slow tempo, no vocals.
+# The voices of the characters (ElevenLabs library voices that speak Telugu; the owner chose them on 2026-12-25). Ammamma is
+# the variable AMMAMMA_VOICE_ID. A story line switches the voice with {betaal}, {vikram} ... and back with {ammamma}.
+# pitch 1.10 = ten percent higher; tempo 0.94 = a little slower; echo = Betaal's ghost sound.
+voices:
+  betaal: {id: ZoV3Y9cqdke2p8nzz7XP, pitch: 1.10, tempo: 0.94, echo: true}   # Vagmin, Immersive Telugu Narrator
+  vikram: {id: RoLT1qx7XJRXxWSIG5hS}                                         # Bharadwaj, Profound Telugu Mythology
+  man: {id: ge94MQm6fYaUCnxz1us6}                                            # Srinu, Energetic, Confident Telugu
+  elder: {id: EohubqvAiTiSkWCp1vu7}                                          # Srirama V, Interactive, Warm Professor
+  child: {id: oyjIr5XAhIyRjfNq6spl, pitch: 1.13, tempo: 0.92}                # Chaitra G, Expressive & Lively
+  boy: {id: ge94MQm6fYaUCnxz1us6, pitch: 1.14, tempo: 0.92}                  # Srinu, higher: a big boy, next to a child

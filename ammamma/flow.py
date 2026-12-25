@@ -6,7 +6,7 @@
 
 A missing or unusable clip never stops the video: the shot is then a moving picture as before.
 """
-import json, os, subprocess as sp, sys
+import re, json, os, subprocess as sp, sys
 from pathlib import Path
 import yaml
 import publish
@@ -21,7 +21,7 @@ def plan(story):
     s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8'))
     f = s.get('flow') or {}
     n = f.get('shot',5)
-    return n, s['title'], s['shots'][n-1][0], (f.get('motion') or MOTION).rstrip('. ')
+    return n, s['title'], re.sub(r'\{\w+\}|\[[a-z ,]+\]','',s['shots'][n-1][0]).strip(), (f.get('motion') or MOTION).rstrip('. ')
 
 def prompt(motion):
     return (f'{motion}. Slow smooth camera push-in, one continuous shot with no cuts and no new objects. Keep the exact same 2D '

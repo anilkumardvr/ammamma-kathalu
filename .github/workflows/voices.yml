@@ -1,16 +1,28 @@
-# A sound sample of the character voices. Started by hand only; it never touches a story or a post.
+# Hear the narration of a story before its video is made. Started by hand only. The sound goes to the branch casting, and the same
+# takes are kept for the video, so nothing is paid twice.
 name: Character voices
-on: { workflow_dispatch: }
-permissions: { contents: write }      # the sample goes to the branch casting
+on:
+  workflow_dispatch:
+    inputs:
+      story_id: { description: Story id, type: string, required: true }
+permissions: { contents: write }
+concurrency: { group: ammamma-voices, cancel-in-progress: false }
 jobs:
   voices:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env: { STORY: "${{ inputs.story_id }}" }
     steps:
       - uses: actions/checkout@v6
-      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy; mkdir -p casting
-      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}" }
-        run: python3 ammamma/casting.py sample
+      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
+      - uses: actions/cache/restore@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}" }
+        run: python3 ammamma/make.py check && python3 ammamma/make.py voice
+      - if: always() && hashFiles('ak-audio/**') != ''
+        uses: actions/cache/save@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }
       - run: |
+          mkdir casting; W=$(find ak-work -name narration.wav | head -1); ffmpeg -v error -i "$W" -b:a 128k "casting/$STORY.mp3"; cp "$(dirname "$W")/lines.json" "casting/$STORY.json"
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Voice sample"; git push -qf origin casting
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Narration: $STORY"; git push -qf origin casting
