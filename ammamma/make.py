@@ -172,7 +172,7 @@ def wide_cover():
     px = np.frombuffer((WORK/'cover.rgb').read_bytes(),np.uint8).reshape(H,W,3).astype(np.float32)
     keep = np.clip((np.arange(W,dtype=np.float32)-250)/1000,.12,1)[None,:,None]; tint = np.array([42,10,34],np.float32)
     (WORK/'cover2.rgb').write_bytes(np.clip(px*keep+tint*(1-keep)*.9,0,255).astype(np.uint8).tobytes())
-    lines = wrap(story['thumb']); size = int(min(330,980/(.225*max(map(len,lines))))); pitch = int(size*.68); first = 540-pitch*(len(lines)-1)//2
+    lines = wrap(story['thumb']); size = int(min(480 if len(lines)<3 else 440,1000/(.225*max(map(len,lines))))); pitch = int(size*.64); first = 455-pitch*(len(lines)-1)//2
     ass = f"""[Script Info]
 PlayResX: 1920
 PlayResY: 1080
