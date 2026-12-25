@@ -117,3 +117,13 @@ no mark there. The marks are not heard and not shown.
 - traditional: keep the real riddle and answer of that Vetala tale (check it with WebSearch if unsure) but retell it
   in your own words. original: invent a fresh tale; never copy any book, magazine (e.g. Chandamama) or video script.
 - No religion debates, politics or brands.
+
+## Before you finish: read it as a strict stranger
+Nobody reads the script before it is recorded and published: the owner has handed that over. When the check prints OK, read all Telugu
+lines once more, slowly, as a Telugu editor and as a six-year-old who hears the story for the first time, and correct what you find:
+- Can the child say who did what, and why, after every line? Is every person introduced before acting? Does nothing contradict an earlier line?
+- Is it natural spoken Telugu with correct endings, no translated sentence, no half sentence, no hard word?
+- Does Vikramarka's answer really follow from the tale, and does Betaal add a thought of its own?
+- Does every speaker have the right voice mark, and does every scene show exactly what its line says?
+- Is there one real surprise and one smile? If the middle is flat, make it livelier.
+Then run the check again.
