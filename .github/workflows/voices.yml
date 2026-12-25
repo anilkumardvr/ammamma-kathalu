@@ -1,21 +1,16 @@
-# Find and try voices for the characters. Started by hand only; it never touches a story or a post.
+# A sound sample of the character voices. Started by hand only; it never touches a story or a post.
 name: Character voices
-on:
-  workflow_dispatch:
-    inputs:
-      what: { description: "list = look for voices, sample = make the sound sample", type: choice, options: [list, sample], default: list }
-permissions: { contents: read }
+on: { workflow_dispatch: }
+permissions: { contents: write }      # the sample goes to the branch casting
 jobs:
   voices:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-        with: { persist-credentials: false }
-      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", WHAT: "${{ inputs.what }}" }
-        run: |
-          mkdir -p casting
-          if [ "$WHAT" = sample ]; then sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python -m pip install -q numpy scipy; fi
-          python ammamma/casting.py "$WHAT" | tee casting/list.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: casting, path: casting, retention-days: 7 }
+      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy; mkdir -p casting
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}" }
+        run: python3 ammamma/casting.py sample
+      - run: |
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Voice sample"; git push -qf origin casting

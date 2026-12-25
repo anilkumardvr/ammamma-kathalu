@@ -1,28 +1,49 @@
-"""Find voices for the characters. python ammamma/casting.py list: what the plan allows, the account's voices, library matches"""
-import json, os, sys, urllib.error, urllib.request
-from urllib.parse import urlencode
+"""A short sound sample of the character voices, for the owner to judge: python ammamma/casting.py sample
+Ammamma tells, every character speaks the own words. Nothing here touches a story."""
+import base64, json, os, subprocess, sys
+from pathlib import Path
+import numpy as np
+from scipy.io import wavfile
+import providers as p
 
-def get(path):
-    r = urllib.request.Request('https://api.elevenlabs.io/v1/'+path,headers={'xi-api-key':os.environ['ELEVENLABS_API_KEY']})
-    try:
-        with urllib.request.urlopen(r,timeout=60) as f: return json.load(f)
-    except urllib.error.HTTPError as e:
-        try: d = json.load(e).get('detail'); d = d.get('status') if isinstance(d,dict) else ''
-        except Exception: d = ''
-        print(f'{path.split("?")[0]}: HTTP {e.code} {d}'); return {}
+# library voices that speak Telugu; "tone" = an ffmpeg filter on top
+GHOST = 'asetrate=44100*1.10,aresample=44100,atempo=0.94,aecho=0.85:0.6:45|95:0.22|0.12'
+CHILD = 'asetrate=44100*1.13,aresample=44100,atempo=0.92'
+CAST = dict(
+    ammamma=(None,None),
+    betaal=('f4UZfBDD7d4QR1DcXAMf',GHOST),          # Sai Datta, Dramatic Telugu Audiobook
+    betaal2=('ZoV3Y9cqdke2p8nzz7XP',GHOST),         # Vagmin, Immersive Telugu Narrator
+    vikram=('RoLT1qx7XJRXxWSIG5hS',None),           # Bharadwaj, Profound Telugu Mythology
+    man=('ge94MQm6fYaUCnxz1us6',None),              # Srinu, Energetic, Confident Telugu
+    elder=('EohubqvAiTiSkWCp1vu7',None),            # Srirama V, Warm Professor
+    child=('oyjIr5XAhIyRjfNq6spl',CHILD))           # Chaitra G, Expressive & Lively
 
-def show(v):
-    print(json.dumps({k:v.get(k) for k in ('name','voice_id','public_owner_id','language','accent','gender','age','descriptive','use_case','category','rate','fiat_rate','free_users_allowed','live_moderation_enabled','cloned_by_count','usage_character_count_1y','verified_languages','preview_url')}
-                     | {'about':(v.get('description') or '')[:260]},ensure_ascii=False))
+WARN = '[low mysterious voice] విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, [mischievously] నేను ఎగిరిపోతాను! [laughing] హహహ!'
+SCENE = [
+    ('elder','[surprised] అరే! గిన్నె ఖాళీ! లడ్డూలు ఏవి?'), ('ammamma','అని అడిగారు రాజు గారు.'),
+    ('man','[nervous] రాజా, ఆ కోతే అన్నీ తినేసింది!'), ('ammamma','అని అబద్ధం చెప్పాడు భీమన్న. అప్పుడు చిన్ని ముందుకొచ్చింది.'),
+    ('child','[curious] రాజా, కోతి తింటే, గిన్నె మీద మూత మళ్లీ ఎవరు పెట్టారు?'),
+    ('ammamma','కథ ముగించి బేతాళుడు అడిగాడు:'), ('betaal','[mischievously] విక్రమార్కా, వీళ్లలో అందరికంటే తెలివైనవాళ్లు ఎవరు?'),
+    ('vikram','చిన్నియే! ఒక్కతే మూత సంగతి గమనించి, నిజం కనిపెట్టింది.'),
+    ('betaal','నిజమే విక్రమార్కా, సరిగ్గా చెప్పావు! [laughing] కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!')]
 
-def library(**q):
-    print('\n## '+str(q)); seen = get('shared-voices?'+urlencode(dict(page_size=60,**q))).get('voices',[])
-    print(len(seen),'found')
-    for v in seen: show(v)
+def say(who, text):
+    voice, tone = CAST[who]; voice = voice or p.setting('AMMAMMA_VOICE_ID')
+    r = json.loads(p.eleven(f'text-to-speech/{voice}/with-timestamps',{'text':text,'language_code':'te','model_id':'eleven_v3'},f'Voice {who}'))
+    x = base64.b64decode(r['audio_base64'])
+    if tone: x = subprocess.run(['ffmpeg','-v','error','-i','pipe:0','-ar','44100','-af',tone,'-f','wav','pipe:1'],input=x,capture_output=True,check=True).stdout
+    y = p.decode(x).astype(np.float64); on = np.flatnonzero(np.abs(y)>.003); y = y[max(0,on[0]-1500):on[-1]+4000]
+    y *= .09/np.sqrt(np.mean(y**2)); print(who,round(len(y)/p.SR,1),'s'); return np.clip(y,-.95,.95)
+
+def join(turns, name, gap=.3):
+    out = []
+    for who,text in turns:
+        try: out += [say(who,text),np.zeros(int(gap*p.SR))]
+        except SystemExit as e: print(f'{who}: {e}')
+    if out:
+        wavfile.write('casting/x.wav',p.SR,(np.concatenate(out)*32000).astype(np.int16))
+        subprocess.run(['ffmpeg','-v','error','-y','-i','casting/x.wav','-b:a','160k',f'casting/{name}.mp3'],check=True); os.remove('casting/x.wav')
 
 if __name__=='__main__':
-    s = get('user/subscription')
-    print({k:s.get(k) for k in ('tier','character_count','character_limit','voice_slots_used','voice_limit','professional_voice_slots_used','can_use_instant_voice_cloning','next_character_count_reset_unix')})
-    for v in get('voices').get('voices',[]): print('mine:',v['name'],v['voice_id'],v.get('category'),v.get('labels'))
-    library(language='te'); library(language='te',age='young'); 
-    for w in ('ghost','goblin','trickster','spooky mischievous','king royal deep Indian','Telugu','Indian child','Indian storyteller old man'): library(search=w)
+    print(sum(len(t) for _,t in SCENE)+2*len(WARN),'characters')
+    join([('betaal',WARN)],'Betaal choice 1'); join([('betaal2',WARN)],'Betaal choice 2'); join(SCENE,'Ladoo story sample')
