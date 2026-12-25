@@ -27,9 +27,17 @@ SCENE = [
     ('vikram','చిన్నియే! ఒక్కతే మూత సంగతి గమనించి, నిజం కనిపెట్టింది.'),
     ('betaal','నిజమే విక్రమార్కా, సరిగ్గా చెప్పావు! [laughing] కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!')]
 
-def say(who, text):
+def say(who, text, tries=3):
+    """a line that comes out too fast has lost words: it is spoken again"""
+    for n in range(tries):
+        y = take(who,text,n)
+        if len(y)/p.SR >= .055*len(p.plain(text)): return y
+        print(f"{who}: too short, once more")
+    raise SystemExit("still too short")
+
+def take(who, text, seed):
     voice, tone = CAST[who]; voice = voice or p.setting('AMMAMMA_VOICE_ID')
-    r = json.loads(p.eleven(f'text-to-speech/{voice}/with-timestamps',{'text':text,'language_code':'te','model_id':'eleven_v3'},f'Voice {who}'))
+    r = json.loads(p.eleven(f'text-to-speech/{voice}/with-timestamps',{'text':text,'language_code':'te','model_id':'eleven_v3','seed':seed+1},f'Voice {who}'))
     x = base64.b64decode(r['audio_base64'])
     if tone: x = subprocess.run(['ffmpeg','-v','error','-i','pipe:0','-ar','44100','-af',tone,'-f','wav','pipe:1'],input=x,capture_output=True,check=True).stdout
     y = p.decode(x).astype(np.float64); on = np.flatnonzero(np.abs(y)>.003); y = y[max(0,on[0]-1500):on[-1]+4000]
@@ -46,4 +54,4 @@ def join(turns, name, gap=.3):
 
 if __name__=='__main__':
     print(sum(len(t) for _,t in SCENE)+2*len(WARN),'characters')
-    join([('betaal',WARN)],'Betaal choice 1'); join([('betaal2',WARN)],'Betaal choice 2'); join(SCENE,'Ladoo story sample')
+    join(SCENE,'Ladoo story sample')
