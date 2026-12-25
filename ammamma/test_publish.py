@@ -95,7 +95,7 @@ class Daily(unittest.TestCase):
         import subprocess, runpy
         def needed(n):
             rels=[dict(tag_name=f'ammamma-{x}-1',body=p.READY,created_at=x) for x in 'abc'[:n]]
-            with mock.patch.dict(os.environ,GITHUB_REPOSITORY='o/r'), mock.patch.object(sys,'argv',['publish.py','needed']), \
+            with mock.patch.object(Path,'exists',lambda f:False), mock.patch.dict(os.environ,GITHUB_REPOSITORY='o/r'), mock.patch.object(sys,'argv',['publish.py','needed']), \
                  mock.patch.object(subprocess,'run',lambda *a,**k: mock.Mock(stdout=json.dumps([rels]))):
                 try: runpy.run_path('ammamma/publish.py',run_name='__main__'); return True
                 except SystemExit: return False

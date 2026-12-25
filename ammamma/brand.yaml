@@ -22,10 +22,12 @@ continued:
   - "ఈ కథ ఇంకా ఉంది! మిగతా కథ తర్వాతి వీడియోలో చెబుతాను, ఫాలో అవ్వండి బంగారాలూ!"
   - "తర్వాత ఏమైందో వచ్చే వీడియోలో చెబుతాను! కథ కోసం ఫాలో అవ్వండి కన్నలూ!"
 # The channel's theme, composed once by ElevenLabs Music and reused, so every episode sounds like the same show.
+# The bamboo flute leads (the owner's wish, 2026-12-25). Changing this text makes the next video compose a new theme.
 music: >-
-  Warm, magical instrumental underscore for a South Indian grandmother telling children a bedtime story.
-  Soft veena and bansuri flute melody, gentle mridangam pulse, light finger bells and warm strings.
-  Curious and tender, a little mysterious in the middle, happy gentle resolve at the end. Slow tempo, no vocals.
+  Beautiful solo Indian bamboo flute (bansuri, venu) melody as background music for a South Indian grandmother telling
+  children a bedtime story. The breathy, sweet flute leads from the first second to the last with long flowing notes and gentle
+  Carnatic ornaments. Behind it only a soft tanpura drone, very light veena plucks and a faint gentle mridangam.
+  Peaceful, warm and magical, a little mysterious in the middle, happy gentle resolve at the end. Slow tempo, no vocals.
 # The voices of the characters (ElevenLabs library voices that speak Telugu; the owner chose them on 2026-12-25). Ammamma is
 # the variable AMMAMMA_VOICE_ID. A story line switches the voice with {betaal}, {vikram} ... and back with {ammamma}.
 # pitch 1.10 = ten percent higher; tempo 0.94 = a little slower; echo = Betaal's ghost sound.
