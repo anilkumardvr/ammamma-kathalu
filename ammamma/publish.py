@@ -4,8 +4,8 @@
   python ammamma/publish.py try TAG       let Instagram fetch and check it, without posting
   python ammamma/publish.py repost TAG    post again after the owner deleted the first reel
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
-  python ammamma/publish.py due [last]    peak hour: post the next video in line, at most one a day
-  python ammamma/publish.py needed        exit 0 when today still needs a new video
+  python ammamma/publish.py due [last]    post the next video in line: one for 7:00 am, one for 5:30 pm India time
+  python ammamma/publish.py needed        exit 0 when no finished video is waiting for the next post
   python ammamma/publish.py problem TEXT  tell the owner that something failed
 
 State lives in this repository's private releases, so automation makes no commits.
@@ -27,9 +27,14 @@ TRENDING = ('#ViralReels #TrendingReels', '#ReelsInstagram #ExplorePage', '#Tren
 def gh(*a):
     return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
 
+def india(): return datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=5,minutes=30)
 def today():
     """the date in India, where the viewers are"""
-    return (datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=5,minutes=30)).date().isoformat()
+    return india().date().isoformat()
+def slot():
+    """'am' from 6:45 am, 'pm' from 5:15 pm (India), None at night. Each takes one video; a missed one is not made up for."""
+    t = india(); m = t.hour*60+t.minute
+    return 'pm' if m>=17*60+15 else 'am' if m>=6*60+45 else None
 
 def releases():
     pages = json.loads(gh('api','--paginate','--slurp',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100"))
@@ -48,10 +53,10 @@ def set_state(tag, line):
 
 def in_line(rels): return [r for r in rels if state(r['body'])=='ready']
 def extra_today():
-    """each line of ammamma/extra_posts.txt with today's India date allows one more video today"""
+    """each line of ammamma/extra_posts.txt with today's India date allows one more video in each half of today"""
     f = Path('ammamma/extra_posts.txt')
     return f.read_text(encoding='utf-8').split('\n').count(today()) if f.exists() else 0
-def posted_today(rels): return sum(bool(re.search(rf'^{POSTED} \d+ {today()}',r['body'] or '',re.M)) for r in rels) > extra_today()
+def slot_done(rels): return sum(bool(re.search(rf'^{POSTED} \d+ {today()} {slot()}$',r['body'] or '',re.M)) for r in rels) > extra_today()
 
 def tell(title, text, number=None):
     """GitHub e-mails (and pushes to its phone app) every issue or comment that names the owner"""
@@ -65,18 +70,19 @@ def notice(body):
 
 def ready(tag):
     repo, title = os.environ['GITHUB_REPOSITORY'], os.environ.get('TITLE',tag)
-    n = tell(f'🎬 Ready: {title}',f"today's story is ready.\n\n**{title}**\n\n▶️ Watch it and see the thumbnail: https://github.com/{repo}/releases/tag/{tag}\n\n"
-             'It goes to Instagram by itself at about **8 pm India time**. To stop it, close this issue before then.')
+    n = tell(f'🎬 Ready: {title}',f"the next story is ready.\n\n**{title}**\n\n▶️ Watch it and see the thumbnail: https://github.com/{repo}/releases/tag/{tag}\n\n"
+             'It goes to Instagram by itself at the next posting time (**7:00 am or 5:30 pm India time**). To stop it, close this issue before then.')
     body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
     gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\nnotice: #{n}\n\n{READY}')
-    print('In line for the peak hour')
+    print('In line for the next post')
 
 def due(last=False):
     rels = releases()
-    if posted_today(rels): print('Already posted today'); return
+    if not slot(): print('No posting at night'); return
+    if slot_done(rels): print('Already posted for this time'); return
     line = in_line(rels)
     if not line:
-        if last: tell('⚠️ No story was posted today','no finished video was in line at the peak hour. The pipeline tries again tomorrow.')
+        if last: tell('⚠️ No story was posted '+('this morning' if slot()=='am' else 'this evening'),'no finished video was in line at the posting time. The next one is made for the next posting time.')
         print('Nothing in line'); return
     r = line[0]; n = notice(r['body'])
     if n and json.loads(gh('issue','view',n,'--repo',os.environ['GITHUB_REPOSITORY'],'--json','state'))['state']=='CLOSED':
@@ -92,7 +98,7 @@ def hashtags(day=None):
 
 def caption(meta):
     part = f" · {meta['label']}" if meta.get('label') else ''
-    more = '⏳ మిగతా కథ రేపు! ' if meta.get('part') and meta['part'][0]<meta['part'][1] else ''
+    more = '⏳ మిగతా కథ తర్వాతి వీడియోలో! ' if meta.get('part') and meta['part'][0]<meta['part'][1] else ''
     return f"{meta['title']}{part} 👵🏽📖\n\n✨ {meta['script'][-1]}\n{meta['english'][-1]}\n\n{more}మరిన్ని కథల కోసం ఫాలో అవ్వండి 💛\n\n{hashtags()}"
 
 def call(url, data=None, headers=None, label='Instagram'):
@@ -168,12 +174,12 @@ def post(tag, live=True, again=False):
     # Mark first: a lost reply must never lead to the same story being posted twice.
     set_state(tag,STARTED)
     media = call(f'{base}/{user}/media_publish',urllib.parse.urlencode({'creation_id':box}).encode(),label='Publish')['id']
-    set_state(tag,f'{POSTED} {media} {today()}')
+    set_state(tag,f'{POSTED} {media} {today()} {slot()}')
     print('Posted to Instagram')
     try: where = call(f'{base}/{media}?fields=permalink',label='Link')['permalink']
     except SystemExit: where = f'https://www.instagram.com/{CHANNEL}/'
     n = notice(body)
-    tell(f"✅ Posted: {meta['title']}",f"today's story is live on Instagram ({CHANNEL}): {where}",n)
+    tell(f"✅ Posted: {meta['title']}",f"the story is live on Instagram ({CHANNEL}): {where}",n)
     if n: gh('issue','close',n,'--repo',repo)
 
 if __name__=='__main__':
@@ -184,7 +190,6 @@ if __name__=='__main__':
     elif what=='ready': ready(rest[0])
     elif what=='due': due(rest==['last'])
     elif what=='needed':
-        rels = releases()
-        if in_line(rels) or posted_today(rels): sys.exit('Today already has its video')
+        if in_line(releases()): sys.exit('A video is already waiting for the next post')
     elif what=='problem': tell('⚠️ '+rest[0],f"{rest[0]}. Details: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}")
     else: sys.exit('Unknown command')

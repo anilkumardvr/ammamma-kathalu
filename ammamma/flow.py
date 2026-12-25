@@ -1,6 +1,6 @@
 """The daily Google Flow clip, made by hand by the owner (free Flow credits are for manual use only).
 
-  python ammamma/flow.py todo        print "id=<story>" when tomorrow's story still has to be prepared, else "id="
+  python ammamma/flow.py todo        print "id=<story>" when the next story still has to be prepared, else "id="
   python ammamma/flow.py offer ID    put the best picture and a ready prompt in the release flow-<ID>, and tell the owner
   python ammamma/flow.py fetch ID    use the clip the owner added to that release, if there is a good one
 
@@ -49,9 +49,9 @@ def offer(story):
             f'3. Paste this prompt and make the clip:\n\n```\n{prompt(motion)}\n```\n\n'
             f'4. Download the clip, [open this page for editing]({page}/edit/{tag(story)}), drop the file into the box for files '
             f'and press **Update release**. Any file name is fine.\n\n'
-            f'Add it before you go to bed: the video is made at about **4 am Toronto time**. Without a clip the video is made with the normal picture.')
+            f'The video is made at about **2:53 pm India time** (4:23 am Toronto) for the 5:30 pm post, or **7:53 pm India time** (9:23 am Toronto) for the 7:00 am post. Without a clip it uses the normal picture.')
     publish.gh('release','create',tag(story),str(pic),'--repo',repo,'--prerelease','--title',f'🎨 Flow clip: {title}','--notes',text)
-    publish.tell(f'🎨 Flow clip for tomorrow: {title}',f"tomorrow's story is ready for its Flow clip.\n\nPicture, prompt and upload: {page}/tag/{tag(story)}\n\n"
+    publish.tell(f'🎨 Flow clip for the next story: {title}',f"the next story is ready for its Flow clip.\n\nPicture, prompt and upload: {page}/tag/{tag(story)}\n\n"
                  'Busy today? Do nothing: the video is made with the normal picture.')
     print(f'Offered shot {n}')
 

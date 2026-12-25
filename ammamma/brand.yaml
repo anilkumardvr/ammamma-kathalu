@@ -8,12 +8,12 @@ look: >-
 # The spoken goodbye after every story (one is picked per story, so it varies). Shown as a gold caption too.
 cta:
   - "ఇలాంటి మరిన్ని కథల కోసం, అమ్మమ్మ కథలు ఫాలో అవ్వండి బంగారాలూ!"
-  - "రేపు మరో కొత్త కథ చెబుతాను. మరిన్ని కథల కోసం ఫాలో అవ్వండి!"
+  - "త్వరలో మరో కొత్త కథ చెబుతాను. మరిన్ని కథల కోసం ఫాలో అవ్వండి!"
   - "కథ నచ్చిందా? మరిన్ని అమ్మమ్మ కథల కోసం ఫాలో అవ్వండి!"
-# Spoken instead of the goodbye when a long tale goes on tomorrow.
+# Spoken instead of the goodbye when a long tale goes on in the next video (the same evening or the next morning).
 continued:
-  - "ఈ కథ ఇంకా ఉంది! మిగతా కథ రేపు చెబుతాను, ఫాలో అవ్వండి బంగారాలూ!"
-  - "తర్వాత ఏమైందో రేపు చెబుతాను! కథ కోసం ఫాలో అవ్వండి కన్నలూ!"
+  - "ఈ కథ ఇంకా ఉంది! మిగతా కథ తర్వాతి వీడియోలో చెబుతాను, ఫాలో అవ్వండి బంగారాలూ!"
+  - "తర్వాత ఏమైందో వచ్చే వీడియోలో చెబుతాను! కథ కోసం ఫాలో అవ్వండి కన్నలూ!"
 # The channel's theme, composed once by ElevenLabs Music and reused, so every episode sounds like the same show.
 music: >-
   Warm, magical instrumental underscore for a South Indian grandmother telling children a bedtime story.

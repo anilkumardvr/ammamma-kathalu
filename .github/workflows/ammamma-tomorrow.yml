@@ -1,7 +1,7 @@
-# Gets tomorrow's story ready a day early, right after today's video is posted: Claude writes it, ChatGPT draws it, and the
-# owner gets the best picture with a prompt for one free clip in Google Flow (made by hand). The render of the next day
+# Gets the next story ready early, right after each video is posted: Claude writes it, ChatGPT draws it, and the
+# owner gets the best picture with a prompt for one free clip in Google Flow (made by hand). The next render
 # reuses these pictures from the cache and the clip, when there is one.
-# It does nothing while today still needs its video, and it offers each story once.
+# It offers each story once.
 name: Ammamma Kathalu tomorrow
 on:
   workflow_run:
@@ -16,25 +16,9 @@ concurrency:
   group: ammamma-tomorrow
   cancel-in-progress: false
 jobs:
-  gate:
-    if: vars.AMMAMMA_SCHEDULE == 'on' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
-    runs-on: ubuntu-latest
-    outputs:
-      go: ${{ steps.today.outputs.go }}
-    steps:
-      - uses: actions/checkout@v6
-        with: { ref: main, persist-credentials: false }
-      - id: today
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          python3 -c 'import yaml' || python3 -m pip install -q pyyaml
-          # exit 0 = today still needs a video, exit 1 = today has one; anything unclear counts as "not yet"
-          if python3 ammamma/publish.py needed 2> why.txt; then echo "Today comes first."
-          elif grep -q 'Today already has its video' why.txt; then echo "go=yes" >> "$GITHUB_OUTPUT"
-          else cat why.txt; exit 1; fi
   write:
-    needs: gate
-    if: needs.gate.outputs.go == 'yes'
+    # only after the timer's post: a backup start that found nothing to do must not use up minutes
+    if: vars.AMMAMMA_SCHEDULE == 'on' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch'))
     uses: ./.github/workflows/ammamma-daily.yml
     secrets: inherit
   draw:
@@ -67,7 +51,7 @@ jobs:
           ID: ${{ steps.next.outputs.id }}
         run: python ammamma/flow.py offer "$ID"
   failed:
-    needs: [gate, write, draw]
+    needs: [write, draw]
     if: failure()
     runs-on: ubuntu-latest
     steps:
@@ -76,4 +60,4 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           python3 -c 'import yaml' || python3 -m pip install -q pyyaml
-          python3 ammamma/publish.py problem "Tomorrow's story could not be prepared early (it is tried again at the normal time)"
+          python3 ammamma/publish.py problem "The next story could not be prepared early (it is tried again at the normal time)"

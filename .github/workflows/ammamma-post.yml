@@ -1,9 +1,11 @@
 name: Ammamma Kathalu peak-hour post
-# Posts the next video in line to Instagram, at most one a day (India date), then tells the owner.
+# Posts the next video in line to Instagram, one at 7:00 am and one at 5:30 pm India time, then tells the owner.
+# timer/worker.js (Cloudflare) starts it on time. GitHub's own schedule is the backup: it does nothing when that half of the
+# day already has its post.
 on:
   schedule:
-    - cron: "23 14 * * *"        # 7:53 pm India; GitHub usually starts a few minutes late
-    - cron: "11 15 * * *"        # 8:41 pm India: second chance, does nothing when the first one posted
+    - cron: "45 1 * * *"         # 7:15 am India
+    - cron: "15 12 * * *"        # 5:45 pm India
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,9 +27,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
-          LAST: ${{ github.event.schedule == '11 15 * * *' && 'last' || '' }}
+          LAST: ${{ github.event_name == 'schedule' && 'last' || '' }}
         run: python3 ammamma/publish.py due $LAST
       - name: Tell the owner when it failed
         if: failure()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: python3 ammamma/publish.py problem "Today's video could not be posted to Instagram"
+        run: python3 ammamma/publish.py problem "The video could not be posted to Instagram"

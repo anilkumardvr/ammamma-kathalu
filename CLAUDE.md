@@ -35,15 +35,15 @@ moral. Vary the first line, the setting and the jokes too. The check rejects sto
 
 ## Long tales: parts
 Most tales fit one video. When a tale is truly long (it needs more than ten shots, about a minute, to be told well), do
-not squeeze it: write it in 2 to 4 parts, one video a day. Never stretch a short tale into parts.
+not squeeze it: write it in 2 to 4 parts, one per video (two videos a day: morning and evening). Never stretch a short tale into parts.
 - Files: `ammamma/stories/<id>-p1.yaml`, `<id>-p2.yaml`, ... instead of `<id>.yaml`. Each one is a full story file with
   ten shots, plus `part: [1, 3]` (this part, total parts). Same `world` text in all parts, a different title for each
   part, and a different `cover`.
 - Part 1: shots 1-2 as in the frame below, then the tale. It stops at the most exciting moment in shot 10.
-- Middle parts: shot 1 recalls yesterday in one line ("నిన్న ... గుర్తుందా బంగారాలూ?"), then the tale goes on and
+- Middle parts: shot 1 recalls the last part in one line ("... గుర్తుందా బంగారాలూ?", never "నిన్న" or "రేపు": the next part may come the same day), then the tale goes on and
   again stops at an exciting moment.
 - Last part: shot 1 recalls, the tale ends, then shots 8-10 of the frame (riddle, answer, moral).
-- Don't write "we continue tomorrow": the workflow adds that spoken line to every part except the last.
+- Don't write "the story goes on": the workflow adds that spoken line to every part except the last.
 - Run the check for every part.
 
 ## Thumbnail

@@ -44,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git pull -q --rebase || true
-          if [ -z "$IN_ID" ] && ! python ammamma/publish.py needed; then exit 0; fi      # one new video a day
+          if [ -z "$IN_ID" ] && ! python ammamma/publish.py needed; then exit 0; fi      # a finished video is still waiting to be posted
           ids="$IN_ID"; [ -n "$ids" ] || ids=$(cat ammamma/waiting.txt 2>/dev/null)
           for id in $ids; do
             grep -qx "$id" ammamma/done.txt 2>/dev/null && [ -z "$IN_ID" ] && continue
@@ -147,4 +147,4 @@ jobs:
       - name: Tell the owner when it failed
         if: failure() && github.event_name != 'workflow_dispatch'
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: python ammamma/publish.py problem "Today's video could not be made (it is tried up to three times a day)"
+        run: python ammamma/publish.py problem "The next video could not be made (it is tried again at the next start time)"

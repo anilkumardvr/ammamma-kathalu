@@ -42,13 +42,13 @@ For a music-only render run preview instead of voice and render. The renderer fa
 
 ## Daily Vikram–Betaal stories
 
-Everything runs by itself, one story a day:
+Everything runs by itself, two stories a day (7:00 am and 5:30 pm India time):
 
-1. **Daily story** (2:53 pm India, second chances at 4:07 and 5:13 pm): Claude writes the next tale from
-   `ammamma/tales.yml`. A long tale becomes 2 to 4 parts, shown on following days. A check rejects repeats.
+1. **Story** (2:53 pm India for the 5:30 pm post, 7:53 pm for the 7:00 am post): Claude writes the next tale from
+   `ammamma/tales.yml`. A long tale becomes 2 to 4 parts, shown one after the other. A check rejects repeats.
 2. **Render**: ChatGPT draws the pictures and the thumbnail, Ammamma narrates, and the video is made and saved as a
-   private pre-release. You get a GitHub notice with the link. **Close that notice before 8 pm India time to stop the post.**
-3. **Peak-hour post** (about 8 pm India): the video and its thumbnail go to Instagram, at most one a day, and the notice
+   private pre-release. You get a GitHub notice with the link. **Close that notice before the posting time to stop the post.**
+3. **Post** (7:00 am and 5:30 pm India): the video and its thumbnail go to Instagram, one each time, and the notice
    gets the Instagram link. Problems are reported the same way.
 
 `ammamma/waiting.txt` lists stories still to be made, `ammamma/done.txt` the finished ones. You can also upload your own
@@ -59,7 +59,7 @@ posting it, run Post an approved video with "Only let Instagram check".
 - `ammamma/clips/ammamma-opening.mp4` is the first shot of every Betaal story (Ammamma starts a story for the children).
 - `ammamma/clips/betaal-ending.mp4` is the last shot of every Betaal story (Betaal flies back to the banyan tree). ChatGPT
   then draws eight pictures instead of ten. Without a file, its shot is a picture as before.
-- **Daily Flow clip:** right after the daily post, tomorrow's story is written and drawn (`ammamma-tomorrow.yml`). You get a
+- **Flow clip:** right after each post, the next story is written and drawn (`ammamma-tomorrow.yml`). You get a
   notice with a page (release `flow-<story id>`) that has the best picture and a prompt for https://flow.google.com. Drop
   your clip on that page. No clip: the video uses the picture. Flow has no official free automation, so this step is by hand.
 - `ammamma/clips/<story id>/04.mp4` replaces the picture of shot 4 in that one story (any shot from 01 to 10).
@@ -91,7 +91,7 @@ Sound Effects and Music.
 | Name | Kind | Purpose |
 |---|---|---|
 | AMMAMMA_SCHEDULE | Variable | `on` draws and renders each daily story automatically |
-| AMMAMMA_POST | Variable | `on` posts them to Instagram at the peak hour |
+| AMMAMMA_POST | Variable | `on` posts them to Instagram at 7:00 am and 5:30 pm India time |
 | CODEX_AUTH_JSON, SECRETS_TOKEN | Secrets | ChatGPT sign-in, see above |
 | INSTAGRAM_TOKEN | Secret | Non-expiring token of the Meta system user "Ammamma Poster" with instagram_basic, instagram_content_publish, pages_read_engagement, pages_show_list and business_management |
 

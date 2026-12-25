@@ -1,14 +1,19 @@
 // Exact-time timer for Ammamma Kathalu (its own Cloudflare Worker, shared with no other channel).
 // GitHub's own timer often starts hours late. This one tells GitHub "start now" at the right minute.
 //
-// Cron trigger to add (UTC):   23 9,14 * * *    09:23 = 2:53 pm India: write and make today's story
-//                                               14:23 = 7:53 pm India: post it to Instagram
+// Two stories a day. Cron triggers to add (UTC):
+//   23 9,14 * * *    09:23 = 2:53 pm India: make the video for the 5:30 pm post
+//                    14:23 = 7:53 pm India: make the video for the 7:00 am post
+//   27 1 * * *       6:57 am India: post (live at about 7:00 am)
+//   57 11 * * *      5:27 pm India: post (live at about 5:30 pm)
 // Secret to add: GITHUB_TOKEN = a fine-grained GitHub key for this one repo, permission "Actions: Read and write".
 const REPO = "anilkumardvr/ammamma-kathalu";
 
 const JOBS = {
+  1: { file: "ammamma-post.yml", inputs: {} },
   9: { file: "ammamma-daily.yml", inputs: { source: "timer" } },
-  14: { file: "ammamma-post.yml", inputs: {} },
+  11: { file: "ammamma-post.yml", inputs: {} },
+  14: { file: "ammamma-daily.yml", inputs: { source: "timer" } },
 };
 
 const github = (env, path, options = {}) => fetch(`https://api.github.com/repos/${REPO}/${path}`, {

@@ -12,8 +12,8 @@ class Stories(unittest.TestCase):
             self.assertEqual((len(s['shots']),len(s['english'])),(10,10),f.name)
             m=dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english'])
             self.assertLessEqual(len(p.caption(m)),2200)
-            self.assertNotIn('రేపు!',p.caption(m))
-            self.assertIn('రేపు!',p.caption({**m,'part':[1,2],'label':'x'})); self.assertNotIn('రేపు!',p.caption({**m,'part':[2,2],'label':'x'}))
+            self.assertNotIn('మిగతా కథ',p.caption(m))
+            self.assertIn('మిగతా కథ',p.caption({**m,'part':[1,2],'label':'x'})); self.assertNotIn('మిగతా కథ',p.caption({**m,'part':[2,2],'label':'x'}))
     def test_five_hashtags_a_new_trending_pair_every_day(self):
         sets=[p.hashtags(f'2026-12-{d}').split() for d in (25,26,27)]
         self.assertTrue(all(len(set(s))==5 for s in sets)); self.assertEqual(len({tuple(s) for s in sets}),3)
@@ -63,7 +63,7 @@ A,B='ammamma-a-1','ammamma-b-2'
 class Post(unittest.TestCase):
     def test_success(self):
         f=Fake([(A,'n')]); self.assertTrue(f.run(p.post,A))
-        self.assertEqual(f.log,['Account','Create','Status','Publish','Link','create']); self.assertIn(f'{p.POSTED} 77 {p.today()}',f.rels[A])
+        self.assertEqual(f.log,['Account','Create','Status','Publish','Link','create']); self.assertIn(f'{p.POSTED} 77 {p.today()} {p.slot()}',f.rels[A])
     def test_never_twice(self):
         for b in (p.STARTED,p.POSTED+' 1'):
             f=Fake([(A,b)]); self.assertFalse(f.run(p.post,A)); self.assertNotIn('Create',f.log)
@@ -78,8 +78,21 @@ class Post(unittest.TestCase):
         for k in (dict(narrated=False),dict(name='meekutelusaworld')):
             f=Fake([(A,'n')],**k); self.assertFalse(f.run(p.post,A)); self.assertNotIn('Create',f.log)
 
+def at(hour, minute=0, day=5):
+    import datetime
+    return mock.patch.object(p,'india',lambda: datetime.datetime(2030,1,day,hour,minute))
+
 class Daily(unittest.TestCase):
-    def test_ready_then_one_a_day_in_order(self):
+    def setUp(self): self.clock=at(17,27); self.clock.start(); self.addCleanup(self.clock.stop)
+    def test_two_a_day_one_for_each_time(self):
+        f=Fake([(f'ammamma-{x}-1',p.READY) for x in 'abcd']); n=lambda: f.log.count('Publish')
+        for clock,want in ((at(1,30),0),(at(6,40),0),(at(6,57),1),(at(11),1),(at(17,10),1),(at(17,27),2),(at(23,50),2),(at(0,30,6),2),(at(6,57,6),3)):
+            with clock: f.run(p.due,True); self.assertEqual(n(),want)
+        self.assertNotIn('⚠️',str(f.log))
+    def test_needed_only_when_nothing_waits(self):
+        f=Fake([(A,p.READY)]); self.assertEqual(len(p.in_line([dict(body=b) for b in f.rels.values()])),1)
+        f.run(p.due); self.assertEqual(p.in_line([dict(body=b) for b in f.rels.values()]),[])
+    def test_ready_then_one_a_time_in_order(self):
         f=Fake([(A,'n'),(B,'n')])
         f.run(p.ready,A); f.run(p.ready,B); self.assertEqual(p.notice(f.rels[A]),'7')
         self.assertTrue(f.run(p.due)); self.assertEqual((p.state(f.rels[A]),p.state(f.rels[B])),('posted','ready')); self.assertIn('close',f.log)
