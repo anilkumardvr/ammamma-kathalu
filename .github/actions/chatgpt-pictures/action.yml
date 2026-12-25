@@ -27,7 +27,9 @@ runs:
       env:
         CODEX_AUTH_JSON: ${{ inputs.auth }}
         SECRETS_TOKEN: ${{ inputs.token }}
+        GH_TOKEN: ${{ inputs.token }}
       run: |
+        [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ] || { echo "::error::This repository is public. A ChatGPT sign-in must never be used in a public repository."; exit 1; }
         test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see README)"; exit 1; }
         if [ -z "$SECRETS_TOKEN" ]; then
           [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }

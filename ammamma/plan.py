@@ -19,7 +19,8 @@ def ids(name):
 
 def pick(want=''):
     """a story already waiting is used up first, so the parts of a long tale follow each other day by day"""
-    if not want and any(i not in ids('done.txt') for i in ids('waiting.txt')): return None
+    # AHEAD: both stories of the day are written before the pictures are drawn, so a waiting one does not stop the next
+    if not want and not os.environ.get('AHEAD') and any(i not in ids('done.txt') for i in ids('waiting.txt')): return None
     tales = yaml.safe_load((A/'tales.yml').read_text(encoding='utf-8'))['tales']
     if want: t = next((x for x in tales if x['id']==want),None)
     else: t = next((x for x in tales if not files(x['id'])),None)

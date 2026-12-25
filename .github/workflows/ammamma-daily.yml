@@ -1,16 +1,16 @@
 # Step 1 of the daily story: Claude writes the next tale from ammamma/tales.yml (rules in CLAUDE.md), in one file or, for a
 # long tale, in 2 to 4 parts, and adds the ids to ammamma/waiting.txt. When a story is already waiting it writes nothing.
-# Step 2: "Ammamma Kathalu render" starts by itself: ChatGPT pictures, voice, video, thumbnail, and a notice to the owner.
+# Step 2: the private repository ammamma-kathalu-studio draws the pictures with ChatGPT (it has the sign-in) and puts them in the
+#         release art-<id> here. That starts "Ammamma Kathalu render": voice, video, thumbnail, and a notice to the owner.
 # Step 3: "Ammamma Kathalu peak-hour post" puts it on Instagram. Both stories of the day are made in the night (India time):
-# starts at 12:57 am and 1:27 am, both ready by about 2 am, posted at 7:00 am and 5:30 pm.
+# written at 11:57 pm and 12:27 am, drawn from 12:57 am, both ready by about 2 am, posted at 7:00 am and 5:30 pm.
 # timer/worker.js (Cloudflare) starts steps 1 and 3 on time; GitHub's own schedule is the backup, often hours late.
 # They do nothing when two finished videos are already waiting.
 name: Ammamma Kathalu daily story
 on:
   schedule:
-    - cron: "37 20 * * *"        # 2:07 am India
-    - cron: "17 21 * * *"        # 2:47 am India
-  workflow_call:             # ammamma-tomorrow.yml: written early
+    - cron: "7 19 * * *"         # 12:37 am India
+    - cron: "37 19 * * *"        # 1:07 am India
   workflow_dispatch:
     inputs:
       story_id:
@@ -59,8 +59,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ github.event.inputs.source }}
         run: |
-          if { [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$SOURCE" = timer ]; } && ! python ammamma/publish.py needed; then echo "id=" >> "$GITHUB_OUTPUT"; exit 0; fi
-          python ammamma/plan.py pick $IN_ID | tee -a "$GITHUB_OUTPUT"
+          if { [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$SOURCE" = timer ]; } && ! python ammamma/publish.py needed write; then echo "id=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          AHEAD=1 python ammamma/plan.py pick $IN_ID | tee -a "$GITHUB_OUTPUT"
       - name: Claude writes the story
         if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
         uses: anthropics/claude-code-action@v1

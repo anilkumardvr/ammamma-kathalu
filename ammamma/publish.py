@@ -6,6 +6,7 @@
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
   python ammamma/publish.py due [last]    post the next video in line: one for 7:00 am, one for 5:30 pm India time
   python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (one for the morning, one for the evening)
+  python ammamma/publish.py needed write  the same, counting the stories that are written but not finished
   python ammamma/publish.py problem TEXT  tell the owner that something failed
 
 State lives in this repository's private releases, so automation makes no commits.
@@ -195,6 +196,10 @@ if __name__=='__main__':
     elif what=='ready': ready(rest[0])
     elif what=='due': due(rest==['last'])
     elif what=='needed':
-        if len(in_line(releases()))>=2: sys.exit('Both videos are already waiting: morning and evening')
+        written = 0
+        if rest==['write']:
+            read = lambda n: Path('ammamma',n).read_text().split() if Path('ammamma',n).exists() else []
+            written = sum(i not in read('done.txt') for i in read('waiting.txt'))
+        if len(in_line(releases()))+written>=2: sys.exit('Both videos are already waiting: morning and evening')
     elif what=='problem': tell('⚠️ '+rest[0],f"{rest[0]}. Details: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}")
     else: sys.exit('Unknown command')

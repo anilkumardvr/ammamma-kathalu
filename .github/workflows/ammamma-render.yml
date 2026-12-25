@@ -1,6 +1,5 @@
 # Steps 2 and 3 of the daily story. Two ways in:
-# - Automatic: once the variable AMMAMMA_SCHEDULE is "on", it starts when the daily story is written, and your ChatGPT
-#   plan draws the pictures through Codex.
+# - Automatic: the private studio starts it when it has put the pictures of a story in the release art-<id>.
 # - By upload: it also starts when all pictures are pushed to ammamma/art/<id>/.
 # Then Ammamma narrates, the video is animated, checked (length, frames, sound) and attached to a private
 # pre-release with its thumbnail. The owner is told, and the peak-hour workflow posts it (variable AMMAMMA_POST).
@@ -9,13 +8,10 @@ on:
   push:
     branches: [main]
     paths: ["ammamma/art/**"]
-  workflow_run:
-    workflows: ["Ammamma Kathalu daily story"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       story_id:
-        description: "Story id (empty = first waiting story). ChatGPT draws any missing pictures"
+        description: "Story id (empty = first waiting story whose pictures are ready)"
         required: false
         default: ""
 permissions:
@@ -26,7 +22,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   render:
-    if: github.event_name != 'workflow_run' || (vars.AMMAMMA_SCHEDULE == 'on' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -48,9 +43,8 @@ jobs:
           ids="$IN_ID"; [ -n "$ids" ] || ids=$(cat ammamma/waiting.txt 2>/dev/null)
           for id in $ids; do
             grep -qx "$id" ammamma/done.txt 2>/dev/null && [ -z "$IN_ID" ] && continue
-            if STORY="$id" python ammamma/make.py ready; then { echo "id=$id"; echo "draw="; } >> "$GITHUB_OUTPUT"; break; fi
-            # an upload only ever renders finished sets; every other start lets ChatGPT draw what is missing
-            if [ "$GITHUB_EVENT_NAME" != push ]; then { echo "id=$id"; echo "draw=yes"; } >> "$GITHUB_OUTPUT"; break; fi
+            python ammamma/studio.py fetch "$id" || true
+            if STORY="$id" python ammamma/make.py ready; then echo "id=$id" >> "$GITHUB_OUTPUT"; break; fi
           done
           grep -q '^id=' "$GITHUB_OUTPUT" || echo "Nothing ready yet (still waiting for pictures)."
       - name: Install renderer
@@ -69,15 +63,8 @@ jobs:
           STORY: ${{ steps.pick.outputs.id }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: python ammamma/make.py check && python ammamma/make.py credits
-      - name: ChatGPT draws the pictures
-        if: steps.pick.outputs.draw
-        uses: ./.github/actions/chatgpt-pictures
-        with:
-          story: ${{ steps.pick.outputs.id }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
-          token: ${{ secrets.SECRETS_TOKEN }}
-      - name: Frame the uploaded pictures
-        if: steps.pick.outputs.id && !steps.pick.outputs.draw
+      - name: Frame the pictures
+        if: steps.pick.outputs.id
         env: { STORY: "${{ steps.pick.outputs.id }}", ART_SOURCE: chatgpt }
         run: python ammamma/make.py art
       - name: Reuse the theme and any sound already made
@@ -145,6 +132,6 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python ammamma/publish.py ready "$TAG"
       - name: Tell the owner when it failed
-        if: failure() && github.event_name != 'workflow_dispatch'
+        if: failure() && github.event.inputs.story_id == ''
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python ammamma/publish.py problem "The next video could not be made (it is tried again at the next start time)"
