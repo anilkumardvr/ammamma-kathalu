@@ -1,0 +1,16 @@
+name: YouTube connection
+# By hand: is Buffer connected (check), or put the newest story there as a draft (test). Publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      what: { type: choice, options: [check, test], default: check }
+permissions: { contents: write }
+jobs:
+  youtube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - env: { GH_TOKEN: "${{ github.token }}", BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}", INSTAGRAM_TOKEN: unused, WHAT: "${{ inputs.what }}" }
+        run: python3 ammamma/youtube.py "$WHAT"

@@ -21,6 +21,7 @@ Configure Settings → Secrets and variables → Actions inside the new reposito
 | CLOUDFLARE_API_TOKEN | Secret | Workers AI access for illustrations |
 | AMMAMMA_VOICE_ID | Variable | Choose a Telugu storyteller voice |
 | ELEVENLABS_API_KEY | Secret | Speech generation |
+| BUFFER_API_KEY | Secret | YouTube: Buffer → Settings → API (free plan: one Short a day, the evening story) |
 
 Keep keys out of source control, logs and chat. For independently billed usage use separate service accounts or quotas. A separate GitHub project alone does not isolate usage limits on the same provider account.
 

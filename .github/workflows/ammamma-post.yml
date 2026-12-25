@@ -1,7 +1,7 @@
 name: Ammamma Kathalu peak-hour post
 # Posts the next video in line to Instagram, one at 7:00 am and one at 5:30 pm India time, then tells the owner.
 # timer/worker.js (Cloudflare) starts it on time. GitHub's own schedule is the backup: it does nothing when that half of the
-# day already has its post.
+# day already has its post. The evening story then goes to YouTube too, through Buffer (ammamma/youtube.py).
 on:
   schedule:
     - cron: "45 1 * * *"         # 7:15 am India
@@ -29,7 +29,18 @@ jobs:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           LAST: ${{ github.event_name == 'schedule' && 'last' || '' }}
         run: python3 ammamma/publish.py due $LAST
+      - name: The evening story on YouTube
+        id: youtube
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          INSTAGRAM_TOKEN: unused
+        run: python3 ammamma/youtube.py post
+      - name: Tell the owner when YouTube failed
+        if: failure() && steps.youtube.outcome == 'failure'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python3 ammamma/publish.py problem "The story is on Instagram but not on YouTube"
       - name: Tell the owner when it failed
-        if: failure()
+        if: failure() && steps.youtube.outcome != 'failure'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python3 ammamma/publish.py problem "The video could not be posted to Instagram"

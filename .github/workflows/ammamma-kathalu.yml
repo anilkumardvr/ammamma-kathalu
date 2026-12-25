@@ -43,7 +43,7 @@ jobs:
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: test -n "$VOICE" && test -n "$KEY"
       - name: Self-check
-        run: python ammamma/test_publish.py && python ammamma/test_chatgpt.py && python ammamma/test_audio.py && python ammamma/test_clips.py && python ammamma/test_flow.py
+        run: python ammamma/test_publish.py && python ammamma/test_chatgpt.py && python ammamma/test_audio.py && python ammamma/test_clips.py && python ammamma/test_flow.py && python ammamma/test_youtube.py
       - name: Frame the bundled fireflies pictures
         if: inputs.story == 'fireflies'
         run: python ammamma/make.py art
