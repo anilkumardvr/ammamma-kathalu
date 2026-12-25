@@ -1,6 +1,6 @@
 # బావిలో పడ్డ బుజ్జి (betaal-06-two-friends-and-the-well)
 
-Draw 17 separate vertical pictures, 1024x1536 (portrait 2:3), one per shot below, in the SAME conversation so
+Draw 18 separate vertical pictures, 1024x1536 (portrait 2:3), one per shot below, in the SAME conversation so
 the characters stay identical in every picture. Save them as 01.png, 02.png and so on.
 
 **Look (every picture):** Vertical 9:16 original animated feature film painting. Hand-painted gouache, expressive cel animation, fine ink edges, atmospheric layered depth, indigo shadows against luminous honey gold rim light, rich South Indian village details. Frame the subject near center, leave lower quarter uncluttered. No text or logos.
@@ -25,6 +25,7 @@ Family-friendly: nothing scary. Betaal is friendly and funny, never frightening.
 13. Warm medium shot, wet Ravi hugs Bujji the calf on the grass beside the well, Gopi pats his shoulder with a big smile, the two farmers smiling behind, golden evening sun
 14. Back in the moonlit forest Betaal floats upside down in front of King Vikramarka, chin on his hands, looking at him with big curious eyes, fireflies around
 15. Close-up of King Vikramarka speaking with a proud warm smile, one hand lifted to explain, golden crown shining in the moonlight
-16. Betaal tumbles in the air laughing and holding his belly, pointing at King Vikramarka who covers his own mouth in surprise, medium shot, moonlit forest
-17. Betaal sits on a high branch of the huge banyan tree against a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle
+16. Betaal floats beside King Vikramarka and nods with a wise happy smile, one hand on his heart, the two look at each other like friends, side view, fireflies and soft blue light, moonlit forest
+17. Betaal tumbles in the air laughing and holding his belly, pointing at King Vikramarka who covers his own mouth in surprise, medium shot, moonlit forest
+18. Betaal sits on a high branch of the huge banyan tree against a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle
 cover. (save as cover.png) Extreme close-up of Bujji the small white calf with a brown patch over its left eye and big wet innocent eyes, looking up from the top edge of an old stone well, one simple soft blue sky background

@@ -13,7 +13,7 @@ Do not commit, push or call any voice or image service.
 make every story in the same shape, the same step-by-step telling and the same voice.** Its fields:
 `title` (short, curious, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([Betaal's riddle put to the viewer in Telugu, the same in English], for the
-Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (14 to 18 lists of
+Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (15 to 19 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
 `sounds` (two to four, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow picks a goodbye line.
 `source` is "Traditional tale from the Vetala Panchavimshati (Betaal Pachisi), retold" or "Original story in the traditional
@@ -56,10 +56,12 @@ half, so keep that part calm. No text in the picture. Keep `title` short (under 
 - Link each line to the one before (అప్పుడు, వెంటనే, కానీ, అందుకు, ఎందుకంటే). No squeezed lines, no half sentences.
 - Make it lively: someone wrongly blamed, a clever elder, a surprise. It ends well.
 
-**Closing, 4 shots, always in this order:**
+**Closing, 5 shots, always in this order:**
 - "కథ ముగించి బేతాళుడు అడిగాడు: విక్రమార్కా, ...?" The riddle question.
 - Vikramarka's answer with its reason ("ఎందుకంటే ..."). It must really follow from the tale. That is the lesson: no extra moral line.
-- Betaal bursts out laughing: he spoke! "నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!"
+- Betaal agrees, or gently disagrees, and gives the real answer to his own question in one line: "నిజమే విక్రమార్కా, సరిగ్గా చెప్పావు! ... అన్నాడు
+  బేతాళుడు." It adds a thought of its own and doesn't just repeat Vikramarka (see `betaal-07-the-greedy-cook.yaml`).
+- Betaal bursts out laughing: he spoke! "వెంటనే బేతాళుడు పకపకా నవ్వాడు: కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!"
 - He flies off laughing and sits on his tree again.
 The workflow adds the spoken "follow for more stories" goodbye itself: don't write one.
 
@@ -73,7 +75,7 @@ Three to five directions per story, in English in square brackets, right before 
 ## Telugu
 - Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a
   6-year-old understands. Correct grammar and case endings. Numbers as words.
-- Each line 30 to 120 characters (the check allows 12 to 150), all lines together 1100 to 1500: about two minutes.
+- Each line 30 to 120 characters (the check allows 12 to 150), all lines together 1100 to 1600: about two minutes.
 - Names: విక్రమార్కుడు (King Vikramarka), బేతాళుడు (Betaal).
 
 ## Characters (keep their look identical in `world` every day, so the pictures match across episodes)

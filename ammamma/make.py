@@ -420,7 +420,7 @@ def check():
     # never the same story twice (the parts of one tale may of course share words)
     tale=STORY.rsplit('-p',1)[0] if PART else STORY
     # a long story opens and closes the same way every time, so only the tale itself is compared
-    own=lambda s: set(' '.join(plain(x[0]) for x in (s['shots'][5:-4] if s.get('long') else s['shots'][2:9])).split())
+    own=lambda s: set(' '.join(plain(x[0]) for x in (s['shots'][5:-5] if s.get('long') else s['shots'][2:9])).split())
     mine=own(story)
     for f in [*(A/'stories').glob('*.yaml'),A/'fireflies.yaml',A/'seed.yaml']:
         if f.stem==STORY or (PART and f.stem.rsplit('-p',1)[0]==tale): continue

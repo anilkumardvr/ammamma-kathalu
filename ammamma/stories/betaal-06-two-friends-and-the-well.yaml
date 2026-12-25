@@ -22,7 +22,8 @@ shots:
   - ["తడిసిన రవి బుజ్జిని కౌగిలించుకున్నాడు. గోపి నవ్వుతూ రవి భుజం తట్టాడు.", "Warm medium shot, wet Ravi hugs Bujji the calf on the grass beside the well, Gopi pats his shoulder with a big smile, the two farmers smiling behind, golden evening sun", glow]
   - ["కథ ముగించి బేతాళుడు అడిగాడు: విక్రమార్కా, ఈ ఇద్దరిలో ఎక్కువ సాయం చేసింది ఎవరు?", "Back in the moonlit forest Betaal floats upside down in front of King Vikramarka, chin on his hands, looking at him with big curious eyes, fireflies around", mist]
   - ["గోపీయే! ఎందుకంటే రవి దూకడంతో ఇద్దరూ బావిలో చిక్కుకున్నారు. గోపి తెచ్చిన తాడుతోనే వాళ్లు బయటికి వచ్చారు అన్నాడు విక్రమార్కుడు.", "Close-up of King Vikramarka speaking with a proud warm smile, one hand lifted to explain, golden crown shining in the moonlight", glow]
-  - ["[laughing] బేతాళుడు పకపకా నవ్వాడు: నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!", "Betaal tumbles in the air laughing and holding his belly, pointing at King Vikramarka who covers his own mouth in surprise, medium shot, moonlit forest", swarm]
+  - ["నిజమే విక్రమార్కా, సరిగ్గా చెప్పావు! రవిది ధైర్యం, కానీ ఆలోచించి ఇద్దరినీ కాపాడింది గోపీయే అన్నాడు బేతాళుడు.", "Betaal floats beside King Vikramarka and nods with a wise happy smile, one hand on his heart, the two look at each other like friends, side view, fireflies and soft blue light, moonlit forest", glow]
+  - ["[laughing] వెంటనే బేతాళుడు పకపకా నవ్వాడు: కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!", "Betaal tumbles in the air laughing and holding his belly, pointing at King Vikramarka who covers his own mouth in surprise, medium shot, moonlit forest", swarm]
   - ["అంటూ నవ్వుకుంటూ ఎగిరిపోయి, మళ్లీ చెట్టు మీద కూర్చున్నాడు.", "Betaal sits on a high branch of the huge banyan tree against a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle", flight]
 english:
   - Children, today I will tell you a good story. Listen!
@@ -40,14 +41,15 @@ english:
   - Wet Ravi hugged Bujji. Gopi smiled and patted Ravi's shoulder.
   - Betaal finished the story and asked, Vikramarka, which of the two helped more?
   - Gopi! Because when Ravi jumped, both of them got stuck in the well. It was Gopi's rope that brought them out, said Vikramarka.
-  - Betaal burst out laughing. You opened your mouth! Our deal was no talking!
+  - True, Vikramarka, you said it right! Ravi was brave, but it was Gopi, who stopped to think, that saved them both, said Betaal.
+  - At once Betaal burst out laughing. But you opened your mouth! Our deal was no talking!
   - And, still laughing, he flew off and sat on his tree again.
 cover: "Extreme close-up of Bujji the small white calf with a brown patch over its left eye and big wet innocent eyes, looking up from the top edge of an old stone well, one simple soft blue sky background"
 sounds:
   6: "A calf's startled moo and a splash of water in a deep well"
   9: "Fast bare footsteps running on a dusty village lane"
   12: "A rope creaking and straining over a stone well, men grunting softly"
-  17: "Playful magical whoosh flying up into rustling tree leaves"
+  18: "Playful magical whoosh flying up into rustling tree leaves"
 flow:
   shot: 9
   motion: "Gopi runs quickly along the lane with his arms swinging and the dust rising behind his feet"
