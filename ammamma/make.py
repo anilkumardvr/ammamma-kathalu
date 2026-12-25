@@ -165,7 +165,7 @@ def voice():
     for i,line in enumerate(parts):
         print(f'Narration {i+1}/{len(parts)}',flush=True)
         clip,times=providers.dialogue(line,brand['voices']) if providers.WHO.search(line) else providers.narrate(line)
-        if i in quick: clip,times=providers.faster(clip,times,brand['opening_speed'])
+        if i in quick: clip,times=providers.faster(clip,times,story.get('opening_speed',brand['opening_speed']))
         spoken.append(times)
         if len(clip)<sr or not np.isfinite(clip).all() or np.std(clip)<.001:
             sys.exit(f'Invalid narration on line {i+1}')
