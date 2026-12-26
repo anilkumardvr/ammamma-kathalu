@@ -41,12 +41,16 @@ def step():
     done = {r[0]:r for r in rows()}; have = sorted(f.stem for f in STORIES.glob('weekend-*.yaml'))
     for r in done.values():
         if r[3]=='private': return r[0],'make'
+    if os.getenv('AHEAD')=='true':                                    # by hand: only write the next one that has no story yet, days before its turn
+        day = slot().date()
+        while day.weekday() not in TIMES or f'weekend-{day}' in have: day += dt.timedelta(days=1)
+        return f'weekend-{day}','write'
     held = lambda i: re.search(r'^hold: true',(STORIES/f'{i}.yaml').read_text(encoding='utf-8'),re.M)      # waits for the owner's yes
     left = [i for i in have if i not in done]
     if left and held(left[0]): return left[0],'none'
     if left: return left[0],'make'
     story = f'weekend-{slot().date()}'
-    if not have or slot()-now()>dt.timedelta(days=4) and os.getenv('AHEAD')!='true': return story,'none'       # no approved model yet, or this weekend has both stories
+    if not have or slot()-now()>dt.timedelta(days=4): return story,'none'       # no approved model yet, or this weekend has both stories
     return story,'write'
 
 def tell(title, text, close=False):
