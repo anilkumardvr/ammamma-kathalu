@@ -1,6 +1,6 @@
 # అమ్మమ్మ కథలు: rules for Claude (daily story run in GitHub Actions)
 
-This repo makes Telugu animated stories of **about a minute and forty seconds** for children and families: a warm grandmother (అమ్మమ్మ)
+This repo makes Telugu animated stories of **about one and a half to two and a half minutes** for children and families: a warm grandmother (అమ్మమ్మ)
 tells a short tale with a surprise and a kind lesson. **Since 2026-12-26 there is no Vikramarka and no Betaal any more: the tale starts right after her opening
 question** (the owner's wish). Your only job in the run is to WRITE the story file. The workflow
 draws, voices, renders and publishes it. Nobody is watching: never ask questions, decide and finish.
@@ -14,7 +14,7 @@ Do not commit, push or call any voice or image service.
 same voice.** (The older `betaal-*` files show the old frame: don't copy that, only never repeat their tales.) Its fields:
 `title` (short, curious, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([a question about the tale for the viewer in Telugu, the same in English], for the
-Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (12 to 14 lists of
+Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (12 to 18 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
 `sounds` (three or four, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
 `source` is "Traditional Indian folk tale, retold" or "Original story".
@@ -24,10 +24,11 @@ Before writing, read the titles, morals and shots of every file in `ammamma/stor
 `ammamma/tales.yml`. The new tale needs a different plot, different characters and a different
 moral. Vary the second line, the setting and the jokes too. The check rejects stories that are too close.
 
-## Length: a minute and a half to 1:50 (the owner's wish of 2026-12-26: 50 seconds did not look good)
-Every daily story is one whole video. Her opening and goodbye take 17 seconds of it, so **lines 2 to the last together have 950 to 1120 characters.** No parts.
-One small event with one turn: two or three people, one problem, one surprise. Use the room for feeling and fun: who the people are, what they want, what could go
-wrong, a joke, how they feel at the end. Never fill it with explanations or a second story.
+## Length: as long as the story needs (the owner's wish of 2026-12-26)
+"I don't care about the timing. I need quality content and a clear explanation for viewers to understand." Usually a minute and a half to two and a half: 12 to 18 shots,
+**lines 2 to the last together about 950 to 1700 characters**. A small tale stays short, a tale with more steps gets the room it needs. No parts. One event with one turn,
+two to four people, one problem, one surprise. Use the room for clear steps, feeling and fun: who the people are, what they want, what could go wrong, a joke, how they feel at the
+end. Never squeeze, never fill: no explanations the story doesn't need, no second story.
 
 ## Thumbnail
 `cover` is one striking picture for the profile grid: an extreme close-up of the most expressive face or the most
@@ -41,7 +42,7 @@ workflow adds the spoken subscribe line right after it. The scene of shot 1 is s
 **Line 2 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
 No frame, no riddle-giver, no "listen to this story".
 
-**The tale, 10 to 12 shots.**
+**The tale, 10 to 16 shots.**
 - A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
 - Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
 - Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").

@@ -551,9 +551,9 @@ def check():
     if STORY not in done and LONG and not WIDE and not (PART and PART[0]>1) and te[0]!=OPENING: sys.exit(f'line 1 is always exactly: {OPENING}')
     # the first weekend story was five minutes; since Dec 26 2026 they are seven to nine minutes long (the owner's wish)
     old=STORY=='weekend-2026-12-27'
-    # a daily story takes between a minute and a half and 1:50, with her opening and goodbye (17 seconds) in it (the owner's wish of Dec 26 2026: 50 seconds was too short)
-    if STORY not in done and LONG and not WIDE and not PART and not (10<=N<=15 and 1080<=total<=1360): sys.exit(f'{N} shots, {total} characters: a daily story has 11 to 14 shots and 1080 to 1360 characters with the goodbye line, so that it takes a minute and a half to 1:50')
-    most,low,high=(190,2300 if old else 4200,4400 if old else 6200) if WIDE else (150,540,1500) if LONG else (75,330,600)
+    # a daily story takes the time it needs, usually 1:30 to 2:30 with her opening and goodbye (the owner's wish of Dec 26 2026)
+    if STORY not in done and LONG and not WIDE and not PART and not (10<=N<=20 and 1000<=total<=2000): sys.exit(f'{N} shots, {total} characters: a daily story has 10 to 20 shots and 1000 to 2000 characters with the goodbye line, so that it is told clearly and stays under three minutes')
+    most,low,high=(190,2300 if old else 4200,4400 if old else 6200) if WIDE else (150,540,2000) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']
         if shots[0][1]=='same' or any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])) or not 18<=len(own)<=(32 if old else 48): sys.exit(f'{len(own)} pictures: keep it between 30 and 48, the first shot needs its own, never "same" twice in a row')
