@@ -1,6 +1,6 @@
 # అమ్మమ్మ కథలు: rules for Claude (daily story run in GitHub Actions)
 
-This repo makes Telugu animated stories of **under a minute** for children and families: a warm grandmother (అమ్మమ్మ)
+This repo makes Telugu animated stories of **about a minute and forty seconds** for children and families: a warm grandmother (అమ్మమ్మ)
 tells a short tale with a surprise and a kind lesson. **Since 2026-12-26 there is no Vikramarka and no Betaal any more: the tale starts right after her opening
 question** (the owner's wish). Your only job in the run is to WRITE the story file. The workflow
 draws, voices, renders and publishes it. Nobody is watching: never ask questions, decide and finish.
@@ -14,7 +14,7 @@ Do not commit, push or call any voice or image service.
 same voice.** (The older `betaal-*` files show the old frame: don't copy that, only never repeat their tales.) Its fields:
 `title` (short, curious, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([a question about the tale for the viewer in Telugu, the same in English], for the
-Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (9 or 10 lists of
+Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (12 to 14 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
 `sounds` (three or four, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
 `source` is "Traditional Indian folk tale, retold" or "Original story".
@@ -24,10 +24,10 @@ Before writing, read the titles, morals and shots of every file in `ammamma/stor
 `ammamma/tales.yml`. The new tale needs a different plot, different characters and a different
 moral. Vary the second line, the setting and the jokes too. The check rejects stories that are too close.
 
-## Under a minute (the owner's wish of 2026-12-26)
-Every daily story is one whole video of 50 to 59 seconds. Her opening and goodbye take 17 of them, so the tale has about 40 seconds: **lines 2 to the last together 420 to 490
-characters.** No parts. Choose ONE small event with ONE turn: at most two or three people, one problem, one surprise. If a hint is bigger than that, tell only its
-heart. Make it short by telling less, never by squeezing sentences: the child must still follow every step.
+## Length: a minute and a half to 1:50 (the owner's wish of 2026-12-26: 50 seconds did not look good)
+Every daily story is one whole video. Her opening and goodbye take 17 seconds of it, so **lines 2 to the last together have 950 to 1120 characters.** No parts.
+One small event with one turn: two or three people, one problem, one surprise. Use the room for feeling and fun: who the people are, what they want, what could go
+wrong, a joke, how they feel at the end. Never fill it with explanations or a second story.
 
 ## Thumbnail
 `cover` is one striking picture for the profile grid: an extreme close-up of the most expressive face or the most
@@ -41,7 +41,7 @@ workflow adds the spoken subscribe line right after it. The scene of shot 1 is s
 **Line 2 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
 No frame, no riddle-giver, no "listen to this story".
 
-**The tale, 6 to 8 shots.**
+**The tale, 10 to 12 shots.**
 - A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
 - Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
 - Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").
@@ -62,13 +62,13 @@ no mark there. The marks are not heard and not shown.
   `{boy}`: a big boy or young man. Women and grandmothers are spoken by Ammamma, without a mark. Two people who talk to each
   other get two different voices.
 - Only the spoken words go inside. "అన్నాడు", "అని అడిగింది" and names of speakers belong to Ammamma.
-- Two to four directions per story, in English in square brackets, after the mark and right before the words they are for. They are acted, not
+- Three to five directions per story, in English in square brackets, after the mark and right before the words they are for. They are acted, not
   read: `[surprised]`, `[nervous]`, `[sad]`, `[curious]`, `[laughing]` or `[angry]` where a person speaks that way.
 
 ## Telugu
 - Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a
   6-year-old understands. Correct grammar and case endings. Numbers as words.
-- Each line 35 to 85 characters (the check allows 12 to 150). The total is in "Under a minute" above.
+- Each line 60 to 110 characters (the check allows 12 to 150). The total is in "Length" above.
 
 ## Characters
 - Give each of the tale's own characters fixed clothes and colours in `world`, so the pictures match. Describe people only from the story, never real people.

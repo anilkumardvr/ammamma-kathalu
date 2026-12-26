@@ -16,12 +16,22 @@ runs:
         # only what the pictures depend on: wording, sounds or music changes must not redraw them
         SUM=$(python -c "import yaml,sys,hashlib,json; s=yaml.safe_load(open(sys.argv[1])); b=yaml.safe_load(open('ammamma/brand.yaml')); print(hashlib.sha256(json.dumps([s['world'],[x[1] for x in s['shots']],b['look']]).encode()).hexdigest()[:16])" "$F")
         echo "key=art-$STORY-$SUM" >> "$GITHUB_OUTPUT"
+        # a story that got more shots later (`pictures`, `drawn`) begins with the pictures of its first version
+        OLD=$(python - "$F" <<'PY'
+        import yaml,sys,hashlib,json
+        s=yaml.safe_load(open(sys.argv[1])); b=yaml.safe_load(open('ammamma/brand.yaml')); n=s.get('drawn')
+        if n: print(hashlib.sha256(json.dumps([s['world'],[x[1] for p,x in sorted(zip(s['pictures'],s['shots']),key=lambda y:y[0]) if p<=n],b['look']]).encode()).hexdigest()[:16])
+        PY
+        )
+        echo "old=art-$STORY-${OLD:-none}" >> "$GITHUB_OUTPUT"
     - name: Reuse pictures already made for this story
       uses: actions/cache/restore@v4
       with:
         path: ak-art
         key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: ${{ steps.key.outputs.key }}-
+        restore-keys: |
+          ${{ steps.key.outputs.key }}-
+          ${{ steps.key.outputs.old }}-
     - name: Sign in to ChatGPT
       id: login
       shell: bash

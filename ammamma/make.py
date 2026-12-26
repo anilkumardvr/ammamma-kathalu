@@ -45,6 +45,9 @@ PW, PH = (1080,1920) if REEL else (W,H)                    # the finished frame
 STAND = ('split[a][b];[b]scale=-2:270,crop=152:270,gblur=sigma=12,scale=1080:1920:flags=bicubic,eq=brightness=-0.1:saturation=0.9[bg];'
          '[a]scale=1080:608[mid];[bg][mid]overlay=0:570')
 ASK = brand['ask'] if LONG else None                       # the subscribe question: spoken after line 1, on its picture
+# `pictures` (only by hand): the number under which each shot's picture is kept, the cover's last. So a story can get more shots without
+# drawing again what is there: [1,2,10,3,...,11].
+PICTURES = story.get('pictures') or list(range(1,len(shots)+2))
 def drawn(i): return i-1 if WIDE and shots[i][1]=='same' else i
 if WIDE: CTA, chatgpt.SHAPE, brand['look'] = brand['reel'] if REEL else brand['weekend_cta'], chatgpt.WIDE, brand['look'].replace('Vertical 9:16','Widescreen 16:9')
 N = len(shots)
@@ -58,6 +61,7 @@ MORE = {k:v[2:] for k,v in sounds.items() if isinstance(v,list) and len(v)==4} i
 AT = {k:v[0] for k,v in sounds.items() if isinstance(v,list)} if isinstance(sounds,dict) else {}      # the word at which a sound starts
 if AT: sounds = {k:v[1] if isinstance(v,list) else v for k,v in sounds.items()}
 if any(w not in plain(shots[k-1][0]) for k,w in [*AT.items(),*((k,v[0]) for k,v in MORE.items())]): sys.exit('sounds: a word is not in the line of its shot')
+if len(PICTURES)!=N+1 or len(set(PICTURES))!=N+1: sys.exit('pictures needs one number for every shot and one for the cover')
 if not isinstance(sounds,dict) or len(sounds)>(24 if WIDE else 4) or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
     sys.exit('sounds must map up to four shot numbers to a short English description')
 if not REEL and not (30<=N<=66 if WIDE else 8<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
@@ -113,8 +117,9 @@ def art():
             continue
         prompt = ' '.join([scene+'.',brand['look'], 'Continuity reference, only include characters named in shot:',story['world']])
         print(f'Illustration {i+1}/{N}', flush=True)
-        local = next((A/'art'/STORY/f'{i+1:02}{e}' for e in ('.png','.jpg','.jpeg','.webp') if (A/'art'/STORY/f'{i+1:02}{e}').exists()),
-                     A/'art'/STORY/f'{i+1:02}.png')
+        no = PICTURES[i]
+        local = next((A/'art'/STORY/f'{no:02}{e}' for e in ('.png','.jpg','.jpeg','.webp') if (A/'art'/STORY/f'{no:02}{e}').exists()),
+                     A/'art'/STORY/f'{no:02}.png')
         if os.getenv('ART_SOURCE')=='chatgpt' and not local.exists():
             sys.exit(f'Picture {i+1:02} for {STORY} is not in ammamma/art/{STORY}/ yet (ChatGPT uploads them).')
         # Frame the individual film shots from the bundled production sheets.
@@ -127,7 +132,7 @@ def art():
                 ff('-i',sheet,'-vf',f'crop={w}:{h}:{x}:{y},scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920',
                    '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
                 continue
-        data = local.read_bytes() if local.exists() else chatgpt.draw(i,scene,story,brand['look'],Path('ak-art')/STORY) if os.getenv('ART_SOURCE')=='codex' else providers.draw(prompt,story['seed'],short=f"{scene}. {story['world'][:300]}")
+        data = local.read_bytes() if local.exists() else chatgpt.draw(no-1,scene,story,brand['look'],Path('ak-art')/STORY) if os.getenv('ART_SOURCE')=='codex' else providers.draw(prompt,story['seed'],short=f"{scene}. {story['world'][:300]}")
         if not data:
             sys.exit('Empty illustration')
         src = WORK/f'{i}{local.suffix if local.exists() else ".png"}'
@@ -142,7 +147,7 @@ def pictures():
 def cover_art(source):
     """the picture behind the thumbnail: its own drawing when there is one, else a strong shot of the story"""
     own = next((f for e in ('.png','.jpg','.jpeg','.webp') if (f:=A/'art'/STORY/f'cover{e}').exists()),None)
-    data = own.read_bytes() if own else chatgpt.draw(N,story['cover'],story,brand['look'],Path('ak-art')/STORY) if source=='codex' and story.get('cover') else None
+    data = own.read_bytes() if own else chatgpt.draw(PICTURES[N]-1,story['cover'],story,brand['look'],Path('ak-art')/STORY) if source=='codex' and story.get('cover') else None
     if data:
         src = WORK/'cover.src'; src.write_bytes(data)
         ff('-i',src,'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/'cover.rgb')
@@ -243,7 +248,7 @@ def voice():
         clips.append(clip)
     # Place silence between lines before making any small global tempo adjustment.
     speech=sum(map(len,clips))/sr
-    gap=.4 if WIDE or PART else .3 if LONG else min(1.55,max(.22,(49-speech-.6)/len(parts)))
+    gap=.4 if LONG else min(1.55,max(.22,(49-speech-.6)/len(parts)))
     seq=[np.zeros(int((.12 if quick else .3)*sr))]
     lines=[]
     for i,(clip,times) in enumerate(zip(clips,spoken)):
@@ -546,8 +551,8 @@ def check():
     if STORY not in done and LONG and not WIDE and not (PART and PART[0]>1) and te[0]!=OPENING: sys.exit(f'line 1 is always exactly: {OPENING}')
     # the first weekend story was five minutes; since Dec 26 2026 they are seven to nine minutes long (the owner's wish)
     old=STORY=='weekend-2026-12-27'
-    # since Dec 26 2026 a daily story is under a minute, with her opening and goodbye (17 seconds) in it (the owner's wish)
-    if STORY not in done and LONG and not WIDE and not PART and not (8<=N<=11 and 560<=total<=685): sys.exit(f'{N} shots, {total} characters: a daily story has 8 to 11 shots and 560 to 685 characters with the goodbye line, so that it stays under a minute')
+    # a daily story takes between a minute and a half and 1:50, with her opening and goodbye (17 seconds) in it (the owner's wish of Dec 26 2026: 50 seconds was too short)
+    if STORY not in done and LONG and not WIDE and not PART and not (10<=N<=15 and 1080<=total<=1360): sys.exit(f'{N} shots, {total} characters: a daily story has 11 to 14 shots and 1080 to 1360 characters with the goodbye line, so that it takes a minute and a half to 1:50')
     most,low,high=(190,2300 if old else 4200,4400 if old else 6200) if WIDE else (150,540,1500) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']
@@ -607,14 +612,14 @@ def prompts():
          'No text, letters, captions, logos or watermarks in any picture. Keep the lower quarter calm (subtitles go there).',
          'Family-friendly: nothing scary.', '']
     for i,(_,scene,_) in enumerate(shots):
-        out.append(f'{i+1:02}. {scene}')
+        out.append(f'{PICTURES[i]:02}. {scene}')
     if story.get('cover'): out.append(f"cover. (save as cover.png) {story['cover']}")
     (d/'PROMPT.md').write_text('\n'.join(out)+'\n', encoding='utf-8')
     print(d/'PROMPT.md')
 
 def ready():
     """exit 0 when every shot has its picture or clip"""
-    have=[i for i in range(1,N+1) if clip(i-1) or any((A/'art'/STORY/f'{i:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
+    have=[i for i in range(1,N+1) if clip(i-1) or any((A/'art'/STORY/f'{PICTURES[i-1]:02}{e}').exists() for e in ('.png','.jpg','.jpeg','.webp'))]
     print(f'{STORY}: {len(have)} of {N} pictures')
     sys.exit(0 if len(have)==N else 3)
 
