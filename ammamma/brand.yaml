@@ -11,7 +11,7 @@ cta:
 # Spoken right after line 1 ("పిల్లలూ, ఈ రోజు కథ వింటారా?"), on the same picture: together they are the owner's own opening.
 ask: "అయితే మన ఛానల్‌ని ఇప్పుడే సబ్‌స్క్రైబ్ చేసుకోండి!"
 # Ammamma's talking clips (ammamma/talking/) at the start and the end of every story: on or off.
-talking: 'off'
+talking: 'on'
 # After the big weekend story on YouTube.
 weekend_cta: "ప్రతి వారం ఒక పెద్ద కథ చెబుతాను. మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకోండి బంగారాలూ!"
 # The vertical first half for Instagram ends with the line "reel" (no Reel is made while that line is missing).
