@@ -240,7 +240,7 @@ def voice():
         clips.append(clip)
     # Place silence between lines before making any small global tempo adjustment.
     speech=sum(map(len,clips))/sr
-    gap=.4 if LONG else min(1.55,max(.22,(49-speech-.6)/len(parts)))
+    gap=.4 if WIDE or PART else .3 if LONG else min(1.55,max(.22,(49-speech-.6)/len(parts)))
     seq=[np.zeros(int((.12 if quick else .3)*sr))]
     lines=[]
     for i,(clip,times) in enumerate(zip(clips,spoken)):
@@ -542,7 +542,7 @@ def check():
     # the first weekend story was five minutes; since Dec 26 2026 they are seven to nine minutes long (the owner's wish)
     old=STORY=='weekend-2026-12-27'
     # since Dec 26 2026 a daily story is under a minute, with her opening and goodbye (17 seconds) in it (the owner's wish)
-    if STORY not in done and LONG and not WIDE and not PART and not (8<=N<=11 and 600<=total<=775): sys.exit(f'{N} shots, {total} characters: a daily story has 8 to 11 shots and 600 to 775 characters with the goodbye line, so that it stays under a minute')
+    if STORY not in done and LONG and not WIDE and not PART and not (8<=N<=11 and 560<=total<=685): sys.exit(f'{N} shots, {total} characters: a daily story has 8 to 11 shots and 560 to 685 characters with the goodbye line, so that it stays under a minute')
     most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,700,1500) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']

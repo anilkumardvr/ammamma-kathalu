@@ -16,7 +16,7 @@ same voice.** (The older `betaal-*` files show the old frame: don't copy that, o
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([a question about the tale for the viewer in Telugu, the same in English], for the
 Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (9 or 10 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
-`sounds` (two or three, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
+`sounds` (three or four, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
 `source` is "Traditional Indian folk tale, retold" or "Original story".
 
 ## Never repeat a story
@@ -25,7 +25,7 @@ Before writing, read the titles, morals and shots of every file in `ammamma/stor
 moral. Vary the second line, the setting and the jokes too. The check rejects stories that are too close.
 
 ## Under a minute (the owner's wish of 2026-12-26)
-Every daily story is one whole video of 50 to 59 seconds. Her opening and goodbye take 17 of them, so the tale has about 40 seconds: **lines 2 to the last together 470 to 570
+Every daily story is one whole video of 50 to 59 seconds. Her opening and goodbye take 17 of them, so the tale has about 40 seconds: **lines 2 to the last together 420 to 490
 characters.** No parts. Choose ONE small event with ONE turn: at most two or three people, one problem, one surprise. If a hint is bigger than that, tell only its
 heart. Make it short by telling less, never by squeezing sentences: the child must still follow every step.
 
@@ -41,7 +41,7 @@ workflow adds the spoken subscribe line right after it. The scene of shot 1 is s
 **Line 2 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
 No frame, no riddle-giver, no "listen to this story".
 
-**The tale, 7 or 8 shots.**
+**The tale, 6 to 8 shots.**
 - A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
 - Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
 - Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").
@@ -68,7 +68,7 @@ no mark there. The marks are not heard and not shown.
 ## Telugu
 - Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a
   6-year-old understands. Correct grammar and case endings. Numbers as words.
-- Each line 35 to 90 characters (the check allows 12 to 150). The total is in "Under a minute" above.
+- Each line 35 to 85 characters (the check allows 12 to 150). The total is in "Under a minute" above.
 
 ## Characters
 - Give each of the tale's own characters fixed clothes and colours in `world`, so the pictures match. Describe people only from the story, never real people.
@@ -85,7 +85,7 @@ no mark there. The marks are not heard and not shown.
   about five seconds. No cuts, no new characters or objects, no speaking, nothing the picture does not already show.
 
 ## Sounds
-- Pick the two or three shots where a real sound tells the story (a splash, a pestle, wings, footsteps). Describe only
+- Every story has background sounds (the owner's wish): pick the three or four shots where a real sound tells the story (a splash, a pestle, wings, footsteps). Describe only
   what is heard, in under 120 characters. No music, speech, screams or frightening sounds.
 
 ## Content rules
