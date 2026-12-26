@@ -52,7 +52,9 @@ def set_state(tag, line):
     body = re.sub(r'\n*^instagram: .*$','',body,flags=re.M).rstrip()
     gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\n\n{line}')
 
-def in_line(rels): return [r for r in rels if state(r['body'])=='ready']
+def in_line(rels):
+    """one video per story: the newest copy, in the place of the first one"""
+    return list({story_of(r['tag_name']):r for r in rels if state(r['body'])=='ready'}.values())
 def extra_today():
     """each line of ammamma/extra_posts.txt with today's India date allows one more video in each half of today"""
     f = Path('ammamma/extra_posts.txt')
@@ -82,6 +84,8 @@ def due(last=False):
     if not slot(): print('No posting at night'); return
     if slot_done(rels): print('Already posted for this time'); return
     line = in_line(rels)
+    for old in rels:                                            # a remade story replaces its earlier copies for good
+        if state(old['body'])=='ready' and old not in line: set_state(old['tag_name'],HELD); print('Held: a newer copy is in line')
     if not line:
         if last: tell('⚠️ No story was posted '+('this morning' if slot()=='am' else 'this evening'),'no finished video was in line at the posting time. The next one is made for the next posting time.')
         print('Nothing in line'); return
@@ -89,9 +93,7 @@ def due(last=False):
     r = line[0]
     if closed(r):
         set_state(r['tag_name'],HELD); print('Held: its notice was closed')
-        # a remake of the same story takes its place; any other story keeps its own time
-        r = next((x for x in line[1:] if story_of(x['tag_name'])==story_of(r['tag_name']) and not closed(x)),None)
-        if not r: return
+        return                                                  # any other story keeps its own time
     post(r['tag_name'])
 
 def story_of(tag):

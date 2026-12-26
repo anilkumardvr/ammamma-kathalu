@@ -110,6 +110,9 @@ class Daily(unittest.TestCase):
     def test_a_remake_takes_the_place_of_a_held_video(self):
         f=Fake([(A,p.READY+'\nnotice: #7'),(B,p.READY),('ammamma-a-3',p.READY)],closed=('7',)); f.run(p.due)
         self.assertEqual([p.state(b) for b in f.rels.values()],['held','ready','posted'])
+    def test_only_the_newest_copy_of_a_story_is_posted(self):
+        f=Fake([(A,p.READY),(B,p.READY),('ammamma-a-3',p.READY),('ammamma-a-4',p.READY)]); f.run(p.due)
+        self.assertEqual([p.state(b) for b in f.rels.values()],['held','ready','held','posted'])
     def test_empty_line_reported_once(self):
         f=Fake([(A,'n')]); f.run(p.due); self.assertEqual(f.log,[]); f.run(p.due,True); self.assertEqual(f.log,['create'])
 
