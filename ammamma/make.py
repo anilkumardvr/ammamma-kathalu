@@ -60,8 +60,8 @@ if AT: sounds = {k:v[1] if isinstance(v,list) else v for k,v in sounds.items()}
 if any(w not in plain(shots[k-1][0]) for k,w in [*AT.items(),*((k,v[0]) for k,v in MORE.items())]): sys.exit('sounds: a word is not in the line of its shot')
 if not isinstance(sounds,dict) or len(sounds)>(24 if WIDE else 4) or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
     sys.exit('sounds must map up to four shot numbers to a short English description')
-if not REEL and not (30<=N<=66 if WIDE else 9<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
-    sys.exit('Expected '+('30 to 66' if WIDE else '9 to 20' if LONG else 'ten')+' narrated shots with supported effects')
+if not REEL and not (30<=N<=66 if WIDE else 8<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
+    sys.exit('Expected '+('30 to 66' if WIDE else '8 to 20' if LONG else 'ten')+' narrated shots with supported effects')
 WORK.mkdir(exist_ok=True, parents=True)
 OUT.mkdir(exist_ok=True)
 
@@ -541,6 +541,8 @@ def check():
     if STORY not in done and LONG and not WIDE and not (PART and PART[0]>1) and te[0]!=OPENING: sys.exit(f'line 1 is always exactly: {OPENING}')
     # the first weekend story was five minutes; since Dec 26 2026 they are seven to nine minutes long (the owner's wish)
     old=STORY=='weekend-2026-12-27'
+    # since Dec 26 2026 a daily story is under a minute, with her opening and goodbye (17 seconds) in it (the owner's wish)
+    if STORY not in done and LONG and not WIDE and not PART and not (8<=N<=11 and 600<=total<=775): sys.exit(f'{N} shots, {total} characters: a daily story has 8 to 11 shots and 600 to 775 characters with the goodbye line, so that it stays under a minute')
     most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,700,1500) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']
