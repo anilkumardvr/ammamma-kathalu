@@ -21,6 +21,10 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 - **Jump scares (the owner's wish of 2026-12-26):** two loud horror hits are ready: write `SCARE 1` (long, orchestral) or `SCARE 2` (short, metallic) as the sound,
   exactly like that: `{31: ["తెరుచుకుంది", "SCARE 1"]}`. One in every story, at most two, each at the most frightening surprise of the story, on the LAST word of its line, so that it
   hits in the pause after it; the lines before it are quiet. Never in the first eight lines and never in the last ten.
+- **The sound library (the owner starred these in ElevenLabs): look here first.** Write `LIB name` as the sound; these cost nothing. Animals: `LIB cat`, `LIB elephant`,
+  `LIB lion`, `LIB sheep`, `LIB hen`, `LIB rooster` (morning), `LIB dog` (night, far), `LIB dog-happy`, `LIB birds` (forest, dawn), `LIB owl`, `LIB wolves` (far howls),
+  `LIB crickets` (a funny awkward silence). House and weather: `LIB door-creak`, `LIB footsteps` (coming closer), `LIB bang` (a shutter), `LIB temple-bell`, `LIB water` (a well),
+  `LIB rain`, `LIB thunder`, `LIB night-wind`. Fear: `LIB heartbeat`, `LIB low-rumble`. Use one where the line really speaks of it or the mood needs it; describe any other sound yourself.
 - **Any sound that gives goosebumps (the owner's wish):** besides the hit, choose what the narration calls for: a slow heartbeat, a door creaking open by itself,
   footsteps behind, a sudden bang, a bell nobody rang, wind in an empty room. Quiet, creeping ones while the fear grows, a sharp one at the surprise.
 - **A ghost story, a little spooky (the owner's wish):** a place people fear at night (an old bungalow, a lonely well, a ferry without a boatman, a

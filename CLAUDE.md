@@ -16,7 +16,7 @@ same voice.** (The older `betaal-*` files show the old frame: don't copy that, o
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([a question about the tale for the viewer in Telugu, the same in English], for the
 Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (12 to 18 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
-`sounds` (three or four, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
+`sounds` (four to seven, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
 `source` is "Traditional Indian folk tale, retold" or "Original story".
 
 ## Never repeat a story
@@ -86,8 +86,13 @@ no mark there. The marks are not heard and not shown.
   about five seconds. No cuts, no new characters or objects, no speaking, nothing the picture does not already show.
 
 ## Sounds
-- Every story has background sounds (the owner's wish): pick the three or four shots where a real sound tells the story (a splash, a pestle, wings, footsteps). Describe only
+- Every story has background sounds (the owner's wish): pick the four to seven shots where a real sound tells the story (a splash, a pestle, wings, footsteps). Describe only
   what is heard, in under 120 characters. No music, speech, screams or frightening sounds.
+
+**The sound library (the owner starred these in ElevenLabs): look here first.** Write `LIB name` as the sound; these cost nothing. Animals: `LIB cat`, `LIB elephant`,
+`LIB lion`, `LIB sheep`, `LIB hen`, `LIB rooster` (morning), `LIB dog` (night, far), `LIB dog-happy`, `LIB birds` (forest, dawn), `LIB owl`, `LIB wolves` (far howls),
+`LIB crickets` (a funny awkward silence). House and weather: `LIB door-creak`, `LIB footsteps` (coming closer), `LIB bang` (a shutter), `LIB temple-bell`, `LIB water` (a well),
+`LIB rain`, `LIB thunder`, `LIB night-wind`. Only for the weekend ghost stories: `LIB heartbeat`, `LIB low-rumble`. Use one where the line really speaks of it or the mood needs it; describe any other sound yourself.
 
 ## Content rules
 - Children are watching: nothing scary, violent, sad or unsafe. No cremation grounds, corpses, beheading, death,

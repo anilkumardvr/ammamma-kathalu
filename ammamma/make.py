@@ -62,8 +62,8 @@ AT = {k:v[0] for k,v in sounds.items() if isinstance(v,list)} if isinstance(soun
 if AT: sounds = {k:v[1] if isinstance(v,list) else v for k,v in sounds.items()}
 if any(w not in plain(shots[k-1][0]) for k,w in [*AT.items(),*((k,v[0]) for k,v in MORE.items())]): sys.exit('sounds: a word is not in the line of its shot')
 if len(PICTURES)!=N+1 or len(set(PICTURES))!=N+1: sys.exit('pictures needs one number for every shot and one for the cover')
-if not isinstance(sounds,dict) or len(sounds)>(24 if WIDE else 4) or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
-    sys.exit('sounds must map up to four shot numbers to a short English description')
+if not isinstance(sounds,dict) or len(sounds)>(24 if WIDE else 7) or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
+    sys.exit('sounds must map up to seven shot numbers to a short English description')
 if not REEL and not (30<=N<=66 if WIDE else 8<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
     sys.exit('Expected '+('30 to 66' if WIDE else '8 to 20' if LONG else 'ten')+' narrated shots with supported effects')
 WORK.mkdir(exist_ok=True, parents=True)
@@ -229,7 +229,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     print('Thumbnail ready')
 
 SCARES = ('SCARE 1','SCARE 2')          # the two jump-scare hits of the ghost stories, made once from the owner's starred sounds: ammamma/sounds/
-def sound(what): return providers.decode((A/'sounds'/f'{what.lower().replace(" ","-")}.mp3').read_bytes()) if what in SCARES else providers.sound(what)
+LIBRARY = {f'LIB {f.stem}' for f in (A/'sounds').glob('*.mp3') if not f.stem.startswith('scare')}      # ready sounds after the owner's starred ones: no credits
+for w in [v for v in sounds.values()]+[v[1] for v in MORE.values()] if isinstance(sounds,dict) else []:
+    if str(w).startswith('LIB') and w not in LIBRARY: sys.exit(f'sounds: {w} is not in the library: '+', '.join(sorted(LIBRARY)))
+def sound(what): return providers.decode((A/'sounds'/f'{what.lower().removeprefix("lib ").replace(" ","-")}.mp3').read_bytes()) if what in SCARES or what in LIBRARY else providers.sound(what)
 
 def voice():
     sr=providers.SR; providers.MOOD,providers.TELLER=(brand.get('weekend_mood') or '',brand.get('weekend_teller') or {}) if WIDE else ('',{})
