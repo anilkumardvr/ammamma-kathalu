@@ -7,11 +7,11 @@ moral: A calf belongs to the cow's owner, but a helper deserves thanks.
 caption: ["ఆ బుజ్జి దూడ నిజంగా ఎవరిది? మీరైతే ఏం చెబుతారు?", "Whose calf was it really? What would you say?"]
 world: A dense moonlit old forest with a huge banyan tree, and a sunny green village with mud-walled houses, a cow shed with a thatched roof and a small royal court hall with carved pillars. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. King Vikramarka is a brave, kind young Indian king with a neat black moustache, a tall golden crown, maroon and gold royal robes, a sword at his waist. Betaal is a small, friendly-looking ghostly spirit, pale blue-white and softly glowing, big round curious eyes, wild white hair, a mischievous grin, floating or riding on the king's shoulder. Venkayya is a thin, poor young farmer with a yellow head cloth, a patched white dhoti and a kind face, with two small children in simple cotton clothes. Lakshmayya is a rich, round village landlord with a red silk turban, a purple silk shirt and a gold chain. Gowri is a gentle white cow with a red cloth on her horns and a small brass bell. The calf is a tiny brown calf with a white star on its forehead. The old king of the village is a kindly white-bearded king with a simple gold crown and a cream silk robe.
 shots:
-  - ["పిల్లలూ, ఈ రోజు మీకు ఒక కథ చెప్తా, వినండి!", "Ammamma sits on a low wooden stool in her mud-walled yard under a starry sky with three small grandchildren sitting on a mat around her, one hand raised as she begins a story, warm medium shot from the side", glow]
-  - ["ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి తన భుజం పైన వేసుకుని వెళ్తూ ఉన్నాడు.", "Wide shot from a low angle, King Vikramarka walks across a moonlit forest clearing with Betaal riding on his shoulder, huge old trees around, silver mist on the ground", mist]
-  - ["అప్పుడు బేతాళుడు అన్నాడు: {betaal} [low mysterious voice] విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, నేను ఎక్కడి నుంచి వచ్చానో అక్కడికే వెళ్లిపోతాను!", "Close-up, Betaal whispers at King Vikramarka's ear with one warning finger raised and a sly grin, soft blue glow on both faces, dark forest behind", mist]
-  - ["విక్రమార్కుడు ఏమీ మాట్లాడకుండా, సరే అని తల ఊపాడు.", "Close-up of King Vikramarka with lips pressed together, nodding calmly, Betaal peeking cheerfully over his shoulder, moonlight on the golden crown", glow]
-  - ["{betaal} అయితే ఒక కథ చెబుతాను, విను {ammamma} అన్నాడు బేతాళుడు. ఒక ఊళ్లో వెంకయ్య అనే పేద రైతు ఉండేవాడు.", "Venkayya stands in his small bare yard in the morning sun with his two small children holding his dhoti, empty clay pots at their feet, medium shot", glow]
+  - ["పిల్లలూ, ఈ రోజు కథ వింటారా?", "Ammamma sits on a low wooden stool in her mud-walled yard under a starry sky with three small grandchildren sitting on a mat around her, one hand raised as she begins a story, warm medium shot from the side", glow]
+  - ["విక్రమార్కుడు బేతాళుణ్ణి భుజాన వేసుకుని వెళ్తున్నాడు.", "Wide shot from a low angle, King Vikramarka walks across a moonlit forest clearing with Betaal riding on his shoulder, huge old trees around, silver mist on the ground", mist]
+  - ["{betaal} [low mysterious voice] విక్రమార్కా, నువ్వు మాట్లాడితే నేను వెళ్లిపోతాను!", "Close-up, Betaal whispers at King Vikramarka's ear with one warning finger raised and a sly grin, soft blue glow on both faces, dark forest behind", mist]
+  - ["విక్రమార్కుడు సరే అని తల ఊపాడు.", "Close-up of King Vikramarka with lips pressed together, nodding calmly, Betaal peeking cheerfully over his shoulder, moonlight on the golden crown", glow]
+  - ["{betaal} అయితే ఈ కథ విను! {ammamma} ఒక ఊళ్లో వెంకయ్య అనే పేద రైతు ఉండేవాడు.", "Venkayya stands in his small bare yard in the morning sun with his two small children holding his dhoti, empty clay pots at their feet, medium shot", glow]
   - ["అదే ఊళ్లో ధనవంతుడైన లక్ష్మయ్యకి గౌరి అనే తెల్లని ఆవు ఉండేది. వెంకయ్య పిల్లలకేమో తాగడానికి పాలు లేవు.", "Wide shot, Lakshmayya proudly stands beside the white cow Gowri in front of his big house, her brass bell shining, Venkayya's thin children watch from far behind the fence", glow]
   - ["{boy} [nervous] అయ్యా, నా పిల్లల కోసం మీ గౌరిని ఒక నెల ఇస్తారా {ammamma} అని అడిగాడు వెంకయ్య. లక్ష్మయ్య సరే అన్నాడు.", "Medium shot, Venkayya with folded hands asks Lakshmayya politely at the gate of the big house, Lakshmayya nods with a small smile, Gowri the cow looks on", glow]
   - ["వెంకయ్య గౌరిని ఇంటికి తీసుకెళ్లి, రోజూ గడ్డి పెట్టి, ప్రేమగా చూసుకున్నాడు. పిల్లలు తాజా పాలు తాగారు.", "Venkayya feeds a bundle of green grass to Gowri in his small thatched cow shed while his two children happily drink milk from small brass cups, warm morning light", glow]
@@ -21,17 +21,17 @@ shots:
   - ["రాజు ఇద్దరి మాటలూ విని, {elder} గౌరి ఎవరిది {ammamma} అని అడిగాడు. {man} నాదే మహారాజా {ammamma} అన్నాడు లక్ష్మయ్య.", "In the royal court hall the old white-bearded king sits on a carved wooden throne and leans forward, Lakshmayya and Venkayya stand before him with the calf, wide shot, warm lamp light", glow]
   - ["{elder} అయితే ఆవుకు పుట్టిన దూడ కూడా ఆవు యజమానిదే. కానీ వెంకయ్య ఒక నెల గౌరిని చూసుకున్నాడు, అతనికి కృతజ్ఞత చెప్పాలి {ammamma} అన్నాడు రాజు.", "Close-up of the old king with a wise gentle smile, one hand lifted as he gives his judgement, lamp light on his white beard and simple gold crown", glow]
   - ["లక్ష్మయ్య సిగ్గుపడి, దూడను తీసుకున్నాడు. కానీ పిల్లలను చూసి, రోజూ ఒక చెంబు పాలు పంపిస్తానన్నాడు. అందరూ నవ్వారు.", "Evening in the village lane, Lakshmayya leads Gowri and the calf home with a shy smile, Venkayya's children wave happily at them, Venkayya smiles with folded hands, golden light", swarm]
-  - ["కథ ముగించి బేతాళుడు అడిగాడు: {betaal} విక్రమార్కా, ఆ దూడ నిజంగా ఎవరిది?", "Back in the moonlit forest Betaal floats in front of King Vikramarka with his chin on his hands, looking at him with big curious eyes, side view, fireflies in the air", mist]
-  - ["{vikram} లక్ష్మయ్యదే! ఎందుకంటే గౌరి అతని ఆవు, ఆవుకు పుట్టిన దూడ ఆవు యజమానిదే {ammamma} అన్నాడు విక్రమార్కుడు.", "Close-up of King Vikramarka speaking with a thoughtful warm smile, one hand open in front of him, golden crown shining in the moonlight", glow]
-  - ["{betaal} నిజమే విక్రమార్కా, సరిగ్గా చెప్పావు! దూడ యజమానిదే, కానీ సాయం చేసినవాళ్లకు కృతజ్ఞత చూపడం మంచి మనసు పని {ammamma} అన్నాడు బేతాళుడు.", "Betaal floats beside King Vikramarka and nods happily with one open palm held out in agreement, both smiling at each other, soft blue and golden light, medium shot, moonlit forest", glow]
-  - ["వెంటనే బేతాళుడు పకపకా నవ్వాడు: {betaal} [laughing] కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!", "Betaal rolls in the air laughing and holding his belly, pointing at King Vikramarka who claps a hand over his own mouth in surprise, medium shot, moonlit forest", swarm]
-  - ["అంటూ నవ్వుకుంటూ ఎగిరిపోయి, మళ్లీ చెట్టు మీద కూర్చున్నాడు.", "Betaal sits on a high branch of the huge banyan tree against a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle", flight]
+  - ["{betaal} విక్రమార్కా, ఆ దూడ నిజంగా ఎవరిది?", "Back in the moonlit forest Betaal floats in front of King Vikramarka with his chin on his hands, looking at him with big curious eyes, side view, fireflies in the air", mist]
+  - ["{vikram} లక్ష్మయ్యదే! ఎందుకంటే ఆవు ఎవరిదో, దూడ కూడా వాళ్లదే!", "Close-up of King Vikramarka speaking with a thoughtful warm smile, one hand open in front of him, golden crown shining in the moonlight", glow]
+  - ["{betaal} నిజమే విక్రమార్కా! కానీ సాయం చేసినవాళ్లకు కృతజ్ఞత చూపడమే మంచి మనసు!", "Betaal floats beside King Vikramarka and nods happily with one open palm held out in agreement, both smiling at each other, soft blue and golden light, medium shot, moonlit forest", glow]
+  - ["{betaal} [laughing] నువ్వు మాట్లాడేశావు! నేను వెళ్తున్నా!", "Betaal rolls in the air laughing and holding his belly, pointing at King Vikramarka who claps a hand over his own mouth in surprise, medium shot, moonlit forest", swarm]
+  - ["బేతాళుడు ఎగిరిపోయి, మళ్లీ చెట్టెక్కాడు.", "Betaal sits on a high branch of the huge banyan tree against a big full moon and waves cheekily, King Vikramarka looks up smiling from far below, wide low angle", flight]
 english:
-  - Children, I have a story for you today. Listen!
-  - One day, Vikramarka was walking along with Betaal on his shoulder.
-  - Then Betaal said, Vikramarka, if you open your mouth and speak, I will go right back to where I came from!
-  - Without a word, Vikramarka nodded yes.
-  - Then I will tell you a story, said Betaal. In a village lived a poor farmer named Venkayya.
+  - Children, will you hear a story today?
+  - Vikramarka is walking along with Betaal on his shoulder.
+  - Vikramarka, if you talk, I will leave!
+  - Vikramarka nodded yes.
+  - Then listen to this story! In a village lived a poor farmer named Venkayya.
   - In the same village, the rich Lakshmayya had a white cow named Gowri. Venkayya's children had no milk to drink.
   - Sir, will you lend me Gowri for one month for my children? asked Venkayya. Lakshmayya said yes.
   - Venkayya took Gowri home, fed her grass every day and cared for her lovingly. The children drank fresh milk.
@@ -41,11 +41,11 @@ english:
   - The king heard them and asked, Whose is Gowri? Mine, Your Majesty, said Lakshmayya.
   - Then the calf of the cow also belongs to the cow's owner. But Venkayya cared for Gowri for a month, and he must be thanked, said the king.
   - Lakshmayya felt ashamed and took the calf. But seeing the children, he promised to send them a pot of milk every day. Everyone smiled.
-  - Betaal finished the story and asked, Vikramarka, whose was the calf, really?
-  - Lakshmayya's! Because Gowri is his cow, and a cow's calf belongs to the cow's owner, said Vikramarka.
-  - You are right, Vikramarka! The calf belongs to the owner, but thanking those who helped is the work of a good heart, said Betaal.
-  - Betaal burst out laughing. But you opened your mouth! Our deal was no talking!
-  - And, still laughing, he flew off and sat on his tree again.
+  - Vikramarka, whose calf is it really?
+  - Lakshmayya's! Because whoever owns the cow owns the calf too!
+  - True, Vikramarka! But thanking those who helped is what a good heart does!
+  - You talked! I am off!
+  - Betaal flew away and climbed his tree again.
 cover: "Extreme close-up of the tiny brown calf with a white star on its forehead and big wet curious eyes, its face peeking close to the camera from behind a thatched cow shed gate, one simple soft warm golden morning background"
 sounds:
   2: "Footsteps on dry leaves in a night forest, a distant owl"

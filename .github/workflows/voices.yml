@@ -24,5 +24,16 @@ jobs:
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }
       - run: |
           mkdir casting; W=$(find ak-work -name narration.wav | head -1); ffmpeg -v error -i "$W" -b:a 128k "casting/$STORY.mp3"; cp "$(dirname "$W")/lines.json" "casting/$STORY.json"
+          # the same with the flute under it, as in the video
+          python3 - <<'PY'
+          import sys, json, math, glob
+          sys.path.insert(0,'ammamma')
+          import make, numpy as np
+          from scipy.io import wavfile
+          make.TOTAL=math.ceil(json.load(open(glob.glob('ak-work/*/data/lines.json')[0]))['duration'])*30
+          y=make.theme()
+          if y is not None: wavfile.write('music.wav',44100,(32767*np.clip(y,-.99,.99)).astype(np.int16))
+          PY
+          [ ! -f music.wav ] || ffmpeg -v error -i music.wav -i "$W" -filter_complex "[1:a]apad,asplit[v][k];[0:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[bed];[bed][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11" -ar 44100 -b:a 160k "casting/$STORY-music.mp3"
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Narration: $STORY"; git push -qf origin casting

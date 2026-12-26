@@ -43,29 +43,28 @@ astonishing object of this tale, in the upper half, with one simple background. 
 half, so keep that part calm. No text in the picture. Keep `title` short (under 28 characters is best).
 
 ## The pattern (every episode, the owner's own)
-**Opening, 4 shots, the same words every time** (change the place in the forest and the pictures). It is quick: the first two
-lines are short and the workflow speaks them faster, so never make them longer:
-1. Ammamma to the children: "పిల్లలూ, ఈ రోజు మీకు ఒక కథ చెప్తా, వినండి!"
-2. "ఒక రోజు విక్రమార్కుడు, బేతాళుణ్ణి తన భుజం పైన వేసుకుని వెళ్తూ ఉన్నాడు."
-3. Betaal's condition: "విక్రమార్కా, నువ్వు నోరు విప్పి మాట్లాడావంటే, నేను ఎక్కడి నుంచి వచ్చానో అక్కడికే వెళ్లిపోతాను!"
-4. Vikramarka says nothing and nods.
+**Opening, 4 shots, the same short words every time** (the owner approved each one on 2026-12-25; change only the place in the forest and
+the pictures). Add nothing to them, no "అన్నాడు" either: every character is heard in an own voice.
+1. "పిల్లలూ, ఈ రోజు కథ వింటారా?"
+2. "విక్రమార్కుడు బేతాళుణ్ణి భుజాన వేసుకుని వెళ్తున్నాడు."
+3. "{betaal} [low mysterious voice] విక్రమార్కా, నువ్వు మాట్లాడితే నేను వెళ్లిపోతాను!"
+4. "విక్రమార్కుడు సరే అని తల ఊపాడు."
 
-**The tale, 6 to 11 shots.** Betaal says "అయితే ఒక కథ చెబుతాను, విను" and starts: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు."
+**The tale, 6 to 11 shots.** It starts: "{betaal} అయితే ఈ కథ విను! {ammamma} ఒక ఊళ్లో ... అనే ... ఉండేవాడు."
 - A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
 - Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
 - Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").
 - Link each line to the one before (అప్పుడు, వెంటనే, కానీ, అందుకు, ఎందుకంటే). No squeezed lines, no half sentences.
 - Make it lively: someone wrongly blamed, a clever elder, a surprise. It ends well.
 
-**Closing, 5 shots, always in this order:**
-- "కథ ముగించి బేతాళుడు అడిగాడు: విక్రమార్కా, ...?" The riddle question.
-- Vikramarka's answer with its reason ("ఎందుకంటే ..."). It must really follow from the tale. That is the lesson: no extra moral line.
-- Betaal agrees, or gently disagrees, and gives the real answer to his own question in one line: "నిజమే విక్రమార్కా, సరిగ్గా చెప్పావు! ... అన్నాడు
-  బేతాళుడు." It adds a thought of its own and doesn't just repeat Vikramarka (see `betaal-07-the-greedy-cook.yaml`).
-- Betaal bursts out laughing: he spoke! "వెంటనే బేతాళుడు పకపకా నవ్వాడు: కానీ నువ్వు నోరు విప్పావు! మాట్లాడకూడదని మన షరతు కదా!"
-- He flies off laughing and sits on his tree again.
-The workflow adds the spoken "follow for more stories" goodbye itself, and right after line 1 a quick subscribe question
-("...ఇప్పుడు కథలోకి వెళ్దామా?"): don't write either.
+**Closing, 5 shots, always in this order, each one short, without "అన్నాడు":**
+- "{betaal} విక్రమార్కా, ...?" The riddle question, nothing before it.
+- "{vikram} ...! ఎందుకంటే ...!" The answer with one short reason that really follows from the tale. That is the lesson: no extra moral line.
+- "{betaal} నిజమే విక్రమార్కా! ...!" (or a gentle disagreement): the real answer in one short line with a thought of its own (see
+  `betaal-09-three-gifts.yaml`).
+- "{betaal} [laughing] నువ్వు మాట్లాడేశావు! నేను వెళ్తున్నా!"
+- "బేతాళుడు ఎగిరిపోయి, మళ్లీ చెట్టెక్కాడు."
+The workflow adds the spoken goodbye itself, and right after line 1 "అయితే మన ఛానల్‌ని ఇప్పుడే సబ్‌స్క్రైబ్ చేసుకోండి!": don't write either.
 
 ChatGPT draws every picture, the opening and the ending too. Vary the place, time of day, angle and poses from story to story.
 
@@ -87,7 +86,7 @@ no mark there. The marks are not heard and not shown.
 ## Telugu
 - Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a
   6-year-old understands. Correct grammar and case endings. Numbers as words.
-- Each line 30 to 120 characters (the check allows 12 to 150), all lines together 1100 to 1600: about two minutes.
+- Each line 30 to 120 characters (the check allows 12 to 150), all lines together 950 to 1450: under two minutes.
 - Names: విక్రమార్కుడు (King Vikramarka), బేతాళుడు (Betaal).
 
 ## Characters (keep their look identical in `world` every day, so the pictures match across episodes)
