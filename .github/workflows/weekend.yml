@@ -15,6 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       reel: { description: "Only make the Instagram half of this story (its id)", required: false, default: "" }
+      write_only: { description: "Only write the next story (its pictures can then be drawn ahead)", type: boolean, default: false }
 permissions:
   contents: write
   id-token: write
@@ -51,6 +52,7 @@ jobs:
           git add ammamma/weekend_reels.txt; git commit -qm "Weekend Reel on Instagram [skip ci]"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
       - id: s
+        env: { AHEAD: "${{ inputs.write_only }}" }
         run: python3 ammamma/weekend.py step | tee -a "$GITHUB_OUTPUT"
       - if: steps.s.outputs.step == 'write' && !inputs.reel
         run: python3 -m pip install -q --break-system-packages numpy scipy pyyaml
@@ -77,7 +79,7 @@ jobs:
 
   make:
     needs: write
-    if: needs.write.outputs.step != 'none' || inputs.reel
+    if: (needs.write.outputs.step != 'none' && !inputs.write_only) || inputs.reel
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env: { STORY: "${{ inputs.reel || needs.write.outputs.id }}", GH_TOKEN: "${{ github.token }}" }

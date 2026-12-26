@@ -46,7 +46,7 @@ def step():
     if left and held(left[0]): return left[0],'none'
     if left: return left[0],'make'
     story = f'weekend-{slot().date()}'
-    if not have or slot()-now()>dt.timedelta(days=4): return story,'none'       # no approved model yet, or this weekend has both stories
+    if not have or slot()-now()>dt.timedelta(days=4) and os.getenv('AHEAD')!='true': return story,'none'       # no approved model yet, or this weekend has both stories
     return story,'write'
 
 def tell(title, text, close=False):
