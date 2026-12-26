@@ -1,10 +1,12 @@
-"""A picture of Ammamma with the children for one of her talking clips (ammamma/talking/), drawn with the owner's ChatGPT plan.
-Writes ak-art/portrait/ammamma-goodbye.png. ammamma/brand/ammamma-with-children.jpg (the opening) is the reference for every face."""
+"""One picture for a talking or walking clip, drawn with the owner's ChatGPT plan: PORTRAIT names it. Writes ak-art/portrait/<name>.png"""
+import os
 from pathlib import Path
-import chatgpt, make
-chatgpt.ask(f"{chatgpt.RULES}{chatgpt.SHAPE}\nFilm still, the last moment of story time, the same evening on the same village porch as in the attached picture, with exactly the same grandmother and the same four children: same faces, hair, clothes, "
-            "jewellery, colours and painting style. The grandmother sits in the middle and faces the camera directly, looking into the lens with loving, encouraging eyes, mouth slightly open in a gentle smile. Medium close-up from the waist up: her face is large, sharp, "
-            "in the upper middle of the picture and nothing covers it. One arm is softly around the children beside her, her other hand is raised beside her shoulder with an open palm, ready to wave goodbye, well away from her face. "
-            "The four children cuddle against her on both sides, lower than her face, and now look into the camera too, happy and a little sleepy, two of them with a small raised hand ready to wave. Every child smiles with a gently CLOSED mouth, lips together, no teeth. "
-            "Late evening: deeper blue starry sky, a big soft full moon between the leaves, warm brass oil lamp light, a few fireflies. The bottom fifth of the picture is calm. No text, letters, borders or logos.\n"
-            f"Style: {make.brand['look']}",Path('ak-art/portrait/ammamma-goodbye.png'),[Path('ammamma/brand/ammamma-with-children.jpg')])
+import chatgpt
+NAME = os.environ.get('PORTRAIT') or 'presenter-walk'
+WHAT = {'presenter-walk':(['presenter-start.jpg'],
+  "Film still, the moment just BEFORE the attached picture, in exactly the same room, light and painting style, with exactly the same young man. He is seen FROM BEHIND, walking away from the camera in a relaxed, confident stride towards his desk in the cosy study: "
+  "the back of his head with the same wavy black hair, his navy blue sleeveless jacket and mustard yellow kurta from the back, beige trousers, one foot in front of the other, arms swinging naturally. His face is NOT visible at all. He is shown from the knees up, in the middle of the picture, "
+  "large enough to fill about three quarters of its height. The same bookshelves on the left, the same round window with stars on the right, the same brass telescope, the same glowing globe on the wooden desk, warm golden light, deep navy shadows, golden dust in the air. "
+  "Dark ink outlines, hand-painted gouache texture. Exactly one person. No text, letters, borders or logos.")}
+refs, words = WHAT[NAME]
+chatgpt.ask(f'{chatgpt.RULES}{chatgpt.SHAPE}\n{words}',Path(f'ak-art/portrait/{NAME}.png'),[Path(r) for r in refs])

@@ -21,7 +21,7 @@ jobs:
       - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python -m pip install -q numpy scipy pyyaml
       - uses: actions/cache/restore@v4
         with: { path: ak-art, key: art-betaal-10-the-mango-tree-none, restore-keys: art-betaal-10-the-mango-tree- }
-      - run: mkdir -p casting/mango; cp ak-art/betaal-10-the-mango-tree/*.png casting/mango/; rm -rf ak-art
+      - run: mkdir -p casting; rm -rf ak-art; curl -sfL https://raw.githubusercontent.com/anilkumardvr/weirdoai-shorts/main/meeku/clips/opening.jpg -o presenter-start.jpg
       - uses: actions/cache/restore@v4
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
       - if: inputs.line
