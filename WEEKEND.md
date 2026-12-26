@@ -12,8 +12,8 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 - **Opening:** shot 1 is "పిల్లలూ, ఈ రోజు కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
 - **Ending:** the thing nobody can explain; then Ammamma asks the children one good question about the story and leaves one last chilling but
   kind line. The workflow adds the goodbye.
-- **How she tells it:** the workflow gives every Ammamma line a frightened hushed whisper. Where the story needs another expression, start the line
-  with your own direction: `[whispers, terrified]`, `[gasps, frightened]`, `[trembling voice]`, `[slow, breathless]`, `[relieved, warm]`, in 20 to
+- **How she tells it:** the workflow gives every Ammamma line a frightened hushed voice at a normal pace: never write "slow". Where the story needs another expression, start the line
+  with your own direction: `[whispers, terrified]`, `[gasps, frightened]`, `[trembling voice]`, `[breathless]`, `[relieved, warm]`, in 20 to
   30 lines. Characters keep their own voices and directions. Short sentences and "..." build suspense.
 - **Sounds:** 12 to 20, wherever the line names something that can be heard (a creaking or slamming door, breaking glass, footsteps, wind, an owl, a bell,
   a heartbeat): `sounds: {3: ["కిర్రు", "A heavy old wooden door creaking"]}` starts at that word of shot 3. Two in one line: [word, sound, word, sound].
@@ -24,7 +24,7 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   real answer to the main fear AND one small thing at the end that nobody can explain: a gentle, helpful ghost is welcome.
 - **Never too much:** small children watch with their families. Goosebumps and a smile, no terror: nobody is hurt or killed, no blood, corpses,
   graves, possession, black magic, cruelty or weapons, no screaming faces, no ghost that attacks. The end is warm and safe.
-- **Length:** 50 to 60 shots, 4500 to 5200 characters in all, each line 12 to 150 characters (she speaks slowly): take the time to
+- **Length:** 50 to 60 shots, 4500 to 5200 characters in all, each line 12 to 150 characters: take the time to
   show the place, the fear, the wrong guesses, the search step by step, the big moment, and what everyone learned.
 - **Fields:** `long: true` and `wide: true`, `teaser`, `title` (curious, at most 60 characters), `thumb` (two to four Telugu words for the thumbnail, at most 26
   characters), `seed`, `kind`, `source`, `moral`, `caption` ([her question to the viewer in Telugu, the same in English]), `world`,

@@ -237,7 +237,7 @@ def voice():
         start=sum(map(len,seq))/sr
         lines.append(dict(start=start,end=start+len(clip)/sr,words=times and [[start+a,start+b] for a,b in times]))
         k=i if not ASK or i==0 else i-1                       # after a line with a sound a ghost story holds its breath
-        seq.extend([clip,np.zeros(int((1.3 if WIDE and k+1 in sounds and (i!=0 or not ASK) else min(gap,.32) if i in quick else gap)*sr))])
+        seq.extend([clip,np.zeros(int((.9 if WIDE and k+1 in sounds and (i!=0 or not ASK) else min(gap,.32) if i in quick else gap)*sr))])
     seq.append(np.zeros(int(.3*sr)))
     y=np.concatenate(seq)
     data=WORK/'data'
@@ -282,7 +282,7 @@ def effects(cuts):
         f=WORK/f'data/sound{k}{b}.npy'
         if not f.exists(): continue
         a=int(heard(k,cuts,MORE[k][0] if b else None)*sr); x=np.load(f).astype(np.float64)
-        if WIDE: x=x*min(.13/max(1e-6,float(np.sqrt(np.mean(x**2)))),.75/max(1e-6,float(np.max(np.abs(x)))))
+        if WIDE: x=x*min(.045/max(1e-6,float(np.sqrt(np.mean(x**2)))),.26/max(1e-6,float(np.max(np.abs(x)))))
         else: x=level(x,.07)
         x=x[:max(0,min(int((cuts[k]/30+(1.2 if WIDE else 0))*sr)-a,len(y)-a))]
         r=min(sr//3,len(x)//2)
@@ -297,6 +297,7 @@ def bed(cuts, preview=False):
     (work/sfx.wav) that the voice does not push down."""
     composed=None if preview else theme()
     y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
+    if WIDE: y*=.4                                          # a ghost story is told quietly: her voice always stands in front (the owner's wish)
     fx=None if preview else effects(cuts)
     if fx is not None and not WIDE: y+=fx
     for name,x in (('bed',y),('sfx',fx if fx is not None else y*0)): wavfile.write(WORK/f'{name}.wav',44100,(32767*np.clip(x,-.99,.99)).astype(np.int16))
