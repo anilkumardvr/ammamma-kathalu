@@ -1,30 +1,33 @@
-# A short lip-sync test for the owner: by hand only. It goes to the branch casting; nothing is published.
+# Material for a free lip-sync test: the same picture with several mouth shapes, and the voice of the shot. By hand only. It goes to the
+# branch casting; nothing is published.
 name: Lip-sync test
 on:
-  workflow_dispatch:
-    inputs:
-      story_id: { description: Story id, type: string, required: true }
-      shots: { description: "Shots, e.g. 1,3,16", type: string, required: true }
-      resolution: { description: "480p, 720p or 1080p", type: string, default: "720p" }
+  workflow_dispatch: {}
 permissions: { contents: write }
 concurrency: { group: ammamma-lipsync, cancel-in-progress: false }
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env: { STORY: "${{ inputs.story_id }}" }
+    timeout-minutes: 60
+    env: { STORY: betaal-08-the-borrowed-cow }
     steps:
       - uses: actions/checkout@v6
-      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
-      - uses: actions/cache/restore@v4
-        with: { path: ak-art, key: "art-${{ inputs.story_id }}-none", restore-keys: "art-${{ inputs.story_id }}-" }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python -m pip install -q numpy scipy pyyaml; curl -sfL https://github.com/anilkumardvr/weirdoai-shorts/releases/download/art-2026-12-27/02.jpg -o presenter.jpg
       - uses: actions/cache/restore@v4
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
-      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}", RESOLUTION: "${{ inputs.resolution }}", SHOTS: "${{ inputs.shots }}" }
-        run: python3 ammamma/lipsync.py test "$SHOTS"
-      - if: always() && hashFiles('ak-audio/talk-*') != ''
-        uses: actions/cache/save@v4
-        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }
-      - run: |
-          mkdir casting; cp out/lipsync.mp4 casting/; git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Lip-sync test"; git push -qf origin casting
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}", ONLY: "3" }
+        run: |
+          python ammamma/make.py sample; mkdir casting; cp out/sample.mp3 casting/betaal.mp3
+          cp $(find ak-work -name narration.wav | head -1) casting/betaal.wav; cp $(find ak-work -name lines.json | head -1) casting/betaal.json
+      - uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: betaal-08-the-borrowed-cow
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
+          run: python ammamma/mouths.py betaal "ak-art/betaal-08-the-borrowed-cow/03.png" "the small pale blue ghostly spirit on the king's shoulder" presenter presenter.jpg "the young man"
+      - if: always()
+        run: |
+          cp -r ak-art/mouths casting/ || true; git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Lip-sync test material"; git push -qf origin casting

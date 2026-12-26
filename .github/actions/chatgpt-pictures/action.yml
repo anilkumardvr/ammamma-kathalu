@@ -4,6 +4,7 @@ inputs:
   story: {description: Story id, required: true}
   auth: {description: CODEX_AUTH_JSON secret, required: true}
   token: {description: SECRETS_TOKEN secret, required: false, default: ""}
+  run: {description: What draws the pictures, required: false, default: python ammamma/make.py art}
 runs:
   using: composite
   steps:
@@ -47,7 +48,7 @@ runs:
         STORY: ${{ inputs.story }}
         ART_SOURCE: codex
         CODEX_HOME: ${{ steps.login.outputs.home }}
-      run: python ammamma/make.py art
+      run: ${{ inputs.run }}
     - name: Keep the refreshed ChatGPT sign-in for the next run
       if: always() && steps.login.outputs.home != ''
       shell: bash
