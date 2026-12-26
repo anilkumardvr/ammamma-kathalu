@@ -573,11 +573,12 @@ def check():
     framed=lambda s: any('{betaal}' in x[0] for x in s['shots'])
     own=lambda s: set(' '.join(plain(x[0]) for x in (s['shots'][5:-5] if s.get('long') and framed(s) else s['shots'][1:] if s.get('long') else s['shots'][2:9])).split())
     mine=own(story)
+    # an eight-minute story has so many everyday words that a short one shares many of them by chance
     for f in [*(A/'stories').glob('*.yaml'),A/'fireflies.yaml',A/'seed.yaml']:
         if f.stem==STORY or (PART and f.stem.rsplit('-p',1)[0]==tale): continue
         other=yaml.safe_load(f.read_text(encoding='utf-8'))
         theirs=own(other)
-        if other['title'].strip()==story['title'].strip() or len(mine&theirs)>.4*min(len(mine),len(theirs)):
+        if other['title'].strip()==story['title'].strip() or len(mine&theirs)>(.55 if bool(other.get('wide'))!=WIDE else .4)*min(len(mine),len(theirs)):
             sys.exit(f'too close to the earlier story {f.stem}: tell a different tale')
     if PART:
         for k in range(1,PART[1]+1):
