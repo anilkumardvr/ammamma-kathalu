@@ -10,7 +10,9 @@ moral: Fear shrinks when you go closer and look with your own eyes; learning and
 caption:
 - అర్ధరాత్రి గంట మోగించింది కోతులే. మరి నల్లబల్ల మీద రాసింది ఎవరు? మీరేం అనుకుంటున్నారు?
 - The monkeys rang the midnight bell. But who wrote on the blackboard? What do you think?
-world: A small South Indian village with mud houses and red tiled roofs, a huge old banyan tree at its edge, and beside it an old single-storey village school with peeling whitewash, a red tiled roof, a long veranda, a big classroom with wooden benches, a dusty blackboard and a large bronze bell hanging from a beam in the classroom arch with a long rope; a guava tree stands behind it; blue moonlight and warm lamp light. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. Kavya is a ten-year-old girl with two long black plaits tied with red ribbons, an orange blouse and a blue skirt. Pandu is her six-year-old brother with a round face, a green shirt, khaki shorts and a small brass lantern in his hand. Lakshmi Teacher is a young woman with round glasses, a long braid, a maroon cotton sari and a black torch. Narasayya is the village elder, an old man with a white moustache, a white shirt, a white dhoti, a towel on his shoulder and a walking stick. Mallanna is a big milkman with an orange head cloth, a striped lungi and two shiny steel milk cans on a pole. The Monkey Mother is a brown monkey with a pink face, with two tiny baby monkeys.
+world: A small South Indian village with mud houses and red tiled roofs, a huge old banyan tree at its edge, and beside it an old single-storey village school with peeling whitewash, a red tiled roof, a long veranda, a big classroom with wooden benches, a dusty blackboard and a large bronze bell hanging from a beam in the classroom arch with a long rope; a guava tree stands behind it; blue moonlight
+  and warm lamp light. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun. Kavya is a ten-year-old girl with two long black plaits tied with red ribbons, an orange blouse and a blue skirt. Pandu is her six-year-old brother with a round face, a green shirt, khaki shorts and a small brass lantern in his hand. Lakshmi Teacher is a young woman with round
+  glasses, a long braid, a maroon cotton sari and a black torch. Narasayya is the village elder, an old man with a white moustache, a white shirt, a white dhoti, a towel on his shoulder and a walking stick. Mallanna is a big milkman with an orange head cloth, a striped lungi and two shiny steel milk cans on a pole. The Monkey Mother is a brown monkey with a pink face, with two tiny baby monkeys.
 shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Night, Ammamma sits on the veranda of her tiled house with five grandchildren huddled under one big blanket around her, one oil lamp lights their excited faces, dark palm trees behind, wide medium shot from the front
@@ -78,7 +80,7 @@ shots:
 - - '{child} [frightened] అక్కా, ఎవరో గంట కొడుతున్నారు! నాకు భయం! {ammamma} అన్నాడు పాండు.'
   - Pandu clutches Kavya's arm and whispers up to her, Kavya looks toward the school, close two-shot from the side, faint lantern light
   - glow
-- - కావ్య తమ్ముణ్ని దగ్గరికి తీసుకుని, భయపడకు పాండూ, మనం చూద్దాం, అంది.
+- - కావ్య తమ్ముణ్ని దగ్గరికి తీసుకుని, {child} భయపడకు పాండూ, టీచర్ కూడా మనతోనే ఉన్నారు {ammamma} అంది.
   - same
   - glow
 - - టీచర్ తన దగ్గర ఉన్న తాళంచెవితో గేటు తీశారు. ఆ పాత గేటు కిర్రుమని పెద్దగా ఏడ్చింది.
@@ -141,11 +143,11 @@ shots:
 - - అవి ఊగినప్పుడల్లా గంట టంగ్ టంగ్ అని మోగేది. అంతే! ఊరంతా భయపడింది దీనికేనా!
   - same
   - glow
-- - లక్ష్మి టీచర్ పడీపడీ నవ్వారు. కావ్య చప్పట్లు కొట్టింది. పాండు జేబులోంచి బెల్లం ముక్క తీసి, కోతిపిల్లకి ఇచ్చాడు.
-  - Pandu holds out a small piece of jaggery on his open palm to a baby monkey that reaches with a tiny hand, Kavya and the laughing teacher beside him, warm lantern light, medium close shot
+- - లక్ష్మి టీచర్ పడీపడీ నవ్వారు. కావ్య చప్పట్లు కొట్టింది. పాండు జేబులోని జామపండు తీసి, దూరంగా గుమ్మం మీద పెట్టాడు.
+  - Medium shot in the old classroom, Pandu carefully puts a guava down on the wooden door sill far from the monkeys and steps back beside Lakshmi teacher and Kavya, who smile, warm torch light
   - glow
-- - కోతిపిల్ల బెల్లం తిని, పాండు భుజం ఎక్కి, అతని జుట్టు పట్టుకుంది. పాండు కితకితలతో పడీపడీ నవ్వాడు. ఆ భయం ఎప్పుడో మాయమైంది!
-  - same
+- - కోతిపిల్ల మెల్లగా వచ్చి, జామపండు తీసుకుని, గాల్లో పల్టీ కొట్టింది! పాండు దూరం నుంచే చూసి, పొట్ట పట్టుకుని నవ్వాడు.
+  - The baby monkey holds the guava and tumbles head over heels in the air in the middle of the classroom, Pandu laughing with both hands on his belly at a safe distance beside the door, wide shot, moonlight through broken tiles
   - glow
 - - '[soft, warm] నిజం తెలిసింది కదా! పొద్దున్నే కావ్య ఊరందరినీ బడి దగ్గరికి తీసుకొచ్చింది.'
   - Bright morning, Kavya leads a crowd of curious villagers up the path toward the school, pulling old Narasayya by the hand, wide shot, golden light
@@ -165,7 +167,7 @@ shots:
 - - బడి మళ్లీ తెరుచుకుంది! పిల్లలందరూ ఆనందంగా బల్లల మీద కూర్చుని, కావ్య ధైర్యానికి ఆగకుండా చప్పట్లు కొట్టారు.
   - Inside the clean sunny classroom, rows of happy village children sit on benches clapping toward Kavya who stands smiling by the blackboard, wide shot, warm light
   - glow
-- - 'కావ్య అందరికీ ఒక పాఠం చెప్పింది: భయం వస్తే పారిపోకూడదు, దగ్గరికి వెళ్లి చూడాలి! పిల్లలందరూ నవ్వుతూ తల ఊపారు.'
+- - 'కావ్య అందరికీ ఒక మాట చెప్పింది: భయం వేస్తే, పెద్దవాళ్లని తోడు తీసుకుని నిజం తెలుసుకోవాలి! పిల్లలందరూ నవ్వుతూ తల ఊపారు.'
   - same
   - glow
 - - '[mysterious whisper] కానీ ఆ రోజు పొద్దున్నే, ఒక వింత జరిగింది. అందరి కళ్లు నల్లబల్ల మీద ఆగిపోయాయి.'
