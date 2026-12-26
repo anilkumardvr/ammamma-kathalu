@@ -76,7 +76,7 @@ codex login
 gh secret set CODEX_AUTH_JSON --repo anilkumardvr/ammamma-kathalu < "$CODEX_HOME/auth.json" && rm "$CODEX_HOME/auth.json"
 ```
 
-ChatGPT renews this sign-in from time to time, so the workflow saves the new copy after each run. That needs SECRETS_TOKEN: a fine-grained GitHub token limited to this repository with Secrets set to Read and write. Keep this repository private. If a run says the sign-in has expired, repeat the commands above.
+ChatGPT renews this sign-in from time to time, so the workflow saves the new copy after each run. This repository is public, so the sign-in lives only in the private repository ammamma-kathalu-studio, which draws the pictures (studio/draw.yml, ammamma/studio.py). Both repositories have the secret SECRETS_TOKEN: a fine-grained GitHub token limited to these two, with Actions, Contents, Secrets and Workflows set to Read and write. Never make the studio public. If a run says the sign-in has expired, repeat the commands above.
 
 ## Sound and captions
 
