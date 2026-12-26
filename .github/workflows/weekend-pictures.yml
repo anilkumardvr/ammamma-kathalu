@@ -1,0 +1,23 @@
+# Only draws the pictures of a weekend story ahead of time and keeps them, so that weekend.yml finds them ready. Records and uploads nothing.
+name: Ammamma Kathalu weekend pictures
+on:
+  workflow_dispatch:
+    inputs:
+      story_id: { description: Story id, type: string, required: true }
+permissions: { contents: read }
+concurrency: { group: ammamma-weekend, cancel-in-progress: false }
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pyyaml && sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: ${{ inputs.story_id }}
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
