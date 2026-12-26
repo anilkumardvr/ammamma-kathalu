@@ -181,9 +181,11 @@ def dialogue(line, voices):
         rest = np.zeros(int(.14*SR),x.dtype); out += [x,rest]; at += (len(x)+len(rest))/SR
     return np.concatenate(out[:-1]), times
 
+MOOD = ''          # how Ammamma tells the whole story, as a voice direction: make.py sets it for the weekend ghost stories
+
 def narrate(line, cast=None):
     """one voice; a character's line that comes out far too fast has lost words, so it is spoken again"""
-    if not cast: return speak(line)
+    if not cast: return speak(MOOD+' '+line if MOOD and not line.startswith('[') else line)
     best = None
     for seed in range(3):
         got = speak(line,cast,seed)

@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       story_id: { description: Story id, type: string, required: true }
+      lines: { description: "Only these shots, e.g. 5,6,7 (empty = the whole story)", type: string, default: "" }
 permissions: { contents: write }
 concurrency: { group: ammamma-voices, cancel-in-progress: false }
 jobs:
@@ -17,8 +18,15 @@ jobs:
       - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
       - uses: actions/cache/restore@v4
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
-      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}" }
-        run: python3 ammamma/make.py check && python3 ammamma/make.py voice
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}", LINES_ONLY: "${{ inputs.lines }}" }
+        run: |
+          python3 ammamma/make.py check
+          [ -n "$LINES_ONLY" ] || { python3 ammamma/make.py voice; exit 0; }
+          python3 - <<'PY'
+          import os, sys; sys.path.insert(0,'ammamma')
+          import make as m
+          m.shots[:]=[m.shots[int(i)-1] for i in os.environ['LINES_ONLY'].split(',')]; m.sounds={}; m.ASK=None; m.voice()
+          PY
       - if: always() && hashFiles('ak-audio/**') != ''
         uses: actions/cache/save@v4
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }

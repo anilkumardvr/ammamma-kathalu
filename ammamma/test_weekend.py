@@ -11,12 +11,13 @@ class Week(unittest.TestCase):
         w.STORIES.mkdir(parents=True); w.OUT.mkdir(); self.at('2030-01-04T04:00:00Z'); self.log=[]        # a Friday
         for m in (mock.patch.object(w,'now',lambda:self.t),mock.patch.object(w,'gh',lambda *a:self.log.append(a) or 'x/1'),mock.patch.dict(os.environ,{'GITHUB_REPOSITORY':'o/r'})): m.start(); self.addCleanup(m.stop)
     def at(self,s): self.t=w.when(s)
-    def test_waits_for_the_first_approved_story_then_one_a_week(self):
-        self.assertEqual(w.step(),('weekend-2030-01-06','none')); (w.STORIES/'weekend-2029-12-30.yaml').write_text('x'); self.assertEqual(w.step(),('weekend-2029-12-30','make'))
-        w.save('weekend-2029-12-30','t','V','booked','2030-01-06T05:30:00Z'); self.assertEqual(w.step()[1],'none')
-        self.at('2030-01-06T06:00:00Z'); self.assertEqual(w.step()[1],'none'); self.at('2030-01-11T04:00:00Z'); self.assertEqual(w.step(),('weekend-2030-01-13','write'))
+    def test_waits_for_the_first_approved_story_then_two_a_weekend(self):
+        self.assertEqual(w.step(),('weekend-2030-01-05','none')); (w.STORIES/'weekend-2029-12-30.yaml').write_text('x'); self.assertEqual(w.step(),('weekend-2029-12-30','make'))
+        w.save('weekend-2029-12-30','t','V','booked','2030-01-05T14:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-06','write'))
+        w.save('weekend-2030-01-06','t','V','booked','2030-01-06T05:30:00Z'); self.assertEqual(w.step()[1],'none')
+        self.at('2030-01-10T15:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-12','write'))
     def test_upload_is_booked_for_sunday_made_for_kids_then_live(self):
-        s='weekend-2030-01-06'; (w.OUT/'meta.json').write_text(json.dumps(dict(story=s,wide=True,narrated=True,title='కథ',caption=['a','b'])))
+        s='weekend-2030-01-06'; self.at('2030-01-05T16:00:00Z'); (w.OUT/'meta.json').write_text(json.dumps(dict(story=s,wide=True,narrated=True,title='కథ',caption=['a','b'])))
         api=mock.Mock(); api.upload.return_value='V'; api.finish.side_effect=OSError
         with mock.patch.object(w,'channel',lambda:api):
             with self.assertRaises(OSError): w.post(s,0)

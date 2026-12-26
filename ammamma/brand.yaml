@@ -26,6 +26,14 @@ music: >-
   children a bedtime story. The breathy, sweet flute leads from the first second to the last with long flowing notes and gentle
   Carnatic ornaments. Behind it only a soft tanpura drone, very light veena plucks and a faint gentle mridangam.
   Peaceful, warm and magical, a little mysterious in the middle, happy gentle resolve at the end. Slow tempo, no vocals.
+# How Ammamma tells the weekend ghost stories from the first line to the last (acted, not read): the owner's wish of 2026-12-25.
+weekend_mood: "[low mysterious voice, slow, eerie, suspenseful]"
+# Under the big weekend stories, which are a little spooky.
+weekend_music: >-
+  Mysterious, slightly eerie background music for a spooky ghost story told to children at night by a South Indian grandmother.
+  A lonely low bamboo flute (bansuri) plays slow haunting phrases over a deep soft tanpura drone, sparse veena notes, distant
+  temple-like bells and very quiet low strings. Suspenseful and magical, never loud, never shocking, with a warm hopeful turn at
+  the end. Slow tempo, no drums, no vocals.
 # The voices of the characters (ElevenLabs library voices that speak Telugu; the owner chose them on 2026-12-25). Ammamma is
 # the variable AMMAMMA_VOICE_ID. A story line switches the voice with {betaal}, {vikram} ... and back with {ammamma}.
 # pitch 1.10 = ten percent higher; tempo 0.94 = a little slower; echo = Betaal's ghost sound.

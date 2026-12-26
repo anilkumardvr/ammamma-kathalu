@@ -1,12 +1,12 @@
-"""The big widescreen weekend story for YouTube, one a week by itself (.github/workflows/weekend.yml, rules in WEEKEND.md).
+"""The big widescreen weekend story for YouTube, two a week by themselves (.github/workflows/weekend.yml, rules in WEEKEND.md).
 
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
-  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Sunday at 11:00 am India time
+  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 8:00 pm or Sunday at 11:00 am India time
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
   python ammamma/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
   python ammamma/weekend.py reel      posts the Reel of a video that is live. ammamma/weekend_reels.txt: id | started, or the Instagram link
 
-Stories are ammamma/stories/weekend-<Sunday>.yaml. ammamma/weekend_posted.txt: id | title | YouTube id | state | time (UTC).
+Stories are ammamma/stories/weekend-<its day>.yaml. ammamma/weekend_posted.txt: id | title | YouTube id | state | time (UTC).
 State: uploading, private (the last step failed: tried again), booked, live, held. Until the owner has approved the first weekend
 story (it is then in ammamma/stories/ as the model), nothing is written or made.
 """
@@ -16,7 +16,7 @@ import publish as ig, yt_api, youtube
 
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
 INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
-HOUR = 11                                              # Sunday 11 am India: between the two daily stories
+TIMES = {5:20, 6:11}                                   # India: Saturday 8 pm, after the daily stories, and Sunday 11 am, between them
 LISTS = youtube.LISTS+['Weekend','Long']
 
 def now(): return dt.datetime.now(dt.timezone.utc)
@@ -28,12 +28,13 @@ def write(lines): DONE.write_text(''.join(' | '.join(r)+'\n' for r in lines),enc
 def save(story, title, video, state, at): write([r for r in rows() if r[0]!=story]+[[story,title.replace('|','/'),video,state,at]])
 
 def slot():
-    """the next free Sunday 11 am"""
-    t = now().astimezone(INDIA); day = t.date()+dt.timedelta(days=6-t.weekday()); taken = {r[4] for r in rows()}
+    """the next free Saturday 8 pm or Sunday 11 am"""
+    t = now().astimezone(INDIA); day = t.date(); taken = {r[4] for r in rows()}
     while True:
-        at = dt.datetime.combine(day,dt.time(HOUR),INDIA)
-        if at-t>dt.timedelta(minutes=30) and utc(at) not in taken: return at
-        day += dt.timedelta(days=7)
+        if day.weekday() in TIMES:
+            at = dt.datetime.combine(day,dt.time(TIMES[day.weekday()]),INDIA)
+            if at-t>dt.timedelta(minutes=30) and utc(at) not in taken: return at
+        day += dt.timedelta(days=1)
 
 def step():
     done = {r[0]:r for r in rows()}; have = sorted(f.stem for f in STORIES.glob('weekend-*.yaml'))
@@ -42,7 +43,7 @@ def step():
     left = [i for i in have if i not in done]
     if left: return left[0],'make'
     story = f'weekend-{slot().date()}'
-    if not have or slot()-now()>dt.timedelta(days=4): return story,'none'       # no approved model yet, or this week has its story
+    if not have or slot()-now()>dt.timedelta(days=4): return story,'none'       # no approved model yet, or this weekend has both stories
     return story,'write'
 
 def tell(title, text, close=False):
@@ -54,7 +55,7 @@ def channel(): api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel()
 def details(meta):
     te, en = meta.get('caption') or ('','')
     tags = youtube.TAGS.replace('#Shorts ','').replace('#TeluguShorts #ViralShorts #TrendingShorts ','#Trending ')
-    return f"{meta['title']} | Big Vikram Betaal Telugu Story"[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే పెద్ద విక్రమార్క బేతాళ కథ. ప్రతి ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long Vikram Betaal story in Telugu, told by Ammamma. A new one every Sunday.\n\n{tags}"
+    return f"{meta['title']} | Big Vikram Betaal Telugu Story"[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే పెద్ద విక్రమార్క బేతాళ కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long Vikram Betaal story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}"
 
 def post(story, pause=15):
     meta = json.loads((OUT/'meta.json').read_text(encoding='utf-8')); old = {r[0]:r for r in rows()}.get(story)
@@ -69,9 +70,9 @@ def post(story, pause=15):
             raise
         save(story,title,video,'private','')
     at = slot(); missing = api.finish(video,OUT/'cover.jpg',[] if old else LISTS,True,pause=pause,at=utc(at)); save(story,title,video,'booked',utc(at))
-    text = (f"the big weekend story is on YouTube and goes public by itself on **Sunday {at:%d %B} at 11:00 am India time**.\n\n**{title}**\n\n"
+    text = (f"the big weekend story is on YouTube and goes public by itself on **{at:%A %d %B} at {at:%I:%M %p} India time**.\n\n**{title}**\n\n"
             f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.'+''.join(f'\n\n⚠️ Without its {x}' for x in missing))
-    print(text); tell(f'🎬 Ready for Sunday: {title}',text)
+    print(text); tell(f'🎬 Ready for {at:%A}: {title}',text)
 
 def keep(story):
     meta = json.loads(Path('reel/meta.json').read_text(encoding='utf-8')); repo = os.environ['GITHUB_REPOSITORY']
