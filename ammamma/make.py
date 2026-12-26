@@ -543,7 +543,7 @@ def check():
     old=STORY=='weekend-2026-12-27'
     # since Dec 26 2026 a daily story is under a minute, with her opening and goodbye (17 seconds) in it (the owner's wish)
     if STORY not in done and LONG and not WIDE and not PART and not (8<=N<=11 and 560<=total<=685): sys.exit(f'{N} shots, {total} characters: a daily story has 8 to 11 shots and 560 to 685 characters with the goodbye line, so that it stays under a minute')
-    most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,700,1500) if LONG else (75,330,600)
+    most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,540,1500) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']
         if shots[0][1]=='same' or any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])) or not 18<=len(own)<=(32 if old else 48): sys.exit(f'{len(own)} pictures: keep it between 30 and 48, the first shot needs its own, never "same" twice in a row')
