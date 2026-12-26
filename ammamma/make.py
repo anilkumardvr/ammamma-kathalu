@@ -447,7 +447,7 @@ PlayResY: {PH}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Noto Sans Telugu,{100 if REEL else 68},&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,{5 if REEL else 2},{40 if REEL else 82},{40 if REEL else 82},{70 if WIDE else 330},1
+Style: Caption,Noto Sans Telugu,{100 if REEL else 68},&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,{5 if REEL else 2},{40 if REEL else 82},{40 if REEL else 82},{70 if WIDE else 400},1
 Style: Follow,Noto Sans Telugu,64,&H0047D7FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,90,90,0,1
 Style: Name,Ramabhadra,{min(290,int(4500/max(12,len(story.get('thumb') or ''))))},&H0055D0FF,&H00FFFFFF,&H00220A2A,&H90000000,0,0,0,0,100,100,0,0,1,9,4,5,50,50,0,1
 Style: Foot,Noto Sans Telugu,58,&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,50,50,0,1
@@ -455,7 +455,7 @@ Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    ass+=f"Dialogue: 0,0:00:00.00,{stamp(TOTAL)},Brand,,0,0,0,,{brand['name']}{' · '+LABEL if LABEL else ''}\n"
+    if LABEL: ass+=f"Dialogue: 0,0:00:00.00,{stamp(TOTAL)},Brand,,0,0,0,,{LABEL}\n"
     if REEL: ass+=f"Dialogue: 0,0:00:00.00,{stamp(TOTAL)},Name,,0,0,0,,{{\\pos(540,330)}}{story['thumb']}\nDialogue: 0,0:00:00.00,{stamp(TOTAL)},Foot,,0,0,0,,{{\\pos(540,1500)}}{brand['reel_foot']}\n"
     for i,(line,_,_) in enumerate(shots):
         end=cta_at if (i==len(shots)-1 and cta_at) else cuts[i+1]
@@ -473,7 +473,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         said=lines[N].get('words') and [[a/speed,b/speed] for a,b in lines[N]['words']]
         for text,w,a,b in pieces(CTA,said,cta_at,TOTAL): ass+=caption(text,w,a,b,'Caption')
     elif cta_at:
-        low='\\an2\\pos(960,1010)' if WIDE else '\\an2\\pos(540,1590)' if LONG or clip(N-1) else ''        # below the faces
+        low='\\an2\\pos(960,1010)' if WIDE else '\\an2\\pos(540,1520)' if LONG or clip(N-1) else ''        # below the faces
         ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(TOTAL)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
     if REEL: ass=re.sub(r'(,Caption,,0,0,0,,)',r'\1{\\pos(540,1330)}',ass)
     (WORK/'titles.ass').write_text(ass)
@@ -484,7 +484,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if not preview:
         args+=['-i',str(WORK/'data/narration.wav'),*(['-i',str(WORK/'sfx.wav')] if WIDE else []),'-filter_complex',blend(speed,1),
                '-map','0:v','-map','[a]']
-    args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir={A}/fonts,fade=in:d=0.35,fade=out:st={TOTAL/30-.6}:d=0.6",
+    mark,x,y=(320,36,30) if REEL else (190,40,30) if WIDE else (250,28,168)       # the channel logo at the top left, below the apps' top bar
+    args+=['-vf',f"movie={A}/brand/watermark.png,scale={mark}:-1,format=rgba,colorchannelmixer=aa=0.92[logo];[in]eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5[pic];[pic][logo]overlay={x}:{y},{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir={A}/fonts,fade=in:d=0.35,fade=out:st={TOTAL/30-.6}:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',
            '-c:a','aac','-movflags','+faststart','-t',str(TOTAL/30),str(OUT/'short.mp4')]
     FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, the total stays exact
