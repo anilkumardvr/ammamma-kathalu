@@ -304,9 +304,9 @@ def effects(cuts):
         if not f.exists(): continue
         a=int(heard(k,cuts,MORE[k][0] if b else None)*sr); x=np.load(f).astype(np.float64)
         hit=(MORE[k][1] if b else sounds[k]) in SCARES
-        if hit: x=x[:5*sr]; x=x*.36/max(1e-6,float(np.max(np.abs(x))))      # louder than the other sounds, softer than in the other channel: children listen
-        elif WIDE: x=x*min(.045/max(1e-6,float(np.sqrt(np.mean(x**2)))),.26/max(1e-6,float(np.max(np.abs(x)))))
-        else: x=level(x,.07)
+        if hit: x=x[:5*sr]; x=x*.23/max(1e-6,float(np.max(np.abs(x))))      # louder than the other sounds, softer than in the other channel: children listen
+        elif WIDE: x=x*min(.027/max(1e-6,float(np.sqrt(np.mean(x**2)))),.155/max(1e-6,float(np.max(np.abs(x)))))
+        else: x=level(x,.042)
         x=x[:max(0,min(int((cuts[k]/30+(4 if hit else 1.2 if WIDE else 0))*sr)-a,len(y)-a))]
         r=min(sr//3,len(x)//2)
         if r: x[:r//4]*=1 if hit else np.linspace(0,1,r//4); x[-r:]*=np.linspace(1,0,r)
