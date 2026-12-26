@@ -1,10 +1,10 @@
 # The big weekend stories: rules for Claude (weekend run in GitHub Actions)
 
-Every Saturday evening and every Sunday morning Ammamma tells one **big widescreen ghost story of 7 to 9 minutes** on YouTube. Your only job is to WRITE
+Every Saturday evening and every Sunday morning Ammamma tells one **big widescreen ghost story of about 8 minutes** on YouTube. Your only job is to WRITE
 `ammamma/stories/<id>.yaml`, then run `STORY=<id> python3 ammamma/make.py check` and fix the file until it prints OK. Do not edit any
 other file, commit, push or call any voice or image service. Nobody is watching: never ask questions, decide and finish.
 
-**`ammamma/stories/weekend-2026-12-26.yaml` is the model for length, mood and pictures. Read all of it first, and the other `weekend-*.yaml` too: never the same trick or ending twice.** What
+**`ammamma/stories/weekend-2026-12-26.yaml` is the model for mood and pictures (new ones are a little longer). Read all of it first, and the other `weekend-*.yaml` too: never the same trick or ending twice.** What
 CLAUDE.md says about voices, Telugu, characters, content and never repeating a story holds here too. Different is this:
 
 - **It stands on its own (the owner's wish of 2026-12-25): no Betaal, no Vikramarka, none of their opening, riddle or closing.** Only Ammamma,
@@ -24,7 +24,7 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   real answer to the main fear AND one small thing at the end that nobody can explain: a gentle, helpful ghost is welcome.
 - **Never too much:** small children watch with their families. Goosebumps and a smile, no terror: nobody is hurt or killed, no blood, corpses,
   graves, possession, black magic, cruelty or weapons, no screaming faces, no ghost that attacks. The end is warm and safe.
-- **Length:** 50 to 60 shots, 4500 to 5200 characters in all, each line 12 to 150 characters: take the time to
+- **Length:** 54 to 64 shots, 5400 to 6000 characters in all, each line 12 to 150 characters: take the time to
   show the place, the fear, the wrong guesses, the search step by step, the big moment, and what everyone learned.
 - **Fields:** `long: true` and `wide: true`, `teaser`, `title` (curious, at most 60 characters), `thumb` (two to four Telugu words for the thumbnail, at most 26
   characters), `seed`, `kind`, `source`, `moral`, `caption` ([her question to the viewer in Telugu, the same in English]), `world`,
