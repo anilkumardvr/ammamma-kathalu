@@ -121,7 +121,9 @@ CACHE = Path('ak-audio')
 def eleven(path, body, label):
     """One ElevenLabs request. Replies are kept in ak-audio, so a rerun never pays twice for the same sound."""
     key = hashlib.sha256(json.dumps([path,body],sort_keys=True).encode()).hexdigest()[:24]
-    kept = CACHE/key
+    kept = CACHE/key; fixed = Path(__file__).parent/'voice'/f'{key}.json'       # the recordings that Ammamma's talking clips belong to
+    if fixed.is_file():
+        return fixed.read_bytes()
     if kept.is_file():
         return kept.read_bytes()
     data = post(f'https://api.elevenlabs.io/v1/{path}',{'xi-api-key':setting('ELEVENLABS_API_KEY')},body,label,2)

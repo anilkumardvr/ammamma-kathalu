@@ -27,6 +27,14 @@ class Clips(unittest.TestCase):
         with mock.patch.object(m,'PART',[2,3]): self.assertEqual(m.clip(0),f)
     def test_story_clip_wins(self):
         self.make('betaal-ending.mp4'); own=self.make(m.STORY+'/10.mp4'); self.assertEqual(m.clip(9),own)
+    def test_talking_opening_only_for_her_own_words_and_when_switched_on(self):
+        f=self.a/'talking/opening.mp4'; f.parent.mkdir(); f.write_bytes(b'x'); own=[[m.OPENING,'','glow']]+[['x','','glow']]*9
+        with mock.patch.object(m,'LONG',True), mock.patch.object(m,'shots',own):
+            with mock.patch.dict(os.environ,{'TALKING':'off'}): self.assertIsNone(m.clip(0))
+            with mock.patch.dict(os.environ,{'TALKING':'on'}): self.assertEqual([m.clip(i) for i in range(3)],[f,None,None])
+        with mock.patch.object(m,'LONG',True), mock.patch.dict(os.environ,{'TALKING':'on'}): self.assertIsNone(m.clip(0))
+    def test_talking_clip_keeps_its_speed(self):
+        self.assertIn('setpts=PTS*1.0000',' '.join(m.clip_frames(self.make('../talking/x.mp4'),63)))
     def test_exact_length(self):
         f=self.make('x.mp4')
         for n in (36,60,95): self.assertEqual(len(sp.check_output(m.clip_frames(f,n))),n*1080*1920*3)

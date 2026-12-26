@@ -71,12 +71,22 @@ def run(*cmd):
 def ff(*cmd):
     run('ffmpeg','-loglevel','error','-y',*cmd)
 
+# Ammamma's own talking clips, made once with ElevenLabs lip-sync and used in every story: ammamma/talking/opening.mp4 (line 1 and the
+# subscribe line) and goodbye.mp4 (the goodbye). Their lips fit one recording of these lines, kept in ammamma/voice/ and used every time.
+OPENING, LEAD = 'పిల్లలూ, ఈ రోజు కథ వింటారా?', .2          # goodbye.mp4 starts LEAD seconds before her first word
+def talking(name):
+    f = A/'talking'/f'{name}.mp4'
+    on = str(os.getenv('TALKING') or brand.get('talking') or 'off').lower() in ('on','true')
+    fits = LONG and not WIDE and brand['opening_speed']==1 and story.get('opening_speed',1)==1 and (shots[0][0]==OPENING if name=='opening' else CTA==CTAS[0] and len(CTAS)==1)
+    return f if on and fits and f.is_file() else None
+
 def clip(i):
     """a ready-made animated clip for shot i (0-9), or None: ammamma/clips/<id>/NN.mp4 for one story,
     ammamma/clips/ammamma-opening.mp4 (Ammamma starts a story for the children) as the first shot of every Betaal tale, and
     ammamma/clips/betaal-ending.mp4 (Betaal flies back to the banyan tree) as the last shot of every Betaal tale.
     A part that goes on tomorrow ends on its own cliffhanger, so it keeps its own picture."""
     if WIDE: return None
+    if i==0 and talking('opening'): return talking('opening')
     own = A/'clips'/STORY/f'{i+1:02}.mp4'
     if own.is_file(): return own
     opening, ending = A/'clips'/'ammamma-opening.mp4', A/'clips'/'betaal-ending.mp4'
@@ -87,9 +97,9 @@ def clip(i):
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 
 def clip_frames(src, n):
-    """ffmpeg command giving exactly n frames of a clip: slowed by at most 15%, then the last frame is held"""
+    """ffmpeg command giving exactly n frames of a clip: slowed by at most 15%, then the last frame is held. A talking clip is never slowed"""
     length = float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(src)]))
-    slow = min(1.15,max(1,n/30/length))
+    slow = 1 if Path(src).parent.name=='talking' else min(1.15,max(1,n/30/length))
     return ['ffmpeg','-v','error','-i',str(src),'-an','-vf',f'setpts=PTS*{slow:.4f},fps=30,{FIT},tpad=stop=-1:stop_mode=clone',
             '-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
 
@@ -463,10 +473,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
            '-c:a','aac','-movflags','+faststart','-t',str(TOTAL/30),str(OUT/'short.mp4')]
     FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, the total stays exact
     with sp.Popen(args,stdin=sp.PIPE) as enc:
-        tail=[]
-        for i,(_,_,effect) in enumerate(shots):
-            n=cuts[i+1]-cuts[i]+(X if i<len(shots)-1 else 0)
-            moving=clip(i)
+        tail=[]; views=[(i,x[2],cuts[i],cuts[i+1],clip(i)) for i,x in enumerate(shots)]
+        bye=talking('goodbye') if cta_at and speed==1 else None
+        if bye:                                               # she says the goodbye herself, in a picture of its own
+            at=round(30*(lines[N]['start']-LEAD)); views[-1]=(*views[-1][:3],at,views[-1][4]); views.append((N-1,'glow',at,TOTAL,bye))
+        for v,(i,effect,begin,stop,moving) in enumerate(views):
+            n=stop-begin+(X if v<len(views)-1 else 0)
             with (WORK/f'{i}.rgb').open('rb') as src:
                 cam=sp.Popen(clip_frames(moving,n) if moving else [str(WORK/'camera'),str(n),str(i),effect,str(story['seed']),'0.3' if drawn(i)!=i else '0'],
                              stdin=sp.DEVNULL if moving else src,stdout=sp.PIPE)
@@ -477,7 +489,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     if k<len(tail):
                         w=(k+1)/(X+1); w=w*w*(3-2*w)
                         fr=(np.frombuffer(tail[k],np.uint8)*(1-w)+np.frombuffer(fr,np.uint8)*w).astype(np.uint8).tobytes()
-                    if k>=n-X and i<len(shots)-1: new.append(fr)      # held back, blended into the next shot
+                    if k>=n-X and v<len(views)-1: new.append(fr)      # held back, blended into the next shot
                     else: enc.stdin.write(fr)
                 if cam.wait(): sys.exit(f'camera failed on shot {i+1}')
             tail=new

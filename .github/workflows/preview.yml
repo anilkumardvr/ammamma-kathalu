@@ -1,0 +1,56 @@
+# Makes one waiting story as a preview for the owner. By hand only. The video goes to the branch preview: it is never posted from here, and the
+# pictures and the voice stay stored for the real video, so nothing is paid twice.
+name: Story preview
+on:
+  workflow_dispatch:
+    inputs:
+      story_id: { description: Story id, type: string, required: true }
+permissions: { contents: write }
+concurrency: { group: ammamma-kathalu, cancel-in-progress: false }
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { STORY: "${{ inputs.story_id }}", TALKING: "on" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pyyaml; sudo apt-get update -q; sudo apt-get install -y -q ffmpeg g++ fonts-noto-core
+      - uses: actions/cache/restore@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
+      # the recordings of the opening and the goodbye that the talking clips belong to are kept for good
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}" }
+        run: |
+          python - <<'PY'
+          import sys, pathlib
+          sys.path.insert(0,'ammamma')
+          import make, providers
+          real=providers.post; paid=[]
+          providers.post=lambda *a,**k:(paid.append(1),real(*a,**k))[1]
+          folder=pathlib.Path('ammamma/voice'); folder.mkdir(exist_ok=True); before={f.name for f in providers.CACHE.glob('*')}
+          seen=[]; first=providers.eleven
+          def eleven(path,body,label):
+              import hashlib, json
+              data=first(path,body,label); seen.append((hashlib.sha256(json.dumps([path,body],sort_keys=True).encode()).hexdigest()[:24],data)); return data
+          providers.eleven=eleven
+          for line in (make.OPENING,make.ASK,make.CTAS[0]): providers.narrate(line)
+          for key,data in seen: (folder/f'{key}.json').write_bytes(data)
+          print('Kept',len(seen),'recordings, newly recorded:',len(paid))
+          PY
+      - uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: ${{ inputs.story_id }}
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}" }
+        run: python ammamma/make.py voice
+      - if: always() && hashFiles('ak-audio/**') != ''
+        uses: actions/cache/save@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - run: python ammamma/make.py render && python ammamma/make.py cover
+      - run: |
+          mkdir preview; cp out/short.mp4 out/cover.jpg out/meta.json preview/; cp -r ammamma/voice preview/voice; cp ak-work/*/data/lines.json ak-work/*/data/narration.wav preview/
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan preview; git rm -rfq --cached .; git add -f preview; git commit -qm "Preview: $STORY"; git push -qf origin preview
