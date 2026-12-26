@@ -1,0 +1,19 @@
+# Once, while this repository is still private: gives the private studio the ChatGPT sign-in and its key, and takes the sign-in away here.
+name: Move the drawing to the private studio
+on: workflow_dispatch
+permissions: {}
+concurrency: { group: ammamma-kathalu, cancel-in-progress: false }
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: { GH_TOKEN: "${{ secrets.SECRETS_TOKEN }}", AUTH: "${{ secrets.CODEX_AUTH_JSON }}", S: "${{ github.repository }}-studio" }
+        run: |
+          [ "$(gh api "repos/$S" --jq .private)" = true ] || { echo "::error::The studio is missing, public, or the key may not use it"; exit 1; }
+          gh api "repos/$S/actions/workflows/draw.yml" --jq .state
+          printf '%s' "$AUTH" | jq -e '.auth_mode=="chatgpt"' >/dev/null
+          printf '%s' "$AUTH" | gh secret set CODEX_AUTH_JSON --repo "$S"
+          printf '%s' "$GH_TOKEN" | gh secret set SECRETS_TOKEN --repo "$S"
+          gh secret delete CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY"
+          echo "Moved"

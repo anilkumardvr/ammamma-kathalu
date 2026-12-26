@@ -52,7 +52,6 @@ jobs:
         uses: ./.github/actions/chatgpt-pictures
         with:
           story: ${{ inputs.story }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
       - name: Reuse the theme and any sound already made
         if: inputs.narration
