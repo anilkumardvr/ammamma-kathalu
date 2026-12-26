@@ -8,7 +8,34 @@ on:
 permissions: { contents: write }
 concurrency: { group: ammamma-lipsync, cancel-in-progress: false }
 jobs:
+  portrait:
+    if: inputs.shot == 'ammamma'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { STORY: betaal-08-the-borrowed-cow }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python -m pip install -q numpy scipy pyyaml
+      - uses: actions/cache/restore@v4
+        with: { path: ak-art, key: art-betaal-05-honest-woodcutter-none, restore-keys: art-betaal-05-honest-woodcutter- }
+      - run: mv ak-art/betaal-05-honest-woodcutter ak-ref; rm -rf ak-art
+      - uses: actions/cache/restore@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}", ONLY: "1" }
+        run: python ammamma/make.py sample; mkdir casting; cp out/sample.mp3 casting/; cp $(find ak-work -name narration.wav | head -1) $(find ak-work -name lines.json | head -1) casting/
+      - uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: betaal-08-the-borrowed-cow
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
+          run: python ammamma/portrait.py
+      - run: |
+          cp ak-art/portrait/ammamma.png casting/; git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Lip-sync test material"; git push -qf origin casting
   test:
+    if: inputs.shot != 'ammamma'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { STORY: betaal-08-the-borrowed-cow }
