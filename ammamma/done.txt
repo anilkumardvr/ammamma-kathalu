@@ -4,3 +4,4 @@ betaal-03-lion-makers
 betaal-04-three-suitors
 betaal-05-honest-woodcutter
 betaal-06-two-friends-and-the-well
+betaal-07-the-greedy-cook
