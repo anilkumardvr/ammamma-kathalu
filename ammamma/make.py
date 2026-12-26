@@ -223,6 +223,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if REEL: return reel_cover()
     print('Thumbnail ready')
 
+SCARES = ('SCARE 1','SCARE 2')          # the two jump-scare hits of the ghost stories, made once from the owner's starred sounds: ammamma/sounds/
+def sound(what): return providers.decode((A/'sounds'/f'{what.lower().replace(" ","-")}.mp3').read_bytes()) if what in SCARES else providers.sound(what)
+
 def voice():
     sr=providers.SR; providers.MOOD,providers.TELLER=(brand.get('weekend_mood') or '',brand.get('weekend_teller') or {}) if WIDE else ('',{})
     parts=[shot[0] for shot in shots]+[CTA]
@@ -259,10 +262,10 @@ def voice():
     if theme is not None: np.save(data/'theme.npy',theme)
     print('Music: composed theme' if theme is not None else 'Music: built-in score')
     for k,what in sounds.items():
-        x=providers.sound(what)
+        x=sound(what)
         if x is not None: np.save(data/f'sound{k}.npy',x)
     for k,(_,what) in MORE.items():
-        x=providers.sound(what)
+        x=sound(what)
         if x is not None: np.save(data/f'sound{k}b.npy',x)
 
 def level(x,rms):
@@ -292,11 +295,13 @@ def effects(cuts):
         f=WORK/f'data/sound{k}{b}.npy'
         if not f.exists(): continue
         a=int(heard(k,cuts,MORE[k][0] if b else None)*sr); x=np.load(f).astype(np.float64)
-        if WIDE: x=x*min(.045/max(1e-6,float(np.sqrt(np.mean(x**2)))),.26/max(1e-6,float(np.max(np.abs(x)))))
+        hit=(MORE[k][1] if b else sounds[k]) in SCARES
+        if hit: x=x[:5*sr]; x=x*.36/max(1e-6,float(np.max(np.abs(x))))      # louder than the other sounds, softer than in the other channel: children listen
+        elif WIDE: x=x*min(.045/max(1e-6,float(np.sqrt(np.mean(x**2)))),.26/max(1e-6,float(np.max(np.abs(x)))))
         else: x=level(x,.07)
-        x=x[:max(0,min(int((cuts[k]/30+(1.2 if WIDE else 0))*sr)-a,len(y)-a))]
+        x=x[:max(0,min(int((cuts[k]/30+(4 if hit else 1.2 if WIDE else 0))*sr)-a,len(y)-a))]
         r=min(sr//3,len(x)//2)
-        if r: x[:r//4]*=np.linspace(0,1,r//4); x[-r:]*=np.linspace(1,0,r)
+        if r: x[:r//4]*=1 if hit else np.linspace(0,1,r//4); x[-r:]*=np.linspace(1,0,r)
         y[a:a+len(x)]+=x
     return y
 

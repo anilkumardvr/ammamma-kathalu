@@ -18,6 +18,9 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 - **Sounds:** 12 to 20, wherever the line names something that can be heard (a creaking or slamming door, breaking glass, footsteps, wind, an owl, a bell,
   a heartbeat): `sounds: {3: ["కిర్రు", "A heavy old wooden door creaking"]}` starts at that word of shot 3. Two in one line: [word, sound, word, sound].
   Describe one clear real sound each. No music, no human screams.
+- **Jump scares (the owner's wish of 2026-12-26):** two loud horror hits are ready: write `SCARE 1` (long, orchestral) or `SCARE 2` (short, metallic) as the sound,
+  exactly like that: `{31: ["తెరుచుకుంది", "SCARE 1"]}`. One in every story, at most two, each at the most frightening surprise of the story, on the LAST word of its line, so that it
+  hits in the pause after it; the lines before it are quiet. Never in the first eight lines and never in the last ten.
 - **A ghost story, a little spooky (the owner's wish):** a place people fear at night (an old bungalow, a lonely well, a ferry without a boatman, a
   forest path, a palace room nobody opens), strange signs one after the other (a light, footsteps, a shadow, a door, a bell), and people
   who are afraid. Build it up slowly: quiet, a sound, a wrong guess, a surprise. Kind, clever or quietly brave people go closer. There is a
