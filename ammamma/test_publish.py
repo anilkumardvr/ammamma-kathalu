@@ -88,7 +88,7 @@ class Daily(unittest.TestCase):
     def setUp(self): self.clock=at(17,27); self.clock.start(); self.addCleanup(self.clock.stop)
     def test_two_a_day_one_for_each_time(self):
         f=Fake([(f'ammamma-{x}-1',p.READY) for x in 'abcd']); n=lambda: f.log.count('Publish')
-        for clock,want in ((at(1,30),0),(at(6,40),0),(at(6,57),1),(at(11),1),(at(17,10),1),(at(17,27),2),(at(23,50),2),(at(0,30,6),2),(at(6,57,6),3)):
+        for clock,want in ((at(1,30),0),(at(6,57),0),(at(7,57),1),(at(11),1),(at(16,40),1),(at(16,57),2),(at(23,50),2),(at(0,30,6),2),(at(7,57,6),3)):
             with clock: f.run(p.due,True); self.assertEqual(n(),want)
         self.assertNotIn('⚠️',str(f.log))
     def test_two_videos_are_kept_ready(self):

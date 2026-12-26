@@ -4,7 +4,7 @@
   python ammamma/publish.py try TAG       let Instagram fetch and check it, without posting
   python ammamma/publish.py repost TAG    post again after the owner deleted the first reel
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
-  python ammamma/publish.py due [last]    post the next video in line: one for 7:00 am, one for 5:30 pm India time
+  python ammamma/publish.py due [last]    post the next video in line: one for 8:00 am, one for 5:00 pm India time
                                           (one more in each half on the days in ammamma/extra_posts.txt)
   python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (one for the morning, one for the evening; more on an extra day)
   python ammamma/publish.py problem TEXT  tell the owner that something failed
@@ -33,9 +33,9 @@ def today():
     """the date in India, where the viewers are"""
     return india().date().isoformat()
 def slot():
-    """'am' from 6:45 am, 'pm' from 5:15 pm (India), None at night. Each takes one video; a missed one is not made up for."""
+    """'am' from 7:45 am, 'pm' from 4:45 pm (India), None at night. Each takes one video; a missed one is not made up for."""
     t = india(); m = t.hour*60+t.minute
-    return 'pm' if m>=17*60+15 else 'am' if m>=6*60+45 else None
+    return 'pm' if m>=16*60+45 else 'am' if m>=7*60+45 else None
 
 def releases():
     pages = json.loads(gh('api','--paginate','--slurp',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100"))
@@ -74,7 +74,7 @@ def notice(body):
 def ready(tag):
     repo, title = os.environ['GITHUB_REPOSITORY'], os.environ.get('TITLE',tag)
     n = tell(f'🎬 Ready: {title}',f"the next story is ready.\n\n**{title}**\n\n▶️ Watch it and see the thumbnail: https://github.com/{repo}/releases/tag/{tag}\n\n"
-             'It goes to Instagram by itself at the next posting time (**7:00 am or 5:30 pm India time**). To stop it, close this issue before then.')
+             'It goes to Instagram by itself at the next posting time (**8:00 am or 5:00 pm India time**). To stop it, close this issue before then.')
     body = json.loads(gh('release','view',tag,'--repo',repo,'--json','body'))['body']
     gh('release','edit',tag,'--repo',repo,'--notes',f'{body}\nnotice: #{n}\n\n{READY}')
     print('In line for the next post')

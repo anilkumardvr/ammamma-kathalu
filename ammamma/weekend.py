@@ -1,7 +1,8 @@
 """The big widescreen weekend story for YouTube, two a week by themselves (.github/workflows/weekend.yml, rules in WEEKEND.md).
 
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
-  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 11:00 am India time
+  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 8:00 am India time
+  python ammamma/weekend.py retime    a booked video moves to today's rule for the hour, when TIMES was changed after it was booked
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
   python ammamma/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
   python ammamma/weekend.py reel      posts the Reel of a video that is live. ammamma/weekend_reels.txt: id | started, or the Instagram link
@@ -16,7 +17,7 @@ import publish as ig, yt_api, youtube
 
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
 INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
-TIMES = {5:17, 6:11}                                   # India: Saturday 5 pm (the owner's wish), before the evening stories, and Sunday 11 am, between them
+TIMES = {5:17, 6:8}                                    # India: Saturday 5 pm and Sunday 8 am, the channel's posting times (the owner's wish)
 LISTS = ['Kathalu','కథలు','Stories','Weekend','Long','Ghost']
 
 def now(): return dt.datetime.now(dt.timezone.utc)
@@ -28,7 +29,7 @@ def write(lines): DONE.write_text(''.join(' | '.join(r)+'\n' for r in lines),enc
 def save(story, title, video, state, at): write([r for r in rows() if r[0]!=story]+[[story,title.replace('|','/'),video,state,at]])
 
 def slot():
-    """the next free Saturday 5 pm or Sunday 11 am"""
+    """the next free Saturday 5 pm or Sunday 8 am"""
     t = now().astimezone(INDIA); day = t.date(); taken = {r[4] for r in rows()}
     while True:
         if day.weekday() in TIMES:
@@ -115,6 +116,15 @@ def reel():
         f.write_text(old+f'{story} | {where}\n',encoding='utf-8')
         tell(f'✅ Posted: first half of {title}',f'the first half is on Instagram: {where}\n\nThe full story: https://youtu.be/{video}',True); print('Reel:',where)
 
+def retime():
+    for story,title,video,state,at in rows():
+        old = when(at).astimezone(INDIA) if state=='booked' else None
+        if not old or TIMES.get(old.weekday(),old.hour)==old.hour: continue
+        new = old.replace(hour=TIMES[old.weekday()],minute=0)
+        if min(new,old)-now()<dt.timedelta(minutes=20): continue
+        api = channel()
+        if api.state(video)=='private': api.show(video,kids=True,at=utc(new)); save(story,title,video,'booked',utc(new)); print(f'{story}: {at} -> {utc(new)}')
+
 def live():
     due = [r for r in rows() if r[3]=='booked' and when(r[4])<now()]
     if not due: print('Nothing new is live'); return
@@ -127,6 +137,7 @@ if __name__=='__main__':
     what = sys.argv[1]
     if what=='step': print('id={}\nstep={}'.format(*step()))
     elif what=='post': post(sys.argv[2])
+    elif what=='retime': retime()
     elif what=='live': live()
     elif what=='keep': keep(sys.argv[2])
     elif what=='reel': reel()

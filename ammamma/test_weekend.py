@@ -14,7 +14,7 @@ class Week(unittest.TestCase):
     def test_waits_for_the_first_approved_story_then_two_a_weekend(self):
         self.assertEqual(w.step(),('weekend-2030-01-05','none')); (w.STORIES/'weekend-2029-12-30.yaml').write_text('x'); self.assertEqual(w.step(),('weekend-2029-12-30','make'))
         w.save('weekend-2029-12-30','t','V','booked','2030-01-05T11:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-06','write'))
-        w.save('weekend-2030-01-06','t','V','booked','2030-01-06T05:30:00Z'); self.assertEqual(w.step()[1],'none')
+        w.save('weekend-2030-01-06','t','V','booked','2030-01-06T02:30:00Z'); self.assertEqual(w.step()[1],'none')
         self.at('2030-01-10T15:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-12','write'))
     def test_upload_is_booked_for_sunday_made_for_kids_then_live(self):
         s='weekend-2030-01-06'; self.at('2030-01-05T16:00:00Z'); (w.OUT/'meta.json').write_text(json.dumps(dict(story=s,wide=True,narrated=True,title='కథ',caption=['a','b'])))
@@ -22,10 +22,16 @@ class Week(unittest.TestCase):
         with mock.patch.object(w,'channel',lambda:api):
             with self.assertRaises(OSError): w.post(s,0)
             self.assertEqual(w.step(),(s,'make')); api.finish.side_effect=None; api.finish.return_value=[]; w.post(s,0)
-            self.assertEqual((api.upload.call_count,api.upload.call_args.args[4],api.finish.call_args.kwargs['at']),(1,True,'2030-01-06T05:30:00Z')); self.assertNotIn('#Shorts',api.upload.call_args.args[2])
+            self.assertEqual((api.upload.call_count,api.upload.call_args.args[4],api.finish.call_args.kwargs['at']),(1,True,'2030-01-06T02:30:00Z')); self.assertNotIn('#Shorts',api.upload.call_args.args[2])
             with self.assertRaises(SystemExit): w.post(s,0)
-            api.state.return_value='public'; self.at('2030-01-06T05:41:00Z'); w.live(); w.live()
+            api.state.return_value='public'; self.at('2030-01-06T02:41:00Z'); w.live(); w.live()
         self.assertEqual(w.rows()[0][3],'live'); self.assertEqual(sum('Posted' in ' '.join(a) for a in self.log),1)
+
+class Retime(Week):
+    def test_a_booked_story_moves_to_the_new_hour(self):
+        w.save('weekend-2030-01-06','t','V','booked','2030-01-06T05:30:00Z'); api=mock.Mock(); api.state.return_value='private'
+        with mock.patch.object(w,'channel',lambda:api): w.retime(); w.retime()
+        api.show.assert_called_once_with('V',kids=True,at='2030-01-06T02:30:00Z'); self.assertEqual(w.rows()[0][4],'2030-01-06T02:30:00Z')
 
 class Render(unittest.TestCase):
     def test_a_small_widescreen_story(self):

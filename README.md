@@ -43,13 +43,13 @@ For a music-only render run preview instead of voice and render. The renderer fa
 
 ## Daily Vikram–Betaal stories
 
-Everything runs by itself, two stories a day (7:00 am and 5:30 pm India time):
+Everything runs by itself, two stories a day (8:00 am and 5:00 pm India time):
 
 1. **Story** (12:57 am and 1:27 am India: both videos of the day are ready by about 2 am): Claude writes the next tale from
    `ammamma/tales.yml`. A long tale becomes 2 to 4 parts, shown one after the other. A check rejects repeats.
 2. **Render**: ChatGPT draws the pictures and the thumbnail, Ammamma narrates, and the video is made and saved as a
    private pre-release. You get a GitHub notice with the link. **Close that notice before the posting time to stop the post.**
-3. **Post** (7:00 am and 5:30 pm India): the video and its thumbnail go to Instagram, one each time, and the notice
+3. **Post** (8:00 am and 5:00 pm India): the video and its thumbnail go to Instagram, one each time, and the notice
    gets the Instagram link. Problems are reported the same way.
 
 `ammamma/waiting.txt` lists stories still to be made, `ammamma/done.txt` the finished ones. You can also upload your own
@@ -91,7 +91,7 @@ Sound Effects and Music.
 | Name | Kind | Purpose |
 |---|---|---|
 | AMMAMMA_SCHEDULE | Variable | `on` draws and renders each daily story automatically |
-| AMMAMMA_POST | Variable | `on` posts them to Instagram at 7:00 am and 5:30 pm India time |
+| AMMAMMA_POST | Variable | `on` posts them to Instagram at 8:00 am and 5:00 pm India time |
 | CODEX_AUTH_JSON, SECRETS_TOKEN | Secrets | ChatGPT sign-in, see above |
 | INSTAGRAM_TOKEN | Secret | Non-expiring token of the Meta system user "Ammamma Poster" with instagram_basic, instagram_content_publish, pages_read_engagement, pages_show_list and business_management |
 
