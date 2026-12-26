@@ -1,4 +1,4 @@
-"""Ammamma with small children around her, for her talking opening clip, drawn with the owner's ChatGPT plan. Writes ak-art/portrait/ammamma.png"""
+"""Ammamma with small children around her, for her talking opening clip, drawn with the owner's ChatGPT plan. Writes ak-art/portrait/ammamma-children.png"""
 from pathlib import Path
 import chatgpt, make
 kids = next(iter(sorted(Path('ak-ref').rglob('01.png'))))
@@ -8,4 +8,4 @@ chatgpt.ask(f"{chatgpt.RULES}{chatgpt.SHAPE}\nFilm still: story time at night on
             "every child with a gently CLOSED mouth, lips together, no teeth. "
             "The grandmother has exactly the same face, silver hair with white flowers, indigo cotton sari with a gold border, jewellery, colours and painting style as in the first picture. The children look like those in the second picture. "
             "Warm brass oil lamp light, softly blurred porch and deep blue night behind them. The bottom fifth of the picture is calm. No text, letters, borders or logos.\n"
-            f"Style: {make.brand['look']}",Path('ak-art/portrait/ammamma.png'),[Path('ammamma/brand/ammamma-close.jpg'),kids])
+            f"Style: {make.brand['look']}",Path('ak-art/portrait/ammamma-children.png'),[Path('ammamma/brand/ammamma-close.jpg'),kids])
