@@ -48,7 +48,7 @@ ASK = brand['ask'] if LONG else None                       # the subscribe quest
 def drawn(i): return i-1 if WIDE and shots[i][1]=='same' else i
 if WIDE: CTA, chatgpt.SHAPE, brand['look'] = brand['reel'] if REEL else brand['weekend_cta'], chatgpt.WIDE, brand['look'].replace('Vertical 9:16','Widescreen 16:9')
 N = len(shots)
-LONGEST = 540 if WIDE else 170
+LONGEST = 600 if WIDE else 170
 TOTAL = 1500                                               # frames; a long story sets its own in render()
 plain = providers.plain                                    # a line without its voice directions, such as [laughs]
 # optional sound effects: {shot number: what is heard}, at most four
@@ -519,16 +519,17 @@ def check():
     total=sum(map(len,te))+len(CTA)
     who={w for x in shots for w in providers.WHO.findall(x[0])}
     if who-set(brand['voices'])-{'ammamma'} or any(c in t for t in te for c in '{}[]'): sys.exit(f"speaker marks can only be {sorted(brand['voices'])} or ammamma, like {{betaal}}")
-    if (WIDE or STORY.startswith('betaal')) and STORY not in done and not {'betaal','vikram'}<=who and not PART: sys.exit('Betaal and Vikramarka speak in their own voices: mark their words with {betaal} and {vikram} (see CLAUDE.md)')
+    if WIDE and STORY!='weekend-2026-12-27' and {'betaal','vikram'}&who: sys.exit('The weekend ghost stories stand on their own: no Betaal and no Vikramarka (see WEEKEND.md)')
+    if STORY.startswith('betaal') and STORY not in done and not {'betaal','vikram'}<=who and not PART: sys.exit('Betaal and Vikramarka speak in their own voices: mark their words with {betaal} and {vikram} (see CLAUDE.md)')
     # the first weekend story was five minutes; since Dec 26 2026 they are seven to nine minutes long (the owner's wish)
     old=STORY=='weekend-2026-12-27'
-    most,low,high=(190,2300 if old else 5200,4400 if old else 6900) if WIDE else (150,900,1800) if LONG else (75,330,600)
+    most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,900,1800) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']
         if shots[0][1]=='same' or any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])) or not 18<=len(own)<=(32 if old else 48): sys.exit(f'{len(own)} pictures: keep it between 30 and 48, the first shot needs its own, never "same" twice in a row')
         if any(len(x)<40 for x in own): sys.exit('a scene is too short: subject, one action, place, camera angle, light')
         if not 6<=len(story.get('thumb') or '')<=26: sys.exit('thumb: the two to four Telugu words printed on the thumbnail, at most 26 characters')
-        if not isinstance(story.get('teaser'),int) or not 1<story['teaser']<N or not 1300<=sum(map(len,te[:story['teaser']]))<=2100: sys.exit('teaser: the number of the shot after which the Instagram part stops; the lines up to there have 1300 to 2100 characters (a Reel is at most three minutes)')
+        if not isinstance(story.get('teaser'),int) or not 1<story['teaser']<N or not 1300<=sum(map(len,te[:story['teaser']]))<=(2100 if old else 1750): sys.exit('teaser: the number of the shot after which the Instagram part stops; the lines up to there have 1300 to 1750 characters (a Reel is at most three minutes)')
         if len(story['title'])>60: sys.exit('title: at most 60 characters')
     bad=[i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if not WIDE and len(story.get('english',[]))!=N: sys.exit(f'english must have {N} lines')

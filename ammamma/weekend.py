@@ -17,7 +17,7 @@ import publish as ig, yt_api, youtube
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
 INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
 TIMES = {5:20, 6:11}                                   # India: Saturday 8 pm, after the daily stories, and Sunday 11 am, between them
-LISTS = youtube.LISTS+['Weekend','Long']
+LISTS = ['Kathalu','కథలు','Stories','Weekend','Long','Ghost']
 
 def now(): return dt.datetime.now(dt.timezone.utc)
 def gh(*a): return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
@@ -57,7 +57,10 @@ def channel(): api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel()
 def details(meta):
     te, en = meta.get('caption') or ('','')
     tags = youtube.TAGS.replace('#Shorts ','').replace('#TeluguShorts #ViralShorts #TrendingShorts ','#Trending ')
-    return f"{meta['title']} | Big Vikram Betaal Telugu Story"[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే పెద్ద విక్రమార్క బేతాళ కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long Vikram Betaal story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}"
+    tags = tags.replace('#VikramBetaal ','#TeluguGhostStories #TeluguHorrorStories ').replace('#NeethiKathalu ','')
+    return f"{meta['title']} | Telugu Ghost Story"[:100], f"{te} 👻\n{en}\n\nఅమ్మమ్మ చెప్పే దెయ్యం కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long animated ghost story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}"
+
+WORDS = ['Telugu ghost stories','Telugu horror stories','దెయ్యం కథలు','దెయ్యాల కథలు']+[w for w in youtube.WORDS if 'Beta' not in w and 'Betal' not in w and 'బేతాళ' not in w]
 
 def post(story, pause=15):
     meta = json.loads((OUT/'meta.json').read_text(encoding='utf-8')); old = {r[0]:r for r in rows()}.get(story)
@@ -66,7 +69,7 @@ def post(story, pause=15):
     api, (title,text), video = channel(), details(meta), old[2] if old else ''
     if not video:
         save(story,title,'','uploading','')            # first: it must never go up twice
-        try: video = api.upload(OUT/'short.mp4',title,text,youtube.WORDS,True,pause)
+        try: video = api.upload(OUT/'short.mp4',title,text,WORDS,True,pause)
         except Exception as e:
             if getattr(e,'code',500)<500: write([r for r in rows() if r[0]!=story])
             raise
