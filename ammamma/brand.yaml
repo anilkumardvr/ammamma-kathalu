@@ -11,7 +11,7 @@ cta:
   - "త్వరలో మరో కొత్త కథ చెబుతాను. మరిన్ని కథల కోసం ఫాలో అవ్వండి!"
   - "కథ నచ్చిందా? మరిన్ని అమ్మమ్మ కథల కోసం ఫాలో అవ్వండి!"
 # The subscribe question, spoken quickly after line 1 of every story, on the same picture (the owner's wish).
-ask: "అమ్మమ్మ కథలు సబ్‌స్క్రైబ్ చేసుకున్నారా బంగారాలూ? లేకపోతే ఇప్పుడే చేసుకోండి! ఇప్పుడు కథలోకి వెళ్దామా?"
+ask: "మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? చేసుకోకపోతే ఇప్పుడే చేసుకోండి! ఇప్పుడు కథలోకి వెళ్దామా?"
 # After the big weekend story on YouTube.
 weekend_cta: "ప్రతి వారం ఒక పెద్ద కథ చెబుతాను. మరిన్ని కథల కోసం అమ్మమ్మ కథలు Subscribe చేసుకోండి బంగారాలూ!"
 # The vertical first half for Instagram ends with the line "reel" (no Reel is made while that line is missing).
