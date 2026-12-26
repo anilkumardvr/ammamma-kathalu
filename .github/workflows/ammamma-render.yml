@@ -18,6 +18,10 @@ on:
         description: "Story id (empty = first waiting story). ChatGPT draws any missing pictures"
         required: false
         default: ""
+      in_line:
+        description: "With a story id: put the new copy in line to be posted (it takes the place of the older one)"
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
@@ -141,7 +145,7 @@ jobs:
             git push -q && break; sleep 5
           done
       - name: Put it in line for the peak hour and tell the owner
-        if: steps.pick.outputs.id && (github.event_name != 'workflow_dispatch' || github.event.inputs.story_id == '') && vars.AMMAMMA_POST == 'on'
+        if: steps.pick.outputs.id && (github.event_name != 'workflow_dispatch' || github.event.inputs.story_id == '' || github.event.inputs.in_line == 'true') && vars.AMMAMMA_POST == 'on'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python ammamma/publish.py ready "$TAG"
       - name: Tell the owner when it failed
