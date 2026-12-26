@@ -54,7 +54,11 @@ plain = providers.plain                                    # a line without its 
 # optional sound effects: {shot number: what is heard}, at most four
 sounds = story.get('sounds') or {}
 if REEL: sounds = {k:v for k,v in sounds.items() if k<=N}
-if not isinstance(sounds,dict) or len(sounds)>4 or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
+MORE = {k:v[2:] for k,v in sounds.items() if isinstance(v,list) and len(v)==4} if isinstance(sounds,dict) else {}      # a second sound in the same line: [word, sound, word, sound]
+AT = {k:v[0] for k,v in sounds.items() if isinstance(v,list)} if isinstance(sounds,dict) else {}      # the word at which a sound starts
+if AT: sounds = {k:v[1] if isinstance(v,list) else v for k,v in sounds.items()}
+if any(w not in plain(shots[k-1][0]) for k,w in [*AT.items(),*((k,v[0]) for k,v in MORE.items())]): sys.exit('sounds: a word is not in the line of its shot')
+if not isinstance(sounds,dict) or len(sounds)>(24 if WIDE else 4) or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
     sys.exit('sounds must map up to four shot numbers to a short English description')
 if not REEL and not (30<=N<=66 if WIDE else 12<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
     sys.exit('Expected '+('30 to 66' if WIDE else '12 to 20' if LONG else 'ten')+' narrated shots with supported effects')
@@ -210,7 +214,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     print('Thumbnail ready')
 
 def voice():
-    sr=providers.SR; providers.MOOD=brand.get('weekend_mood') or '' if WIDE else ''
+    sr=providers.SR; providers.MOOD,providers.TELLER=(brand.get('weekend_mood') or '',brand.get('weekend_teller') or {}) if WIDE else ('',{})
     parts=[shot[0] for shot in shots]+[CTA]
     if ASK: parts.insert(1,ASK)
     clips=[]
@@ -232,7 +236,8 @@ def voice():
     for i,(clip,times) in enumerate(zip(clips,spoken)):
         start=sum(map(len,seq))/sr
         lines.append(dict(start=start,end=start+len(clip)/sr,words=times and [[start+a,start+b] for a,b in times]))
-        seq.extend([clip,np.zeros(int((min(gap,.32) if i in quick else gap)*sr))])
+        k=i if not ASK or i==0 else i-1                       # after a line with a sound a ghost story holds its breath
+        seq.extend([clip,np.zeros(int((1.3 if WIDE and k+1 in sounds and (i!=0 or not ASK) else min(gap,.32) if i in quick else gap)*sr))])
     seq.append(np.zeros(int(.3*sr)))
     y=np.concatenate(seq)
     data=WORK/'data'
@@ -246,6 +251,9 @@ def voice():
     for k,what in sounds.items():
         x=providers.sound(what)
         if x is not None: np.save(data/f'sound{k}.npy',x)
+    for k,(_,what) in MORE.items():
+        x=providers.sound(what)
+        if x is not None: np.save(data/f'sound{k}b.npy',x)
 
 def level(x,rms):
     return x*min(rms/max(1e-6,float(np.sqrt(np.mean(x**2)))),.9/max(1e-6,float(np.max(np.abs(x)))))
@@ -261,16 +269,56 @@ def theme():
     y[-3*sr:]*=np.linspace(1,0,3*sr)
     return y
 
+def heard(k, cuts, word=None):
+    """where the sound of shot k starts: at its word when it has one, else at the start of the shot"""
+    word=word or AT.get(k)
+    if not word or not LINES: return cuts[k-1]/30+.15
+    text=plain(shots[k-1][0]); n=len(text[:text.index(word)].split()); w=LINES[k-1].get('words'); a,b=LINES[k-1]['start'],LINES[k-1]['end']
+    return (w[min(n,len(w)-1)][0] if w else a+(b-a)*text.index(word)/len(text))/SPEED
+
 def effects(cuts):
     sr=44100; y=np.zeros(TOTAL//30*sr)
-    for k in sounds:
-        f=WORK/f'data/sound{k}.npy'
+    for k,b in [(k,'') for k in sounds]+[(k,'b') for k in MORE]:
+        f=WORK/f'data/sound{k}{b}.npy'
         if not f.exists(): continue
-        a=int((cuts[k-1]/30+.15)*sr); x=level(np.load(f).astype(np.float64),.07)[:max(0,min(int((cuts[k]-cuts[k-1])/30*sr),len(y)-a))]
+        a=int(heard(k,cuts,MORE[k][0] if b else None)*sr); x=np.load(f).astype(np.float64)
+        if WIDE: x=x*min(.13/max(1e-6,float(np.sqrt(np.mean(x**2)))),.75/max(1e-6,float(np.max(np.abs(x)))))
+        else: x=level(x,.07)
+        x=x[:max(0,min(int((cuts[k]/30+(1.2 if WIDE else 0))*sr)-a,len(y)-a))]
         r=min(sr//3,len(x)//2)
         if r: x[:r//4]*=np.linspace(0,1,r//4); x[-r:]*=np.linspace(1,0,r)
         y[a:a+len(x)]+=x
     return y
+
+LINES, SPEED = [], 1.
+
+def bed(cuts, preview=False):
+    """work/bed.wav: music and night, lower while somebody speaks. In a ghost story the sound effects are a track of their own
+    (work/sfx.wav) that the voice does not push down."""
+    composed=None if preview else theme()
+    y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
+    fx=None if preview else effects(cuts)
+    if fx is not None and not WIDE: y+=fx
+    for name,x in (('bed',y),('sfx',fx if fx is not None else y*0)): wavfile.write(WORK/f'{name}.wav',44100,(32767*np.clip(x,-.99,.99)).astype(np.int16))
+
+def blend(speed, first):
+    """ffmpeg filter for the sound: inputs first=bed, first+1=narration, first+2=sfx (ghost stories only)"""
+    return (f'[{first+1}:a]atempo={speed},apad,asplit[v][k];'
+            f'[{first}:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[bed];'      # music dips under the voice
+            +(f'[bed][v][{first+2}:a]amix=inputs=3:duration=first:normalize=0,' if WIDE else '[bed][v]amix=inputs=2:duration=first:normalize=0,')
+            +'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
+
+def sample():
+    """out/sample.mp3: only the sound of the shots in ONLY=5,6,7, exactly as in the video, without the goodbye"""
+    global TOTAL, LINES, ASK, N, sounds, AT, MORE
+    pick=[int(i) for i in os.environ['ONLY'].split(',')]
+    keep={k:i+1 for i,k in enumerate(pick)}; shots[:]=[shots[i-1] for i in pick]; N=len(shots); ASK=None
+    sounds={keep[k]:v for k,v in sounds.items() if k in keep}; AT={keep[k]:v for k,v in AT.items() if k in keep}; MORE={keep[k]:v for k,v in MORE.items() if k in keep}
+    voice(); LINES=json.loads((WORK/'data/lines.json').read_text())['lines']
+    ends=[(a['end']+b['start'])/2 for a,b in zip(LINES,LINES[1:])]; TOTAL=int(np.ceil(ends[-1]+1.5))*30
+    bed([0]+[round(30*e) for e in ends])
+    ff('-i',WORK/'bed.wav','-i',WORK/'data/narration.wav','-i',WORK/'sfx.wav','-filter_complex',blend(1,0),'-map','[a]','-t',f'{ends[-1]+1:.2f}',
+       '-b:a','192k',OUT/'sample.mp3')
 
 def caption(line,words,start,end,style):
     """one caption; the word being spoken is lit in gold when its timing is known"""
@@ -348,7 +396,7 @@ def stamp(frame):
 
 def render(preview=False):
     # Snap edits to pauses between spoken lines. Reserve the last second for the resolve.
-    global TOTAL
+    global TOTAL, LINES, SPEED
     asked=None
     if preview:
         speed=1; lines=[]
@@ -402,18 +450,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(TOTAL)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
     if REEL: ass=re.sub(r'(,Caption,,0,0,0,,)',r'\1{\\pos(540,1330)}',ass)
     (WORK/'titles.ass').write_text(ass)
-    composed=None if preview else theme()
-    y=(score(cuts) if composed is None else composed)+ambience(cuts)*(1 if composed is None else .6)
-    if not preview: y+=effects(cuts)
-    wavfile.write(WORK/'bed.wav',44100,(32767*np.clip(y,-.99,.99)).astype(np.int16))
+    LINES,SPEED=lines,speed; bed(cuts,preview)
     run('g++','-O3','-fopenmp',f'-DWIDTH={W}',f'-DHEIGHT={H}',A/'camera.cpp','-o',WORK/'camera')
     args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30',
           '-i','-','-i',str(WORK/'bed.wav')]
     if not preview:
-        args+=['-i',str(WORK/'data/narration.wav'),'-filter_complex',
-               f'[2:a]atempo={speed},apad,asplit[v][k];'
-               '[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[bed];'      # music dips under the voice
-               '[bed][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]',
+        args+=['-i',str(WORK/'data/narration.wav'),*(['-i',str(WORK/'sfx.wav')] if WIDE else []),'-filter_complex',blend(speed,1),
                '-map','0:v','-map','[a]']
     args+=['-vf',f"eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5,{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir={A}/fonts,fade=in:d=0.35,fade=out:st={TOTAL/30-.6}:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',
@@ -549,4 +591,4 @@ def ready():
     sys.exit(0 if len(have)==N else 3)
 
 if __name__=='__main__':
-    {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':pictures,'cover':cover,'voice':voice,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()
+    {'check':check,'prompts':prompts,'ready':ready,'credits':credits,'art':pictures,'cover':cover,'voice':voice,'sample':sample,'render':render,'preview':lambda:render(True),'verify':verify}[sys.argv[1]]()

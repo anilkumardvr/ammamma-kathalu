@@ -27,7 +27,9 @@ music: >-
   Carnatic ornaments. Behind it only a soft tanpura drone, very light veena plucks and a faint gentle mridangam.
   Peaceful, warm and magical, a little mysterious in the middle, happy gentle resolve at the end. Slow tempo, no vocals.
 # How Ammamma tells the weekend ghost stories from the first line to the last (acted, not read): the owner's wish of 2026-12-25.
-weekend_mood: "[low mysterious voice, slow, eerie, suspenseful]"
+weekend_mood: "[frightened hushed whisper, slow, eerie]"
+# Her own voice, a little deeper and slower, in a big empty room.
+weekend_teller: {pitch: 0.93, tempo: 0.95, room: true}
 # Under the big weekend stories, which are a little spooky.
 weekend_music: >-
   Mysterious, slightly eerie background music for a spooky ghost story told to children at night by a South Indian grandmother.

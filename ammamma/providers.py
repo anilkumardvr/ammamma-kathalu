@@ -181,6 +181,7 @@ def dialogue(line, voices):
         rest = np.zeros(int(.14*SR),x.dtype); out += [x,rest]; at += (len(x)+len(rest))/SR
     return np.concatenate(out[:-1]), times
 
+TELLER = {}        # her pitch, pace and room for such a story: brand.yaml's weekend_teller
 MOOD = ''          # how Ammamma tells the whole story, as a voice direction: make.py sets it for the weekend ghost stories
 
 def narrate(line, cast=None):
@@ -203,8 +204,8 @@ def faster(x, times, speed):
 def tone(audio, cast):
     """a character's pitch, pace and echo, and how much longer the sound became"""
     pitch, tempo = cast.get('pitch',1), cast.get('tempo',1)
-    if pitch==1 and tempo==1 and not cast.get('echo'): return decode(audio), 1.
-    f = f'aresample={SR},asetrate={int(SR*pitch)},aresample={SR},atempo={tempo}'+(',aecho=0.85:0.6:45|95:0.22|0.12' if cast.get('echo') else '')
+    if pitch==1 and tempo==1 and not cast.get('echo') and not cast.get('room'): return decode(audio), 1.
+    f = f'aresample={SR},asetrate={int(SR*pitch)},aresample={SR},atempo={tempo}'+(',aecho=0.85:0.6:45|95:0.22|0.12' if cast.get('echo') else ',aecho=0.9:0.7:70|150|260:0.13|0.09|0.05' if cast.get('room') else '')
     pcm = subprocess.run(['ffmpeg','-v','error','-i','pipe:0','-af',f,'-ac','1','-ar',str(SR),'-f','f32le','pipe:1'],input=audio,capture_output=True,check=True).stdout
     return np.frombuffer(pcm,dtype='<f4'), 1/(pitch*tempo)
 
@@ -215,7 +216,7 @@ def speak(line, cast=None, seed=0):
     body = {'text':line,'language_code':'te','model_id':model}
     if seed: body['seed'] = seed
     reply = json.loads(eleven(f'text-to-speech/{voice}/with-timestamps',body,'Narration'))
-    x, slow = tone(base64.b64decode(reply['audio_base64']),cast or {})
+    x, slow = tone(base64.b64decode(reply['audio_base64']),cast or TELLER)
     active = np.flatnonzero(np.abs(x)>.003)
     if not len(active):
         raise SystemExit('Voice provider returned silence')

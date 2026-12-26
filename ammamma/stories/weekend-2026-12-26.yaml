@@ -2,6 +2,7 @@ title: 'దెయ్యాల బంగళా: దీపం పట్టుక�
 thumb: దెయ్యాల బంగళా
 long: true
 wide: true
+hold: true
 teaser: 23
 seed: 8317
 kind: original
@@ -28,7 +29,7 @@ shots:
 - - '{betaal} అయితే ఈ కథ విను! {ammamma} అడవి పక్కన ఒక చిన్న ఊరు ఉండేది. ఆ ఊరి చివర, ఎవరూ ఉండని ఒక పాత బంగళా ఉండేది.'
   - Very wide evening view, the small village with a few warm windows on the left and the huge dark abandoned bungalow alone on a rise at the forest edge on the right, purple sky, low fog
   - mist
-- - దాని గోడలు పగిలిపోయాయి, కిటికీలు విరిగిపోయాయి. గాలి వీస్తే చాలు, తలుపులు కిర్రు కిర్రుమని చప్పుడు చేసేవి.
+- - '[low trembling whisper] దాని గోడలు పగిలిపోయాయి, కిటికీలు విరిగిపోయాయి. గాలి వీస్తే చాలు, తలుపులు కిర్రు కిర్రుమని చప్పుడు చేసేవి.'
   - The front of the abandoned bungalow from a low angle, creepers on cracked walls, one tall wooden door hanging half open into blackness, dry leaves blowing over the steps, moonlight
   - mist
 - - పగలు కూడా ఎవరూ అటు వెళ్లేవాళ్లు కాదు. ఎందుకంటే, ప్రతి రాత్రి ఆ బంగళా కిటికీలో ఒక చిన్న వెలుగు కనిపించేది!
@@ -76,7 +77,7 @@ shots:
 - - ఉన్నట్టుండి పెద్ద గాలి వీచింది. వాళ్ల చేతిలో లాంతరు, ఉఫ్ అని ఆరిపోయింది! చుట్టూ చిమ్మచీకటి!
   - Close-up, the lantern in Raju's hand has just gone out with a curl of smoke, the two children's frightened faces lit only by faint moonlight, leaves whirling around them
   - mist
-- - అప్పుడు వాళ్ల వెనకాల, ఎవరో మెల్లగా నడుస్తున్న చప్పుడు వినిపించింది. టప్... టప్... టప్...
+- - '[whispers, terrified] అప్పుడు... వాళ్ల వెనకాల... ఎవరో మెల్లగా నడుస్తున్న చప్పుడు! [slow, breathless] టప్... టప్... టప్...'
   - same
   - mist
 - - ఇద్దరూ వణికిపోతూ, మెల్లగా వెనక్కి తిరిగారు. దూరంగా, చీకట్లో, ఒక చిన్న దీపం వాళ్ల వైపే వస్తోంది!
@@ -136,7 +137,7 @@ shots:
 - - అప్పుడే చిట్టి, మే... అని అరిచింది! గంగన్న ఉలిక్కిపడి, {man} [angry] ఎవరక్కడ? {ammamma} అంటూ స్తంభం వైపు వచ్చాడు.
   - Ganganna leans forward with his lantern stretched out toward the pillar, behind which Raju covers Chitti's mouth and Seetha holds her breath, tense side view, strong light and shadow
   - mist
-- - సరిగ్గా అప్పుడు, బంగళా తలుపులన్నీ ఒక్కసారిగా ధడేల్‌మని మూసుకున్నాయి! గాలి లేదు, కానీ కిటికీలు ఊగుతున్నాయి!
+- - '[gasps, frightened] సరిగ్గా అప్పుడు, తలుపులన్నీ ధడేల్‌మని మూసుకున్నాయి! [screaming whisper] కిటికీ అద్దం భళ్లున పగిలిపోయింది!'
   - The great hall in blue light, all the tall doors slammed shut and the broken shutters swinging, dust falling from the ceiling, Ganganna small in the middle turning around in fear, high wide angle
   - mist
 - - గంగన్న వెనక, గోడ మీద ఒక పెద్ద నీడ లేచింది. ఎవరూ ముట్టుకోకుండానే, బడి గంట దానంతట అదే మోగింది! టంగ్! టంగ్! టంగ్!
@@ -195,7 +196,16 @@ shots:
   - flight
 cover: On the right half the gigantic dark haunted bungalow under a huge full moon with the glowing white-haired Lamp Grandmother standing in front of it holding her bright brass lamp, Raju and Seetha tiny and amazed before her; the left half only dark blue night fog, calm and empty
 sounds:
-  6: A heavy old wooden door creaking slowly in the wind, dry leaves
-  22: Slow soft footsteps on dry leaves in a silent night forest, coming closer
+  6:
+  - కిర్రు
+  - A heavy old wooden door creaking very slowly and loudly, haunted house
+  22:
+  - టప్...
+  - Slow heavy footsteps on dry leaves in a silent night forest, coming closer and closer
   32: A flock of bats flapping their wings in a big empty stone hall
+  42:
+  - ధడేల్‌మని
+  - Heavy wooden doors slam shut very hard with a deep echoing boom
+  - భళ్లున
+  - A large glass window shatters and the broken glass pieces crash onto a stone floor
   43: A large bronze school bell ringing three times with a long echo in a stone hall
