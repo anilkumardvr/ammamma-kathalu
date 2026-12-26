@@ -1,0 +1,3 @@
+# two runs may add and remove stories at the same moment: keep both sides (a finished story is skipped anyway)
+ammamma/waiting.txt merge=union
+ammamma/done.txt merge=union
