@@ -13,7 +13,7 @@ class Week(unittest.TestCase):
     def at(self,s): self.t=w.when(s)
     def test_waits_for_the_first_approved_story_then_two_a_weekend(self):
         self.assertEqual(w.step(),('weekend-2030-01-05','none')); (w.STORIES/'weekend-2029-12-30.yaml').write_text('x'); self.assertEqual(w.step(),('weekend-2029-12-30','make'))
-        w.save('weekend-2029-12-30','t','V','booked','2030-01-05T14:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-06','write'))
+        w.save('weekend-2029-12-30','t','V','booked','2030-01-05T11:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-06','write'))
         w.save('weekend-2030-01-06','t','V','booked','2030-01-06T05:30:00Z'); self.assertEqual(w.step()[1],'none')
         self.at('2030-01-10T15:30:00Z'); self.assertEqual(w.step(),('weekend-2030-01-12','write'))
     def test_upload_is_booked_for_sunday_made_for_kids_then_live(self):

@@ -1,5 +1,5 @@
 # The two big widescreen stories of the weekend for YouTube (7 to 9 minutes): Claude writes it (WEEKEND.md), ChatGPT draws it, Ammamma tells
-# it, and YouTube itself publishes it on Saturday at 8:00 pm and Sunday at 11:00 am India time. The owner gets a notice when it is ready and one when it is
+# it, and YouTube itself publishes it on Saturday at 5:00 pm and Sunday at 11:00 am India time. The owner gets a notice when it is ready and one when it is
 # live; then the first half goes to Instagram as a vertical Reel that sends people to YouTube. Every start does only what is still missing, so a failed step is tried again at the next start. Few starts: this
 # private repository pays with free minutes.
 name: Ammamma Kathalu weekend story
@@ -8,9 +8,9 @@ on:
     - cron: "23 15 * * 4"        # Thursday 8:53 pm India: write and make the Saturday story
     - cron: "23 3 * * 5"         # Friday 8:53 am India: write and make the Sunday story
     - cron: "23 15 * * 5"        # Friday evening and Saturday: only when something is missing
-    - cron: "23 7 * * 6"
-    - cron: "43 14 * * 6"        # Saturday 8:13 pm India: live notice and Reel of the Saturday story
-    - cron: "13 16 * * 6"
+    - cron: "23 5 * * 6"
+    - cron: "43 11 * * 6"        # Saturday 5:13 pm India: live notice and Reel of the Saturday story
+    - cron: "13 13 * * 6"
     - cron: "59 5 * * 0"         # Sunday: live notice and Reel (timer/worker.js starts it on time at 11:27 am India, this is the backup)
   workflow_dispatch:
     inputs:

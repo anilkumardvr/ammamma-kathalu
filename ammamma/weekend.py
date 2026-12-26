@@ -1,7 +1,7 @@
 """The big widescreen weekend story for YouTube, two a week by themselves (.github/workflows/weekend.yml, rules in WEEKEND.md).
 
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
-  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 8:00 pm or Sunday at 11:00 am India time
+  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 11:00 am India time
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
   python ammamma/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
   python ammamma/weekend.py reel      posts the Reel of a video that is live. ammamma/weekend_reels.txt: id | started, or the Instagram link
@@ -16,7 +16,7 @@ import publish as ig, yt_api, youtube
 
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
 INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
-TIMES = {5:20, 6:11}                                   # India: Saturday 8 pm, after the daily stories, and Sunday 11 am, between them
+TIMES = {5:17, 6:11}                                   # India: Saturday 5 pm (the owner's wish), before the evening stories, and Sunday 11 am, between them
 LISTS = ['Kathalu','కథలు','Stories','Weekend','Long','Ghost']
 
 def now(): return dt.datetime.now(dt.timezone.utc)
@@ -28,7 +28,7 @@ def write(lines): DONE.write_text(''.join(' | '.join(r)+'\n' for r in lines),enc
 def save(story, title, video, state, at): write([r for r in rows() if r[0]!=story]+[[story,title.replace('|','/'),video,state,at]])
 
 def slot():
-    """the next free Saturday 8 pm or Sunday 11 am"""
+    """the next free Saturday 5 pm or Sunday 11 am"""
     t = now().astimezone(INDIA); day = t.date(); taken = {r[4] for r in rows()}
     while True:
         if day.weekday() in TIMES:
