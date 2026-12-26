@@ -73,7 +73,7 @@ def ff(*cmd):
 
 # Ammamma's own talking clips, made once with ElevenLabs lip-sync and used in every story: ammamma/talking/opening.mp4 (line 1 and the
 # subscribe line) and goodbye.mp4 (the goodbye). Their lips fit one recording of these lines, kept in ammamma/voice/ and used every time.
-OPENING, LEAD = 'పిల్లలూ, ఈ రోజు కథ వింటారా?', .2          # goodbye.mp4 starts LEAD seconds before her first word
+OPENING, LEAD = 'పిల్లలూ, ఈ రోజు కథ వింటారా?', 5/24        # goodbye.mp4 starts LEAD seconds before her first word
 def talking(name):
     f = A/'talking'/f'{name}.mp4'
     on = str(os.getenv('TALKING') or brand.get('talking') or 'off').lower() in ('on','true')
