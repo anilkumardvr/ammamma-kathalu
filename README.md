@@ -41,7 +41,7 @@ python ammamma/make.py verify
 
 For a music-only render run preview instead of voice and render. The renderer fails on unusable audio or unsafe tempo changes rather than trimming words. It uses moving camera shots, illuminated particles, mist and rain over individual illustrations. It does not animate facial expressions or guarantee consistency between generated frames.
 
-## Daily Vikram–Betaal stories
+## Daily stories
 
 Everything runs by itself, two stories a day (8:00 am and 5:00 pm India time):
 
@@ -57,8 +57,8 @@ pictures as `01.png` … `10.png` and `cover.png` into `ammamma/art/<id>/`. To c
 posting it, run Post an approved video with "Only let Instagram check".
 
 ## Animated clips
-- ChatGPT draws all pictures of every story, the opening and the ending too. (A file `ammamma/clips/ammamma-opening.mp4` or
-  `betaal-ending.mp4` would replace that shot in every Betaal story. Both were removed on purpose.)
+- ChatGPT draws all pictures of every story, the opening and the ending too. Only Ammamma's opening
+  (`ammamma/talking/opening.mp4`, made once with ElevenLabs lip-sync) is the same clip in every story; `talking:` in `ammamma/brand.yaml` switches it.
 - **Flow clip:** right after each post, the next story is written and drawn (`ammamma-tomorrow.yml`). You get a
   notice with a page (release `flow-<story id>`) that has the best picture and a prompt for https://flow.google.com. Drop
   your clip on that page. No clip: the video uses the picture. Flow has no official free automation, so this step is by hand.

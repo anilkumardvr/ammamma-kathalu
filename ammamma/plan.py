@@ -23,10 +23,10 @@ def pick(want=''):
     tales = yaml.safe_load((A/'tales.yml').read_text(encoding='utf-8'))['tales']
     if want: t = next((x for x in tales if x['id']==want),None)
     else: t = next((x for x in tales if not files(x['id'])),None)
-    new, n = 'betaal-'+datetime.date.today().strftime('%Y%m%d'), 1       # after the last tale of the list: two new ones a day
+    new, n = 'katha-'+datetime.date.today().strftime('%Y%m%d'), 1       # after the last tale of the list: two new ones a day
     while files(new+(f'-{n}' if n>1 else '')): n += 1
     return t or dict(id=want or new+(f'-{n}' if n>1 else ''),kind='original',
-                     hint='Invent a new original riddle tale with a kind, clear lesson, different from every story in ammamma/stories/ and every hint in ammamma/tales.yml.')
+                     hint='Invent a new original tale with a surprise and a kind, clear lesson, different from every story in ammamma/stories/ and every hint in ammamma/tales.yml.')
 
 if __name__=='__main__':
     if sys.argv[1]=='files':

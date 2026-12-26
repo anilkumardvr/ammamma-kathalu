@@ -11,7 +11,7 @@ class Stories(unittest.TestCase):
             s=yaml.safe_load(f.read_text())
             n=len(s['shots'])
             if s.get('wide'): self.assertTrue(30<=n<=66 and s['teaser']<n,f.name); continue
-            self.assertTrue(12<=n<=20 if s.get('long') else n==10,f.name); self.assertEqual(len(s['english']),n,f.name)
+            self.assertTrue(9<=n<=20 if s.get('long') else n==10,f.name); self.assertEqual(len(s['english']),n,f.name)
             m=dict(title=s['title'],script=[x[0] for x in s['shots']],english=s['english'])
             self.assertLessEqual(len(p.caption(m)),2200)
             self.assertNotIn('మిగతా కథ',p.caption(m))
@@ -32,7 +32,7 @@ class Stories(unittest.TestCase):
                 for n in ('a-p1','a-p2'): (a/f'stories/{n}.yaml').write_text('')
                 self.assertEqual(plan.files('a'),['a-p1','a-p2']); self.assertEqual(plan.pick()['id'],'b')
                 (a/'waiting.txt').write_text('a-p1\na-p2\n'); (a/'done.txt').write_text('a-p1\n'); self.assertIsNone(plan.pick())
-                (a/'done.txt').write_text('a-p1\na-p2\n'); (a/'stories/b.yaml').write_text(''); self.assertTrue(plan.pick()['id'].startswith('betaal-2'))
+                (a/'done.txt').write_text('a-p1\na-p2\n'); (a/'stories/b.yaml').write_text(''); self.assertTrue(plan.pick()['id'].startswith('katha-2'))
 
 class Fake:
     """an in-memory GitHub and Instagram"""

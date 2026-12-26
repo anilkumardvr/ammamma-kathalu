@@ -58,10 +58,10 @@ def channel(): api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel()
 def details(meta):
     te, en = meta.get('caption') or ('','')
     tags = youtube.TAGS.replace('#Shorts ','').replace('#TeluguShorts #ViralShorts #TrendingShorts ','#Trending ')
-    tags = tags.replace('#VikramBetaal ','#TeluguGhostStories #TeluguHorrorStories ').replace('#NeethiKathalu ','')
+    tags = tags.replace('#TeluguMoralStories ','#TeluguGhostStories #TeluguHorrorStories ').replace('#NeethiKathalu ','')
     return f"{meta['title']} | Telugu Ghost Story"[:100], f"{te} 👻\n{en}\n\nఅమ్మమ్మ చెప్పే దెయ్యం కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long animated ghost story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}"
 
-WORDS = ['Telugu ghost stories','Telugu horror stories','దెయ్యం కథలు','దెయ్యాల కథలు']+[w for w in youtube.WORDS if 'Beta' not in w and 'Betal' not in w and 'బేతాళ' not in w]
+WORDS = ['Telugu ghost stories','Telugu horror stories','దెయ్యం కథలు','దెయ్యాల కథలు']+[w for w in youtube.WORDS if 'moral' not in w and w not in ('neethi kathalu','నీతి కథలు','పిల్లల కథలు','Telugu stories for kids')]
 
 def post(story, pause=15):
     meta = json.loads((OUT/'meta.json').read_text(encoding='utf-8')); old = {r[0]:r for r in rows()}.get(story)

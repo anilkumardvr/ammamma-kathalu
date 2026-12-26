@@ -53,7 +53,8 @@ SHAPE = 'Tall vertical 9:16 portrait composition.'          # make.py sets WIDE 
 WIDE = 'Wide horizontal 16:9 landscape composition (1536x1024 or wider), the subject inside the middle band so that the top and bottom can be trimmed.'
 
 def draw(i, scene, story, look, folder):
-    sheet = folder/'characters.png'
+    sheet = folder/'characters.png'; mine = Path('ammamma/art')/folder.name/'characters.jpg'      # a story may bring its own character sheet
+    if mine.is_file() and not sheet.exists(): sheet.parent.mkdir(parents=True,exist_ok=True); sheet.write_bytes(mine.read_bytes())
     ask(f"{RULES}{SHAPE}\nCharacter and setting reference sheet for an animated children's story: every character below, full body and face, on a plain background, no labels.\nCharacters and setting: {story['world']}\nStyle: {look}",sheet)
     shot = folder/f'{i+1:02}.png'
     ask(f"{RULES}{SHAPE}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n"

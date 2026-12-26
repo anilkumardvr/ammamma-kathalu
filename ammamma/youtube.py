@@ -12,17 +12,17 @@ from pathlib import Path
 import publish as ig, yt_api
 
 SINCE = '2026-12-26'                                       # earlier stories were uploaded by hand
-TAGS = '#TeluguStories #Shorts #VikramBetaal #TeluguShorts #ViralShorts #TrendingShorts #TeluguKathalu #NeethiKathalu #MoralStories #KidsStories #BedtimeStories #AmmammaKathalu'
-WORDS = ['Telugu stories','Telugu kathalu','అమ్మమ్మ కథలు','Ammamma Kathalu','Vikram Betaal','Vikram Betal Telugu','విక్రమార్క బేతాళ కథలు','Telugu moral stories',
+TAGS = '#TeluguStories #Shorts #TeluguMoralStories #TeluguShorts #ViralShorts #TrendingShorts #TeluguKathalu #NeethiKathalu #MoralStories #KidsStories #BedtimeStories #AmmammaKathalu'
+WORDS = ['Telugu stories','Telugu kathalu','అమ్మమ్మ కథలు','Ammamma Kathalu','నీతి కథలు','పిల్లల కథలు','Telugu stories for kids','Telugu moral stories',
          'neethi kathalu','bedtime stories Telugu','kids stories Telugu','Telugu animated stories','grandma stories']
-LISTS = ['Betaal','Betal','బేతాళ','Kathalu','కథలు','Stories']      # added to the channel's playlists with one of these in the title
+LISTS = ['Kathalu','కథలు','Stories']      # added to the channel's playlists with one of these in the title
 OUT = Path('publish')
 
 def details(meta):
     te, en = meta.get('caption') or (meta['script'][-1],meta['english'][-1])
     label = f" ({meta['label']})" if meta.get('label') else ''
-    title = f"{meta['title']}{label} | Vikram Betaal Telugu Story"
-    return title[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే విక్రమార్క బేతాళ కథ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA Vikram Betaal story in Telugu, told by Ammamma.\n\n{TAGS}"
+    title = f"{meta['title']}{label} | Telugu Moral Story for Kids"
+    return title[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే నీతి కథ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA moral story for children in Telugu, told by Ammamma.\n\n{TAGS}"
 
 def files(tag):
     OUT.mkdir(exist_ok=True)

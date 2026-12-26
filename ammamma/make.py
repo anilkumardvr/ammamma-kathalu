@@ -60,8 +60,8 @@ if AT: sounds = {k:v[1] if isinstance(v,list) else v for k,v in sounds.items()}
 if any(w not in plain(shots[k-1][0]) for k,w in [*AT.items(),*((k,v[0]) for k,v in MORE.items())]): sys.exit('sounds: a word is not in the line of its shot')
 if not isinstance(sounds,dict) or len(sounds)>(24 if WIDE else 4) or any(k not in range(1,N+1) or not isinstance(v,str) or not 5<=len(v)<=200 for k,v in sounds.items()):
     sys.exit('sounds must map up to four shot numbers to a short English description')
-if not REEL and not (30<=N<=66 if WIDE else 12<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
-    sys.exit('Expected '+('30 to 66' if WIDE else '12 to 20' if LONG else 'ten')+' narrated shots with supported effects')
+if not REEL and not (30<=N<=66 if WIDE else 9<=N<=20 if LONG else N==10) or any(len(x)!=3 or x[2] not in ['flight','rain','mist','glow','swarm'] for x in shots):
+    sys.exit('Expected '+('30 to 66' if WIDE else '9 to 20' if LONG else 'ten')+' narrated shots with supported effects')
 WORK.mkdir(exist_ok=True, parents=True)
 OUT.mkdir(exist_ok=True)
 
@@ -456,6 +456,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if REEL and cta_at:
         last=lines[N]; said=last.get('words') and [[a/speed,b/speed] for a,b in last['words']]
         for text,w,a,b in pieces(CTA,said,cta_at,TOTAL): ass+=caption(text,w,a,b,'Caption')
+    elif cta_at and LONG and not WIDE and len(CTA)>70:          # a long goodbye is read along like the story
+        said=lines[N].get('words') and [[a/speed,b/speed] for a,b in lines[N]['words']]
+        for text,w,a,b in pieces(CTA,said,cta_at,TOTAL): ass+=caption(text,w,a,b,'Caption')
     elif cta_at:
         low='\\an2\\pos(960,1010)' if WIDE else '\\an2\\pos(540,1590)' if LONG or clip(N-1) else ''        # below the faces
         ass+=f'Dialogue: 0,{stamp(cta_at)},{stamp(TOTAL)},Follow,,0,0,0,,{{{low}\\fad(150,0)}}{CTA}\n'
@@ -528,15 +531,17 @@ def check():
     """quick validation of a story file before any paid call: shape, effects, length of the Telugu lines"""
     te=[plain(x[0]) for x in shots]
     done=(A/'done.txt').read_text().split() if (A/'done.txt').is_file() else []
-    if STORY.startswith('betaal') and not LONG and STORY not in done: sys.exit('Betaal stories use the long format now: add "long: true" (see CLAUDE.md)')
+    if not LONG and STORY not in done: sys.exit('Stories use the long format now: add "long: true" (see CLAUDE.md)')
     total=sum(map(len,te))+len(CTA)
     who={w for x in shots for w in providers.WHO.findall(x[0])}
     if who-set(brand['voices'])-{'ammamma'} or any(c in t for t in te for c in '{}[]'): sys.exit(f"speaker marks can only be {sorted(brand['voices'])} or ammamma, like {{betaal}}")
     if WIDE and STORY!='weekend-2026-12-27' and {'betaal','vikram'}&who: sys.exit('The weekend ghost stories stand on their own: no Betaal and no Vikramarka (see WEEKEND.md)')
-    if STORY.startswith('betaal') and STORY not in done and not {'betaal','vikram'}<=who and not PART: sys.exit('Betaal and Vikramarka speak in their own voices: mark their words with {betaal} and {vikram} (see CLAUDE.md)')
+    # since Dec 26 2026 every story starts at once, without the Vikramarka and Betaal frame (the owner's wish)
+    if STORY not in done and not WIDE and ({'betaal','vikram'}&who or any(w in t for t in te for w in ('బేతాళ','విక్రమార్క'))): sys.exit('No Betaal and no Vikramarka any more: the tale starts right after the opening line (see CLAUDE.md)')
+    if STORY not in done and LONG and not WIDE and not (PART and PART[0]>1) and te[0]!=OPENING: sys.exit(f'line 1 is always exactly: {OPENING}')
     # the first weekend story was five minutes; since Dec 26 2026 they are seven to nine minutes long (the owner's wish)
     old=STORY=='weekend-2026-12-27'
-    most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,900,1800) if LONG else (75,330,600)
+    most,low,high=(190,2300 if old else 4200,4400 if old else 5400) if WIDE else (150,700,1500) if LONG else (75,330,600)
     if WIDE:
         own=[x[1] for x in shots if x[1]!='same']
         if shots[0][1]=='same' or any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])) or not 18<=len(own)<=(32 if old else 48): sys.exit(f'{len(own)} pictures: keep it between 30 and 48, the first shot needs its own, never "same" twice in a row')
@@ -558,7 +563,8 @@ def check():
     # never the same story twice (the parts of one tale may of course share words)
     tale=STORY.rsplit('-p',1)[0] if PART else STORY
     # a long story opens and closes the same way every time, so only the tale itself is compared
-    own=lambda s: set(' '.join(plain(x[0]) for x in (s['shots'][5:-5] if s.get('long') else s['shots'][2:9])).split())
+    framed=lambda s: any('{betaal}' in x[0] for x in s['shots'])
+    own=lambda s: set(' '.join(plain(x[0]) for x in (s['shots'][5:-5] if s.get('long') and framed(s) else s['shots'][1:] if s.get('long') else s['shots'][2:9])).split())
     mine=own(story)
     for f in [*(A/'stories').glob('*.yaml'),A/'fireflies.yaml',A/'seed.yaml']:
         if f.stem==STORY or (PART and f.stem.rsplit('-p',1)[0]==tale): continue
@@ -591,7 +597,7 @@ def prompts():
          '**Look (every picture):** ' + brand['look'].replace('\n',' '), '',
          '**Characters and world (keep them exactly like this):** ' + story['world'].replace('\n',' '), '',
          'No text, letters, captions, logos or watermarks in any picture. Keep the lower quarter calm (subtitles go there).',
-         'Family-friendly: nothing scary. Betaal is friendly and funny, never frightening.', '']
+         'Family-friendly: nothing scary.', '']
     for i,(_,scene,_) in enumerate(shots):
         out.append(f'{i+1:02}. {scene}')
     if story.get('cover'): out.append(f"cover. (save as cover.png) {story['cover']}")

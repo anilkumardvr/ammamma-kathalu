@@ -1,9 +1,8 @@
-# Daily queue for the విక్రమార్క–బేతాళ కథలు series. The daily workflow takes the first id that is not yet in
-# ammamma/done.txt, and Claude writes ammamma/stories/<id>.yaml from the hint (rules in CLAUDE.md).
-# kind: traditional = retold from the old Sanskrit Vetala Panchavimshati (public domain, told as a story);
-#       original    = a new riddle tale in the traditional Vikram–Betaal frame (written fresh, not copied).
-# Add more lines any time; when the queue runs out, Claude invents a new original riddle tale.
-series: "విక్రమార్క బేతాళ కథలు"
+# Daily queue of Ammamma's stories. The daily workflow takes the first id that has no file yet in ammamma/stories/, and Claude writes it
+# from the hint (rules in CLAUDE.md). Since Dec 26 2026 every story starts at once, without the Vikramarka and Betaal frame.
+# kind: traditional = an old Indian folk tale (public domain), retold in our own words;  original = a new tale (written fresh, not copied).
+# Add more lines any time; when the queue runs out, Claude invents a new original tale.
+series: "అమ్మమ్మ కథలు"
 tales:
   - id: betaal-01-delicate-queens
     kind: traditional
@@ -32,21 +31,21 @@ tales:
   - id: betaal-09-three-gifts
     kind: original
     hint: "Three sons bring their mother gifts: costly silk, a golden pot, and a day of their time. Whose gift was the best?"
-  - id: betaal-10-the-mango-tree
+  - id: katha-10-the-mango-tree
     kind: original
     hint: "An old man plants a mango tree he will never eat from. A prince laughs at him. Who was foolish?"
-  - id: betaal-11-the-silent-musician
+  - id: katha-11-the-silent-musician
     kind: original
     hint: "A musician stops playing so a sleeping baby is not woken, and loses the contest. Did he lose or win?"
-  - id: betaal-12-the-lost-lamp
+  - id: katha-12-the-lost-lamp
     kind: original
     hint: "A blind man carries a lamp at night. People laugh. Why does he carry it?"
-  - id: betaal-13-the-rich-man-feast
+  - id: katha-13-the-rich-man-feast
     kind: original
     hint: "A rich man throws a feast for the rich; a poor widow shares her last roti with a traveller. Whose was the bigger feast?"
-  - id: betaal-14-the-parrot-and-the-king
+  - id: katha-14-the-parrot-and-the-king
     kind: original
     hint: "A caged golden parrot is given everything but freedom. When the king sets it free it comes back. Why?"
-  - id: betaal-15-the-clever-shepherd-girl
+  - id: katha-15-the-clever-shepherd-girl
     kind: original
     hint: "A shepherd girl answers three riddles the court scholars could not. Who is the real scholar?"
