@@ -29,7 +29,7 @@ music: >-
 # The voices of the characters (ElevenLabs library voices that speak Telugu; the owner chose them on 2026-12-25). Ammamma is
 # the variable AMMAMMA_VOICE_ID. A story line switches the voice with {betaal}, {vikram} ... and back with {ammamma}.
 # pitch 1.10 = ten percent higher; tempo 0.94 = a little slower; echo = Betaal's ghost sound.
-opening_speed: 1.22        # Ammamma says the first two lines of a tale this much faster (the owner wants a quick start)
+opening_speed: 1.0         # the first lines of a tale at Ammamma's normal pace (the owner's wish, 2026-12-25; 1.22 was too fast)
 voices:
   betaal: {id: ZoV3Y9cqdke2p8nzz7XP, pitch: 1.10, tempo: 0.94, echo: true}   # Vagmin, Immersive Telugu Narrator
   vikram: {id: RoLT1qx7XJRXxWSIG5hS}                                         # Bharadwaj, Profound Telugu Mythology

@@ -215,7 +215,7 @@ def voice():
     if ASK: parts.insert(1,ASK)
     clips=[]
     spoken=[]
-    quick=(0,1,2) if LONG and not (PART and PART[0]>1) else (1,) if ASK else ()      # a tale starts briskly
+    quick=(0,1,2) if LONG and not (PART and PART[0]>1) else (1,) if ASK else ()      # the opening lines follow each other closely
     for i,line in enumerate(parts):
         print(f'Narration {i+1}/{len(parts)}',flush=True)
         clip,times=providers.dialogue(line,brand['voices']) if providers.WHO.search(line) else providers.narrate(line)
@@ -232,7 +232,7 @@ def voice():
     for i,(clip,times) in enumerate(zip(clips,spoken)):
         start=sum(map(len,seq))/sr
         lines.append(dict(start=start,end=start+len(clip)/sr,words=times and [[start+a,start+b] for a,b in times]))
-        seq.extend([clip,np.zeros(int((.18 if i in quick else gap)*sr))])
+        seq.extend([clip,np.zeros(int((min(gap,.32) if i in quick else gap)*sr))])
     seq.append(np.zeros(int(.3*sr)))
     y=np.concatenate(seq)
     data=WORK/'data'
