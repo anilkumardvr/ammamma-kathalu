@@ -51,6 +51,8 @@ class YouTube:
         b.setdefault('channel', {})['description'] = text
         if words is not None: b['channel']['keywords'] = words
         self.call('PUT', 'channels', {'id': self.s['channel'], 'brandingSettings': b}, part='brandingSettings')
+        others = c.get('localizations') or {}                                  # the same text in the language versions YouTube keeps
+        if others: self.call('PUT', 'channels', {'id': self.s['channel'], 'localizations': {k: v | {'description': text} for k, v in others.items()}}, part='localizations')
 
     def banner(self, file):
         """puts the picture at the top of the channel page; every other channel setting is sent back exactly as it was"""
