@@ -829,8 +829,8 @@ PlayResY: {PH}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Noto Sans Telugu,{100 if REEL else 68},&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,{5 if REEL else 2},{40 if REEL else 82},{40 if REEL else 82},{70 if WIDE else 400},1
-Style: Follow,Noto Sans Telugu,64,&H0047D7FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,90,90,0,1
+Style: Caption,Noto Sans Telugu,{92 if REEL else 62},&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,{5 if REEL else 2},{40 if REEL else 82},{40 if REEL else 82},{70 if WIDE else 400},1
+Style: Follow,Noto Sans Telugu,56,&H0047D7FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,90,90,0,1
 Style: Name,Ramabhadra,{min(290, int(4500 / max(12, len(story.get('thumb') or ''))))},&H0055D0FF,&H00FFFFFF,&H00220A2A,&H90000000,0,0,0,0,100,100,0,0,1,9,4,5,50,50,0,1
 Style: Foot,Noto Sans Telugu,58,&H00FFFFFF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,50,50,0,1
 Style: Brand,Noto Sans Telugu,46,&H00A6E8FF,&H00FFFFFF,&H00170D0A,&H80000000,-1,0,0,0,100,100,0,0,1,2,1,8,50,50,{36 if WIDE else 135},1
@@ -912,10 +912,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             '[a]',
         ]
     mark, x, y = (
-        (320, 36, 30) if REEL else (190, 40, 30) if WIDE else (250, 28, 168)
+        (270, 56, 40) if REEL else (160, 56, 36) if WIDE else (205, 56, 176)
     )  # the channel logo at the top left, below the apps' top bar
     # follow, share and subscribe while she says goodbye: beside the logo, in a widescreen video at the top in the middle
-    row = (194, 470) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (330, 190)
+    row = ((PW - ending.WIDTH) // 2, 490) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (390, 206)
     begin = max((cta_at or TOTAL - 75) / 30 + 0.3, TOTAL / 30 - 7)
     shown = ending.buttons(A / 'brand', 'marked', 'end', begin, *row)
     args += [
