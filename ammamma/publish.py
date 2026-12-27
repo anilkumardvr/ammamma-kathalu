@@ -303,7 +303,7 @@ if __name__ == '__main__':
             due(rest == ['last'] and i == 0)  # an extra day: two stories, one right after the other
     elif what == 'needed':
         if len(in_line(releases())) >= 2 * (1 + extra_today()):
-            sys.exit('Both videos are already waiting: morning and evening')
+            sys.exit('The next two videos are already waiting')
     elif what == 'problem':
         tell(
             '⚠️ ' + rest[0],
