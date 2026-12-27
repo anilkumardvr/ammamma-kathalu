@@ -35,6 +35,15 @@ six newest stories and write down for yourself, for each: who it is about, the p
 - It has a clear beginning, middle and end. The title and `cover` promise only what the story really tells. Never an animal or a child in distress just to stir feelings.
 - `moral` is one clear English sentence: it is printed in the YouTube description. It must not give away the answer to the title.
 
+## Stories of today (the owner's wish of 2026-12-27)
+At least every second story plays **now, in Andhra Pradesh or Telangana**: hints that begin with TODAY. The owner's own ideas come first. `katha-26-the-upside-down-paper.yaml` is the model.
+- Real life as Telugu families know it: school and exams, phones, bus stops, tea stalls, flats in Hyderabad, parents working far away, farms, markets, festivals, weddings, scooters.
+- A rule or a habit of today (helmet, no phone before homework, no nylon kite string, cloth bags, telling nobody a phone code) comes out of the story: somebody finds out by themselves why it is good.
+  Nobody preaches. When a real rule is named, check it with WebSearch first, and say no amounts of fines and no dates.
+- It motivates by hope, not by fear or shame: who made a mistake gets a second chance. Never laugh at someone because of poverty, age, work, body, language or missing schooling.
+- When you invent the tale yourself, look with one or two searches at what families in the two states talk about this week, and take something that is still true next month.
+- Never: politicians, parties, names of government schemes, caste, religion against religion, real people, real crimes or accidents, brand names. Both states and both ways of speaking are equally good.
+
 ## A mystery the child wants solved (the owner's wish of 2026-12-26)
 Stories with a riddle in the title and stories with animals are watched far more than others. So **every tale has one question that stays open until near the end** (who took the
 ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 or 3 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.

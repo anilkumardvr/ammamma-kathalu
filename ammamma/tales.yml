@@ -2,6 +2,7 @@
 # from the hint (rules in CLAUDE.md). Since Dec 26 2026 every story starts at once, without the Vikramarka and Betaal frame.
 # kind: traditional = an old Indian folk tale (public domain), retold in our own words;  original = a new tale (written fresh, not copied).
 # Since the owner's wish of Dec 26 2026: many mystery stories (a puzzle the child wants solved) and animal stories, one after the other.
+# Since Dec 27 2026 the owner's main line: TODAY = daily life in the Telugu states now, his own ideas first; folk tales in between.
 # Add more lines any time; when the queue runs out, Claude invents a new original tale.
 series: "అమ్మమ్మ కథలు"
 tales:
@@ -50,33 +51,69 @@ tales:
   - id: katha-15-the-clever-shepherd-girl
     kind: original
     hint: "A shepherd girl answers three riddles the court scholars could not. Who is the real scholar?"
+  - id: katha-26-the-upside-down-paper
+    kind: original
+    hint: "TODAY (the owner's own idea). An old tea seller who ran away from school as a boy pretends his glasses are broken because he cannot read the bus boards. A schoolboy teaches him one letter a day."
   - id: katha-16-the-missing-ladoos
     kind: original
     hint: "MYSTERY. Every night one ladoo disappears from the locked kitchen of the village head. Everyone blames the cat. A small girl spreads flour on the floor and follows the tiny prints: a mother squirrel carries them to her babies. Surprise ending, nobody is punished."
+  - id: katha-27-who-hides-the-phones
+    kind: original
+    hint: "TODAY. Every evening at seven all phones of a Hyderabad flat vanish. The family searches and, for once, talks and laughs together. The little sister hid them in the rice drum because nobody told her stories any more. They make a phone-free hour."
   - id: katha-17-the-monkey-and-the-crocodile
     kind: traditional
     hint: "ANIMALS. The monkey and the crocodile (Panchatantra): the crocodile wants the monkey's heart, the monkey says he left it on the tree. Keep it gentle and funny."
+  - id: katha-28-the-lunch-box-in-the-helmet
+    kind: original
+    hint: "TODAY. Father always forgets his helmet, and every morning his lunch box is missing. A clever daughter puts it inside the helmet, so he cannot take one without the other."
   - id: katha-18-the-bell-in-the-forest
     kind: traditional
     hint: "MYSTERY. A bell rings in the forest every night and the village believes in a ghost. A brave old woman goes there with a basket of fruit and finds playful monkeys with a lost temple bell."
+  - id: katha-29-the-kite-and-the-crane
+    kind: original
+    hint: "TODAY, before Sankranti. Two cousins want to win the kite festival; the strong nylon string is banned because it hurts birds. They invent something better than winning. No bird is hurt in the story."
   - id: katha-19-the-elephant-and-the-mice
     kind: traditional
     hint: "ANIMALS. The elephants spare the mice's village; later the elephants are caught in nets and the mice gnaw the ropes. Small friends are big."
+  - id: katha-30-the-missed-call-at-eight
+    kind: original
+    hint: "TODAY. A grandmother alone in the village gives one missed call every night at eight. Her grandson in the city finds out what the secret code means, and what she never says."
   - id: katha-20-the-stick-that-grows
     kind: traditional
     hint: "MYSTERY. A ring is stolen. A clever minister gives every servant an equal stick and says the thief's stick will grow by one inch at night. The thief cuts his own. Children guess who."
+  - id: katha-31-tatha-wins-a-car
+    kind: original
+    hint: "TODAY. A caller tells Tatha he has won a car and asks for the number on his phone. The granddaughter's three funny questions turn the tables. Shows what to do: tell nobody the number, hang up, ask the family. No steps a cheat could copy."
   - id: katha-21-the-blue-jackal
     kind: traditional
     hint: "ANIMALS. A jackal falls into a vat of blue dye and becomes king of the forest, until he hears the other jackals howl. Kind ending: he goes home and is happier as himself."
+  - id: katha-32-two-words-for-one-thing
+    kind: original
+    hint: "TODAY. A girl from Telangana and a girl from coastal Andhra become bench mates and mix up everyday words, which ends in a very funny lunch. Both ways of speaking are equally right and beautiful."
   - id: katha-22-the-house-that-sang
     kind: original
     hint: "MYSTERY. An empty house at the edge of the village sings at dusk. Two children find out why: the wind plays on a row of old pots and a forgotten flute. They make it the village music house."
+  - id: katha-33-fathers-old-mark-sheet
+    kind: original
+    hint: "TODAY. A boy hides his low maths marks everywhere in the house and by accident finds his strict father's old mark sheet. Kind talk, a plan for ten minutes a day, no fear of exams."
   - id: katha-23-the-crow-and-the-necklace
     kind: traditional
     hint: "ANIMALS. The clever crow drops the queen's necklace near the snake's hole so that people drive the snake away. Gentle: the snake simply moves to another forest."
+  - id: katha-34-where-do-the-saris-go
+    kind: original
+    hint: "TODAY. Grandmother's old saris disappear one by one. The children follow threads and find that she sews cloth bags for the whole market so that nobody needs plastic ones."
   - id: katha-24-whose-footprints
     kind: original
     hint: "MYSTERY. Giant footprints appear around the well every morning and the whole village is afraid. It turns out to be a small boy who waters the old banyan tree wearing his grandfather's huge sandals."
+  - id: katha-35-tomatoes-on-the-tenth-floor
+    kind: original
+    hint: "TODAY. A farmer visits his son in a tall Hyderabad building and cannot sit still; soon every balcony has a secret plant. Who plants them at night?"
   - id: katha-25-the-talkative-tortoise
     kind: traditional
     hint: "ANIMALS. Two geese carry a tortoise on a stick; he must not speak, but he cannot keep quiet. Soft landing in a haystack, and he learns to listen."
+  - id: katha-36-the-leaf-plate-detective
+    kind: original
+    hint: "TODAY. At a big village wedding a small girl counts what is left on the leaf plates and finds a merry way that no food is thrown away."
+  - id: katha-37-make-way
+    kind: original
+    hint: "TODAY. A crowded road, an ambulance far behind, and a boy with a red school scarf who gets a whole street to make way. It ends with good news."
