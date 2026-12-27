@@ -24,6 +24,9 @@ shots:
 - - చింటూ బస్సు బోర్డు చదివి చెప్పేవాడు. కానీ తాత ఏ బస్సూ ఎక్కేవాడు కాదు! ఊరికే నవ్వేవాడు.
   - The red bus drives away in a small cloud of dust, RAMULU TATHA stays behind at his stall with a faint smile, CHINTU scratches his head, wide shot, evening light
   - glow
+- - '{elder} రేపు చూద్దాంలే బాబూ {ammamma} అని, మళ్లీ టీ కాచుకునేవాడు. రేపు వచ్చేది, కానీ తాత ప్రయాణం మాత్రం మొదలయ్యేది కాదు!'
+  - RAMULU TATHA stirs his brass kettle and looks after the far-away red bus with a small sigh, CHINTU leans on the counter with his chin in his hand, medium shot, orange evening light
+  - glow
 - - ఒక రోజు చింటూ తాత ముఖం చూసి ఆగిపోయాడు. కళ్లజోడు అస్సలు పగల్లేదు! మరి తాత అబద్ధం ఎందుకు చెప్పాడు?
   - Close-up of RAMULU TATHA's kind face with round, perfectly whole glasses that shine in the sun, CHINTU peers up at them from below with one eyebrow raised, funny angle
   - glow
@@ -45,9 +48,15 @@ shots:
 - - ఆ రోజు నుంచి టీ కొట్టే బడి అయిపోయింది! మొదట్లో తాత రాసిన 'అ' అచ్చం జిలేబీలా ఉండేది!
   - RAMULU TATHA writes with his tongue between his teeth on a black slate that shows one round chalk squiggle like a jalebi, CHINTU giggles beside him, tea steam around them, close shot from above
   - swarm
+- - రెండో రోజు ఆ. మూడో రోజు ఇ! తాత తప్పు రాస్తే, చింటూ మాస్టారులా కళ్లు పెద్దవి చేసేవాడు. అప్పుడు తాత నవ్వుతూ, తన రెండు చెవులూ పట్టుకునేవాడు!
+  - CHINTU stands with hands on his hips and big mock-strict eyes, RAMULU TATHA grins and holds his own ears like a schoolboy, the slate on his knees, funny medium shot, lamp light
+  - swarm
 - - ఇంటికి రాగానే ఫోన్ పట్టుకునే చింటూ, ఇప్పుడు ముందు హోంవర్క్ పూర్తి చేసేవాడు. మాస్టారు కదా మరి!
   - CHINTU sits straight at a low desk at home and writes in his notebook with a proud teacher's face, a mobile phone lies forgotten on a shelf, medium shot, lamp light
   - glow
+- - 'నెమ్మదిగా అక్షరాలు మాటలయ్యాయి. తాత తన కొట్లో డబ్బాలు చదివాడు: అల్లం! చక్కెర! చదివిన ప్రతిసారీ, చిన్నపిల్లాడిలా గంతులేశాడు.'
+  - RAMULU TATHA hops with joy behind his counter and points at a row of plain tin boxes, CHINTU claps his hands, no readable text, playful wide shot, golden light
+  - swarm
 - - చలికాలం వచ్చింది. ఒక సాయంత్రం టీ కొట్టు మూసి ఉంది! తాత ఎక్కడికి వెళ్లాడు? చింటూ గాభరా పడ్డాడు.
   - CHINTU in a red sweater stands alone in front of the closed blue tea stall in the evening fog and looks around with a worried face, wide shot, cold blue light
   - mist
@@ -66,6 +75,7 @@ english:
 - Every evening, when Chintu of class five came from school, Tatha asked him the same thing.
 - Son, will you see where that bus goes? My glasses are broken, Tatha would say.
 - Chintu read the board for him. But Tatha never got on any bus! He only smiled.
+- We'll see tomorrow, son, he said and made tea again. Tomorrow came, but Tatha's journey never began!
 - One day Chintu stopped. The glasses were not broken at all! Then why did Tatha lie?
 - He crept up from behind. Tatha was looking at the newspaper, but it was upside down!
 - Tatha, can't you read, asked Chintu. Tatha slowly lowered his head.
@@ -73,7 +83,9 @@ english:
 - My granddaughter lives in the next town. You tell me the bus to go. But who tells me the bus to come back?
 - 'Chintu thought. Tatha, I will teach you one letter a day. The fee: one biscuit!'
 - From that day the tea stall was a school! At first Tatha's letter looked just like a jalebi!
+- The second day another letter, the third day another! When Tatha made a mistake, Chintu made big teacher's eyes, and Tatha laughed and held his ears!
 - Chintu, who used to grab the phone at once, now did his homework first. He was a teacher, after all!
+- 'Slowly letters became words. Tatha read the tins in his stall: ginger! sugar! Each time he jumped like a little boy.'
 - Winter came. One evening the stall was closed! Where had Tatha gone? Chintu was worried.
 - 'A slate hung on the door, in crooked letters: Teacher, today I read the bus board myself!'
 - Next day Tatha got off the bus with his granddaughter! Teacher, here is my fee, he said with a packet of biscuits.
@@ -82,10 +94,10 @@ cover: Extreme close-up of a kind old man with a white moustache and round glass
 sounds:
   2: Hot tea poured from high up into a glass
   4: An old village bus stopping with squeaking brakes
-  7: A newspaper rustling softly
-  9: A child splashing happily into a pond, far away
-  12: Chalk squeaking on a slate
-  14: LIB crickets
+  8: A newspaper rustling softly
+  10: A child splashing happily into a pond, far away
+  13: Chalk squeaking on a slate
+  17: LIB crickets
 flow:
-  shot: 7
+  shot: 8
   motion: The old man turns a page of the upside-down newspaper and nods wisely while the boy behind him leans closer and his eyes grow wide

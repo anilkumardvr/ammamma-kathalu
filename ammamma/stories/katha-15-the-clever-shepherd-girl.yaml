@@ -1,4 +1,4 @@
-title: "ఇస్తే పెరిగేది ఏమిటి?"
+title: ఇస్తే పెరిగేది ఏమిటి?
 long: true
 seed: 8512
 kind: original
@@ -7,84 +7,94 @@ moral: Knowledge grows when it is shared.
 caption:
 - ఇస్తే పెరిగేది ఏది? జవాబు మీకు ముందే తెలిసిందా?
 - What grows when you give it away? Did you know the answer?
-world: A bright royal court with tall yellow pillars and a green hillside full of sheep outside the open gate. The king is an old man with a long silver moustache, a tall gold crown and an emerald green robe. The three scholars are thin old men with white topknots, white shawls and round piles of palm-leaf books. Malli is a small girl of eight with two braids tied with red ribbons, a mustard-yellow
-  skirt and blouse and a wooden crook. Her favourite sheep is a very fluffy white sheep with a bell. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun.
+world: A bright royal court with tall yellow pillars and a green hillside full of sheep outside the open gate. The king is an old man with a long silver moustache, a tall gold crown and an emerald green robe. The three scholars are thin old men with white topknots, white shawls and round piles of palm-leaf books. Malli is a small girl of eight with two braids tied with red ribbons, a mustard-yellow skirt and blouse and a wooden crook. Her favourite sheep is a very fluffy white sheep with a bell. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun.
 shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
   - glow
-- - ఒక రాజుకి తెలివైనవాళ్లంటే చాలా ఇష్టం. ఒక రోజు ఆయన తన పండితులకి ఒక పొడుపుకథ వేశాడు.
+- - ఒక రాజుకి తెలివైనవాళ్లంటే చాలా ఇష్టం. ఒక రోజు ఆయన సభలో, తన ముగ్గురు పండితులకి ఒక పొడుపుకథ వేశాడు.
   - The king leans forward on his throne with one finger raised, the three scholars sit before him with their palm-leaf books, wide shot, morning light through the pillars
   - glow
-- - '{elder} [curious] ఇస్తే పెరుగుతుంది, దాచుకుంటే తగ్గిపోతుంది. ఏమిటది {ammamma} అని అడిగాడు రాజు.'
+- - '{elder} [curious] ఇస్తే పెరుగుతుంది, దాచుకుంటే తగ్గిపోతుంది. ఏమిటది {ammamma} అని అడిగాడు రాజు. పండితులు తలలు గోక్కున్నారు!'
   - Close-up of the king with a sly smile, stroking his long silver moustache, sparkling eyes
   - mist
-- - ఒక పండితుడు, {man} బంగారం {ammamma} అన్నాడు. రాజు నవ్వి, {elder} బంగారం ఇచ్చేస్తే తగ్గిపోతుంది కదా {ammamma} అన్నాడు.
+- - ఒక పండితుడు లేచి, {man} బంగారం మహారాజా {ammamma} అన్నాడు. రాజు నవ్వి, {elder} బంగారం ఇచ్చేస్తే తగ్గిపోతుంది కదా {ammamma} అన్నాడు.
   - One thin scholar with a white topknot proudly holds up a shining gold coin, the king on his throne shakes his head and laughs, medium shot from the side
   - glow
-- - పండితులు మూడు రోజులు పెద్ద పెద్ద పుస్తకాలు వెతికారు. అయినా ఒక్కరికీ జవాబు దొరకలేదు!
+- - రెండో పండితుడు, {man} అయితే, నవ్వు {ammamma} అన్నాడు. {elder} [laughing] నవ్వుని దాచుకోలేం కదా, బయటికి వచ్చేస్తుంది {ammamma} అన్నాడు రాజు.
+  - The second thin scholar presses both hands over his mouth to hold back a laugh with puffed cheeks, the king on his throne already laughs, funny close shot
+  - swarm
+- - పండితులు మూడు రోజులు, పెద్ద పెద్ద పుస్తకాలు వెతికారు. అన్నం తినడం కూడా మర్చిపోయారు! అయినా, ఒక్కరికీ జవాబు దొరకలేదు.
   - The three scholars are nearly buried in a mountain of open palm-leaf books, one scratches his head, one holds a book upside down, funny high angle
   - swarm
-- - అప్పుడు గొర్రెలు కాసే మల్లి అనే చిన్న పాప, సభలోకి వచ్చింది. ఆమె వెనకే ఒక గొర్రె కూడా వచ్చేసింది!
+- - రాజు ఊరంతా చాటింపు వేయించాడు. డుం, డుం, డుం! జవాబు ఎవరు చెప్పినా సరే, వాళ్లు కోరింది ఇస్తాను అన్నాడు.
+  - A drummer with a big round drum on his belly walks through a village lane, people lean out of doors and windows, among them small Malli with her crook, lively wide shot, sunny
+  - glow
+- - అప్పుడు గొర్రెలు కాసే మల్లి అనే చిన్న పాప, సభలోకి వచ్చింది. ఆమె వెనకే, గంట మోగించుకుంటూ ఒక గొర్రె కూడా వచ్చేసింది!
   - Malli steps through the tall court gate with her wooden crook, her fluffy white sheep peeks from behind her, low angle, bright light behind them
   - glow
-- - '{man} [laughing] గొర్రెలు కాసే పాపకి, పొడుపుకథ ఏం తెలుస్తుంది {ammamma} అని ఒక పండితుడు నవ్వాడు.'
+- - '{man} [laughing] గొర్రెలు కాసే పాపకి, పొడుపుకథ ఏం తెలుస్తుంది {ammamma} అని ఒక పండితుడు నవ్వాడు. రాజు మాత్రం, చెప్పనివ్వండి అన్నాడు.'
   - Two thin scholars with white topknots laugh and point from behind their piles of palm-leaf books, small Malli stands calmly in front of them with her crook, over-the-shoulder view from behind her
   - mist
-- - '{child} రాజా, అది చదువు! మనకి తెలిసింది నేర్పితే తగ్గదు, ఇంకా బాగా వస్తుంది {ammamma} అంది మల్లి.'
-  - Malli stands on tiptoe before the throne with one hand raised happily, the scholars look up from their books in surprise, medium shot from the side
+- - మల్లి వెంటనే జవాబు చెప్పలేదు. {child} రాజా, జవాబు మా కొండ మీద ఉంది. నాతో వస్తారా {ammamma} అంది! కొండ మీద ఏముంది?
+  - Malli stands on tiptoe before the throne and points with her crook out of the open gate to the green hillside, the king and the scholars lean forward in surprise, medium shot from the side
   - glow
-- - సభ అంతా నిశ్శబ్దం! {elder} [surprised] సరైన జవాబు! ఇది నీకెలా తెలుసు తల్లీ {ammamma} అని రాజు ఆశ్చర్యపోయాడు.
-  - The king has come down from his throne and kneels in front of Malli with wide eyes, his crown slipping to one side, close two-shot
-  - mist
-- - '{child} [laughing] నేను రోజూ నా గొర్రెలకి పాఠం చెప్తాను. వాటికి రాలేదు, నాకు బాగా వచ్చేసింది {ammamma} అంది మల్లి!'
+- - రాజు, పండితులు, అందరూ మల్లి వెనకే కొండ ఎక్కారు. పండితులకి ఆయాసం వచ్చింది. గొర్రెకి మాత్రం అస్సలు రాలేదు!
+  - Malli and her fluffy sheep skip up a green hill, the king holds up the hem of his robe, far behind the three scholars puff with red faces, funny wide shot, bright sky
+  - flight
+- - పైన ఐదు గొర్రెలు వరుసగా కూర్చున్నాయి. వాటి ఎదురుగా పెద్ద బండ. దాని మీద, సూర్యుడు, పువ్వు బొమ్మలు గీసి ఉన్నాయి!
+  - Five fluffy sheep sit in a neat row on the grass before a flat rock with simple chalk drawings of a sun and a flower, the king bends down to look at them in wonder, wide shot, sunny
+  - glow
+- - '{child} [laughing] ఇదే మా బడి! మా తాత నాకు నేర్పిన పాఠాలు, రోజూ నేను వీటికి నేర్పిస్తాను {ammamma} అంది మల్లి. గొర్రెలు తల ఊపాయి!'
   - On the green hillside Malli stands like a teacher before five fluffy sheep sitting in a neat row and points to letters-free drawings of a sun and a flower scratched on a flat rock, sunny wide shot
   - flight
-- - ఇంతలో ఆ గొర్రె, పండితుడి పుస్తకంలో ఒక పేజీ నమిలేసింది! సభ అంతా పడీపడీ నవ్వింది.
+- - '{child} వాటికి ఏమీ రాలేదు. కానీ చెప్పి చెప్పి, నాకు బాగా వచ్చేసింది! రాజా, ఇస్తే పెరిగేది, చదువు {ammamma} అంది మల్లి.'
+  - Malli stands beside her rock with one hand on her heart and speaks to the king with a proud smile, her fluffy sheep leans against her, medium shot, warm light
+  - swarm
+- - కొండ మీద అంతా నిశ్శబ్దం! {elder} [surprised] సరైన జవాబు తల్లీ! దాచుకుంటే మర్చిపోతాం, పంచితే పెరుగుతుంది {ammamma} అన్నాడు రాజు.
+  - The king kneels in the grass in front of Malli with wide eyes, his crown slipping to one side, close two-shot, soft golden light
+  - mist
+- - ఇంతలో ఆ గొర్రె, పండితుడి పుస్తకంలో ఒక పేజీ నమిలేసింది! {man} అయ్యో, నా పుస్తకం {ammamma} అని ఆయన అరిచాడు. అందరూ పడీపడీ నవ్వారు.
   - The very fluffy white sheep with its bell calmly chews a palm-leaf page, the thin scholar pulls at the other end with a horrified face, king and Malli laugh behind them, funny close shot
   - swarm
-- - రాజు మల్లిని మంచి బడిలో చేర్పించాడు. పండితులు కూడా ఆమెకి చప్పట్లు కొట్టారు!
-  - Malli walks happily through a school gate among other children with a slate under her arm, the king waves to her, her fluffy sheep tries to follow her in, bright morning
+- - '{elder} ఏం కావాలో కోరుకో తల్లీ {ammamma} అన్నాడు రాజు. మల్లి బంగారం అడగలేదు. {child} మా ఊరికి ఒక బడి కావాలి {ammamma} అంది!'
+  - The king holds out a small open chest of gold coins, Malli gently pushes it back and points down to her little village in the valley, medium shot, evening sun
+  - glow
+- - కొన్ని నెలలకి ఊళ్లో కొత్త బడి వచ్చింది. మల్లి ముందు వరుసలో కూర్చుంది. అక్కడ పాఠాలు చెప్పేది ఎవరో తెలుసా? ఆ పండితులే!
+  - A bright new open village school, Malli with a slate sits in the first row among other children, the three thin scholars teach at the front with friendly faces, the sheep looks in at the window, wide shot, morning
   - swarm
-- - చూశారా పిల్లలూ, తెలిసింది పంచుకుంటే, అది తరిగిపోదు, ఇంకా ఇంకా పెరుగుతుంది!
+- - తెలిసింది పంచుకుంటే తరిగిపోదు కన్నలూ, ఇంకా పెరుగుతుంది! మరి మీరు ఈ రోజు ఎవరికి, ఏం నేర్పిస్తారు?
   - Under a shady tree Malli teaches a circle of smaller children while the three scholars sit among them and listen with smiles, warm afternoon light, wide shot
   - glow
 english:
 - Children, will you hear a story today?
-- A king loved clever people. One day he gave his scholars a riddle.
-- It grows when you give it, it shrinks when you hide it. What is it, asked the king.
-- 'Gold, said one scholar. The king laughed: gold gets less when you give it away!'
-- For three days the scholars searched big books. Still no one found the answer!
-- Then a little shepherd girl named Malli came into the court. A sheep came in behind her too!
-- What would a shepherd girl know about riddles, laughed one scholar.
-- King, it is learning! When we teach what we know it does not shrink, we know it even better, said Malli.
-- The whole court fell silent! The right answer! How do you know this, dear, asked the king.
-- I teach my sheep every day. They did not learn it, but I did, said Malli!
-- Just then the sheep munched a page of the scholar's book! The whole court roared with laughter.
-- The king sent Malli to a good school. Even the scholars clapped for her!
-- See, children? When we share what we know it does not run out, it grows and grows!
+- A king loved clever people. One day in his court he gave his three scholars a riddle.
+- It grows when you give it, it shrinks when you hide it. What is it, asked the king. The scholars scratched their heads!
+- 'Gold, great king, said one scholar. The king laughed: gold gets less when you give it away!'
+- Then laughter, said the second. But we can't hide laughter, it bursts out, said the king.
+- For three days the scholars searched big books. They even forgot to eat! Still no one found the answer.
+- 'The king had it drummed through the land: whoever tells the answer gets what they wish for.'
+- Then a little shepherd girl named Malli came into the court. Behind her, its bell ringing, came a sheep too!
+- 'What would a shepherd girl know about riddles, laughed one scholar. But the king said: let her speak.'
+- Malli did not answer at once. King, the answer is on our hill. Will you come with me, she said! What was on the hill?
+- The king and the scholars all climbed the hill behind Malli. The scholars were out of breath. The sheep was not at all!
+- Up there five sheep sat in a row. Before them was a big rock with drawings of a sun and a flower!
+- This is our school! What my grandfather teaches me, I teach them every day, said Malli. The sheep nodded!
+- They learned nothing. But by teaching and teaching I learned it well! King, what grows when you give it is learning, said Malli.
+- Silence on the hill! The right answer, dear! Hidden, we forget it; shared, it grows, said the king.
+- Just then the sheep munched a page of a scholar's book! Oh no, my book, he cried. Everyone roared with laughter.
+- Wish for anything, dear, said the king. Malli did not ask for gold. Our village needs a school, she said!
+- Some months later the village had a new school. Malli sat in the first row. And do you know who taught there? Those scholars!
+- What we know does not run out when we share it, dears, it grows! So whom will you teach something today?
 cover: Extreme close-up of the little girl Malli with two red-ribboned braids laughing proudly, her very fluffy white sheep pressed against her cheek with a puzzled look, upper half of the picture, one simple fresh green background
 sounds:
-  5: Many old palm-leaf pages being turned quickly
-  6: LIB sheep
-  10: A few sheep bleating happily on a hillside
-  11: A sheep munching crisp dry leaves
+  6: Many old palm-leaf pages being turned quickly
+  7: A big village drum struck three times
+  8: LIB sheep
+  11: LIB birds
+  13: A few sheep bleating happily on a hillside
+  16: A sheep munching crisp dry leaves
 flow:
-  shot: 10
+  shot: 13
   motion: Malli points to the rock with her crook while the sheep nod their heads and one of them blinks slowly
-pictures:
-- 1
-- 2
-- 3
-- 12
-- 4
-- 5
-- 13
-- 6
-- 7
-- 8
-- 14
-- 9
-- 10
-- 11
 drawn: 10

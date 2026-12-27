@@ -1079,15 +1079,10 @@ def check():
     # eight minutes, also with a fast voice: only then may YouTube show an advertisement in the middle (the owner wants to earn)
     old = STORY == 'weekend-2026-12-27'
     # a daily story lasts at least 2:40 (the owner's wish of Dec 27 2026): about 12 characters are spoken in a second, measured in the
-    # finished videos. The stories that were already waiting on that day are shorter
-    waiting = (A / 'waiting.txt').read_text().split() if (A / 'waiting.txt').is_file() else []
-    if STORY not in done + waiting and LONG and not WIDE and not PART and not (15 <= N <= 20 and 1960 <= total <= 2090):
+    # finished videos
+    if STORY not in done and LONG and not WIDE and not PART and not (15 <= N <= 20 and 1960 <= total <= 2090):
         sys.exit(
             f'{N} shots, {total} characters: a daily story has 15 to 20 shots and 1960 to 2090 characters with the goodbye line ({len(CTA)}), so that it lasts at least 2:40 and stays under three minutes. Too short: tell more of the story, never fill'
-        )
-    if STORY in waiting and LONG and not WIDE and not PART and not (10 <= N <= 20 and 1000 <= total <= 2090):
-        sys.exit(
-            f'{N} shots, {total} characters: a daily story has 10 to 20 shots and 1000 to 2090 characters with the goodbye line, so that it is told clearly and stays under three minutes'
         )
     most, low, high = (
         (190, 2300 if old else 6200 if EVERYONE else 4200, 4400 if old else 7100)
