@@ -50,12 +50,10 @@ def today():
 
 
 def slot():
-    """'am' from 7:45 am, 'pm' from 6:15 pm (India; 4:45 pm until December 27 2026), None at night. Each takes one video; a missed one is not made up for."""
+    """'am' from 7:45 am, 'pm' from 6:15 pm (India), None at night. Each takes one video; a missed one is not made up for."""
     t = india()
     m = t.hour * 60 + t.minute
-    return (
-        'pm' if m >= (18 * 60 + 15 if today() >= '2026-12-28' else 16 * 60 + 45) else 'am' if m >= 7 * 60 + 45 else None
-    )
+    return 'pm' if m >= 18 * 60 + 15 else 'am' if m >= 7 * 60 + 45 else None
 
 
 def releases():

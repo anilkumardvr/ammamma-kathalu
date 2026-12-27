@@ -4,8 +4,8 @@ name: Ammamma Kathalu peak-hour post
 # day already has its post. Then the same story goes to YouTube with its thumbnail (ammamma/youtube.py).
 on:
   schedule:
-    - cron: "33 2 * * *"         # 8:03 am India
-    - cron: "3 13 * * *"         # 6:33 pm India
+    - cron: "33 1,2 * * *"       # for 8:00 am India (02:30 UTC)
+    - cron: "3 9,11,12,13 * * *" # for 6:30 pm India (13:00 UTC); several, because GitHub often comes hours late
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,18 +18,17 @@ jobs:
   post:
     if: vars.AMMAMMA_POST == 'on'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: python3 -c 'import yaml' || python3 -m pip install pyyaml
-      - name: Wait for the time, when it is at most three minutes away (waiting uses up the private minutes)
+      - name: Wait for the time, when it is less than 90 minutes away (free in a public repository)
         run: |
-          EVENING=12:57; if [ "$(date -u +%F)" \< 2026-12-28 ]; then EVENING=11:27; fi      # 6:30 pm India from Monday, December 28 2026
-          for t in 02:27 $EVENING; do
+          for t in 02:27 12:57; do            # 7:57 am and 6:27 pm India
             s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
-            if [ $s -gt 0 ] && [ $s -le 200 ]; then echo "Waiting for $t UTC"; sleep $s; fi
+            if [ $s -gt 0 ] && [ $s -le 5400 ]; then echo "Waiting for $t UTC"; sleep $s; fi
           done
       - name: Post the next story
         id: post
@@ -47,9 +46,7 @@ jobs:
       - name: Get the next story ready early
         if: "!cancelled() && steps.post.outputs.posted == 'yes'"
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          if [ "$(date -u +%F)" \< 2027-01-01 ]; then echo "Saving minutes until January 1: the nightly run draws it"; exit 0; fi
-          gh workflow run ammamma-tomorrow.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: gh workflow run ammamma-tomorrow.yml --repo "$GITHUB_REPOSITORY" --ref main
       - name: Tell the owner when YouTube failed
         if: failure() && steps.youtube.outcome == 'failure'
         env: { GH_TOKEN: "${{ github.token }}" }
