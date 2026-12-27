@@ -51,10 +51,13 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   show the place, the fear, the wrong guesses, the search step by step, the big moment, and what everyone learned.
 - **Fields:** `long: true`, `wide: true` and `audience: everyone`, `teaser`, `title` (curious, at most 60 characters), `thumb` (two to four Telugu words for the thumbnail, at most 26
   characters), `seed`, `kind`, `source`, `moral`, `caption` ([her question to the viewer in Telugu, the same in English]), `world`,
-  `shots`, `cover`, `sounds`. No `english`, no `flow`, no `part`.
+  `shots`, `cover`, `cover_tall`, `sounds`. No `english`, no `flow`, no `part`.
 - **Pictures:** 34 to 44 own scenes in **widescreen 16:9**; the other shots have the scene `same`: they go on with the picture before them, seen
   from nearer. Never `same` twice in a row, never in shot 1. About 25 to 40 words each: subject, one action, place, camera angle, light.
   Change between wide views, faces and things.
 - **`teaser`:** the number of the shot after which the Instagram part stops: the most exciting open moment, right before an answer. All lines up
   to there together have 1400 to 1700 characters (a Reel is at most three minutes). This part sends people to YouTube.
+- **`cover_tall`:** a second, upright 9:16 picture for the Instagram Reel, so that it looks like all the daily Reels on the profile: an extreme close-up of the one strongest face of the story
+  (with the lamp, lantern or object that belongs to it just below the chin) filling the **upper half**, the place of the story dark and small behind it; the **lower half calm and empty**
+  (clothes or mist fading into dark): the title is printed there. No text.
 - **`cover`:** the most exciting picture of the story with its subject big on the **right half**, the **left half dark and calm** for the words.

@@ -315,8 +315,13 @@ def cover():
     """out/cover.jpg: the thumbnail. All lettering sits low, inside the middle 3:4 area that the profile grid shows."""
     if WIDE:
         return wide_cover()
-    px = np.frombuffer((WORK / 'cover.rgb').read_bytes(), np.uint8).reshape(1920, 1080, 3).astype(np.float32)
-    lines = wrap(story['title'])
+    portrait(WORK / 'cover.rgb', story['title'])
+
+
+def portrait(picture, title):
+    """out/cover.jpg from an upright picture: the look of the channel's profile grid"""
+    px = np.frombuffer(picture.read_bytes(), np.uint8).reshape(1920, 1080, 3).astype(np.float32)
+    lines = wrap(title)
     size = int(min(300, 940 / (0.225 * max(map(len, lines)))))
     pitch = int(size * 0.66)
     last = 1470
@@ -371,7 +376,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def reel_cover():
-    """reel/cover.jpg: the YouTube thumbnail (out/cover.jpg, or drawn again) in the vertical frame"""
+    """reel/cover.jpg: the story's own portrait picture with the title, like every daily Reel (the owner's wish of 2026-12-27).
+    A story without one gets the YouTube thumbnail in the vertical frame"""
+    tall = Path('ak-art') / STORY / f'{chatgpt.TALL}.png'
+    if tall.is_file():
+        size = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
+        ff('-i', tall, '-vf', size, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', WORK / 'tall.rgb')
+        return portrait(WORK / 'tall.rgb', story['thumb'])
     head = (WORK / 'titles.ass').read_text().split('Dialogue')[0]
     (WORK / 'reel.ass').write_text(
         head
@@ -1097,6 +1108,8 @@ def check():
             sys.exit(
                 'teaser: the number of the shot after which the Instagram part stops; the lines up to there have 1300 to 1750 characters (a Reel is at most three minutes)'
             )
+        if STORY > 'weekend-2027-01-03' and len(story.get('cover_tall') or '') < 40:
+            sys.exit('cover_tall: the upright picture for the Instagram cover (see WEEKEND.md)')
         if len(story['title']) > 60:
             sys.exit('title: at most 60 characters')
     bad = [i + 1 for i, t in enumerate(te) if not 12 <= len(t) <= most]

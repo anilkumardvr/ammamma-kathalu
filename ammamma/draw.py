@@ -19,7 +19,8 @@ def jobs(story):
     n = len(story['shots'])
     numbers = story.get('pictures') or list(range(1, n + 2))
     out = [(numbers[i], x[1]) for i, x in enumerate(story['shots']) if not (story.get('wide') and x[1] == 'same')]
-    return out + ([(numbers[n], story['cover'])] if story.get('cover') else [])
+    out += [(numbers[n], story['cover'])] if story.get('cover') else []
+    return out + ([(chatgpt.TALL, story['cover_tall'])] if story.get('cover_tall') else [])
 
 
 def run(name, together=4, seconds=600):

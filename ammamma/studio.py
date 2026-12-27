@@ -37,6 +37,7 @@ def files(story):
         ['characters.png']
         + [f'{i:02}.png' for i, x in enumerate(s['shots'], 1) if x[1] != 'same']
         + ([f'{n + 1:02}.png'] if s.get('cover') else [])
+        + (['99.png'] if s.get('cover_tall') else [])
     )
 
 

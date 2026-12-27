@@ -73,6 +73,9 @@ SHAPE = 'Tall vertical 9:16 portrait composition.'  # make.py sets WIDE for the 
 WIDE = 'Wide horizontal 16:9 landscape composition (1536x1024 or wider), the subject inside the middle band so that the top and bottom can be trimmed.'
 
 
+TALL = 99  # the number of the portrait picture for the Instagram cover of a widescreen story (cover_tall)
+
+
 def draw(i, scene, story, look, folder):
     sheet = folder / 'characters.png'
     mine = Path('ammamma/art') / folder.name / 'characters.jpg'  # a story may bring its own character sheet
@@ -84,8 +87,11 @@ def draw(i, scene, story, look, folder):
         sheet,
     )
     shot = folder / f'{i + 1:02}.png'
+    shape = SHAPE
+    if i + 1 == TALL:
+        shape, look = 'Tall vertical 9:16 portrait composition.', look.replace('Widescreen 16:9', 'Vertical 9:16')
     ask(
-        f'{RULES}{SHAPE}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n'
+        f'{RULES}{shape}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n'
         'The attached image is the character reference. Match those faces, clothes, colours and painting style exactly, but show only the characters and objects this scene names. If it names none of them, show the place alone.\n'
         f'Characters and setting: {story["world"]}\nStyle: {look}\nNo text, letters, borders or logos.',
         shot,
