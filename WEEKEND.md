@@ -21,6 +21,8 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 - **`title` and `cover` promise only what the story tells.** Spooky is fine, shocking is not. `moral` must not give away the answer: it is printed in the YouTube description.
 - **Opening:** shot 1 is exactly "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
 - The workflow puts the channel opening before the video and then a notice (jump scares and loud sounds, small children should not watch alone, the story is fictional): write neither.
+- **Three main hooks (the owner's wish of 2026-12-27; they replace the places given in CLAUDE.md):** 1. shot 2: the most frightening or strangest fact of the story at once. 2. the `teaser` shot: the most exciting open
+  moment before an answer. 3. at about 75 to 85% of the shots: the last big open question, right before the real answer. Three different kinds of moment. The resting points below come on top.
 - **A resting point every two to three minutes:** end a scene with an open question or a small shock, then begin the next line in a new place. People stay to hear the answer, and
   YouTube puts its advertisements at such pauses.
 - **Ending:** the thing nobody can explain; then Ammamma asks the listeners one good question about the story and leaves one last chilling but

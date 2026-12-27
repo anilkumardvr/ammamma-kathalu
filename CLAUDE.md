@@ -48,11 +48,18 @@ At least every second story plays **now, in Andhra Pradesh or Telangana**: hints
 
 ## A mystery the child wants solved (the owner's wish of 2026-12-26)
 Stories with a riddle in the title and stories with animals are watched far more than others. So **every tale has one question that stays open until near the end** (who took the
-ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 or 3 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.
+ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.
 Mysteries here are warm and playful, never frightening.
 - **`title` asks that question or names the secret** ("ఆ బాటసారి ఎవరు?", "చిలుక ఎందుకు తిరిగొచ్చింది?"), under 28 characters, and never gives the answer away. It stands in big letters on the
   screen from the first moment and on the thumbnail. When a better on-screen wording needs other words, add `hook` (same length); normally leave it out.
 - When you invent a tale yourself, take turns: a mystery, then an animal story.
+
+## Three hooks in every story (the owner's wish of 2026-12-27)
+Each hook makes the listener want the next line. All three belong to the one question of the story; none gives the answer away.
+1. **Line 2, right after the fixed opening:** the strangest or most exciting moment or question of this tale, in one short sentence, and who it happens to. Never only "ఒక ఊళ్లో ... ఉండేవాడు".
+2. **The middle (about 40 to 60% of the lines):** a new clue, a wrong guess or a turn that makes the question bigger, ending open.
+3. **Just before the surprise (about 75 to 85%):** the most exciting open moment. The next lines answer it.
+Three different kinds of moment, in natural words, and other ones than in the last stories. Before finishing, find the three lines; if one is missing, rewrite.
 
 ## Length: as long as the story needs (the owner's wish of 2026-12-26)
 "I don't care about the timing. I need quality content and a clear explanation for viewers to understand." Usually a minute and a half to two and a half: 12 to 18 shots,
@@ -69,7 +76,7 @@ half, so keep that part calm. No text in the picture. Keep `title` short (under 
 **Line 1 is always exactly "పిల్లలూ, ఈ రోజు కథ వింటారా?"** Her animated talking clip belongs to these words (`ammamma/talking/`): add or change nothing. The
 workflow adds the spoken subscribe line right after it. The scene of shot 1 is still written (Ammamma with the children), in case the clip is switched off.
 
-**Line 2 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
+**Line 2 starts the tale at once, with hook 1** (see "Three hooks"): it puts the child in the middle of the strange or exciting moment. Who and where follow in line 3. Vary it from story to story.
 No frame, no riddle-giver, no "listen to this story".
 
 **The tale, 10 to 16 shots.**
