@@ -3,11 +3,11 @@ long: true
 seed: 5580
 kind: original
 source: Original story
-moral: Low marks are not the end; a little honest work every day changes everything.
+moral: Low marks are not the end when you keep trying and dare to ask for help.
 caption:
-- మీకు కష్టంగా అనిపించిన సబ్జెక్ట్ ఏది? దాన్ని ఎలా గెలిచారు?
-- Which subject was hard for you, and how did you win over it?
-world: 'Present-day Telugu states: first a small village house with a courtyard, then a plain three-storey student hostel with long corridors. RAVI is a slim boy of sixteen with thick wavy black hair, a white shirt with thin green stripes and brown trousers. FATHER is a strong man of forty-five with a black moustache, a cream shirt and a white dhoti. MOTHER wears a green cotton sari with a red border and a long plait. The WARDEN is an old man with grey hair, thick black glasses, a maroon shawl and a torch. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun.'
+- మీకు కష్టంగా అనిపించిన పాఠం నేర్పిన మాస్టారు ఎవరు? ఆయన పేరు రాయండి!
+- Which teacher helped you with the hardest lesson? Write the name!
+world: 'Present-day Telugu states: first a small village house with a courtyard, then a plain three-storey student hostel with long corridors. RAVI is a slim boy of sixteen with thick wavy black hair, a white shirt with thin green stripes and brown trousers. FATHER is a strong man of forty-five with a black moustache, a cream shirt and a white dhoti. MOTHER wears a green cotton sari with a red border and a long plait. The TEACHER is a kind man of fifty-five with a grey beard, rimless glasses, a light blue shirt and a blue fountain pen in his pocket. The WARDEN is a round man with a bald head, a big moustache, a maroon shawl and a torch. Ammamma is a silver-haired Telugu grandmother in an indigo cotton sari with a gold border and a low bun.'
 shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
@@ -27,38 +27,41 @@ shots:
 - - పొద్దున్నే నాన్న దగ్గరికి వెళ్లాడు. {boy} నాన్నా, నన్ను హాస్టల్‌కి పంపండి. ఒక్క అవకాశం ఇవ్వండి {ammamma} అన్నాడు.
   - RAVI stands straight in the courtyard at sunrise and speaks with his hand on his heart, FATHER lowers his tea glass in surprise, medium shot, golden light
   - glow
-- - హాస్టల్‌లో మొదటి రోజే పెద్ద సమస్య! పుస్తకాలన్నీ ఇంగ్లీషులో ఉన్నాయి. రవి చదివింది తెలుగు మీడియం!
-  - RAVI sits at a hostel desk behind a tower of thick books as high as his head and peeps over it with a helpless face, no readable text, funny front view, morning light
+- - హాస్టల్‌లో పెద్ద సమస్య! పుస్తకాలన్నీ ఇంగ్లీషులో ఉన్నాయి, రవి చదివింది తెలుగు మీడియం. అతన్ని రెండో సెక్షన్‌లో వేశారు.
+  - RAVI sits at the last bench of a hostel classroom behind a tower of thick books as high as his head and peeps over it with a helpless face, no readable text, funny front view, morning light
   - glow
 - - మాస్టారు అడిగిన ప్రశ్నకి రవికి జవాబు తెలుసు. కానీ ఇంగ్లీషులో ఎలా చెప్పాలో తెలీక, మెల్లగా కూర్చున్నాడు.
-  - In a bright classroom RAVI, half standing, sinks slowly back onto the bench with his hand half raised, other students write, a teacher waits kindly at a green board without writing, wide shot
+  - In a bright classroom RAVI, half standing, sinks slowly back onto the bench with his hand half raised, the TEACHER at the empty green board looks at him thoughtfully and kindly, wide shot
   - mist
-- - కొన్ని రోజులకి వార్డెన్‌కి ఒక వింత కనిపించింది. రోజూ తెల్లవారకముందే, ఒకే ఒక గదిలో లైట్ వెలుగుతోంది!
-  - The dark three-storey hostel before dawn, exactly one small window glows yellow, the WARDEN with a shawl and a torch looks up from the courtyard, wide shot from behind him, blue mist
+- - కొన్ని రోజులకి వార్డెన్‌కి ఒక వింత కనిపించింది. రాత్రి స్టడీ అవర్ అయిపోయినా, ఒకే ఒక గదిలో లైట్ వెలుగుతోంది!
+  - The dark three-storey hostel at night, exactly one small window glows yellow, the WARDEN with a shawl and a torch looks up from the courtyard, wide shot from behind him, blue mist
   - mist
-- - అందరూ పడుకుంటే, ఆ లైట్ ఎవరిది? ఎవరైనా దొంగచాటుగా ఫోన్ చూస్తున్నారా? వార్డెన్ మెల్లగా తలుపు తీశాడు.
+- - ఆ లైట్ ఎవరిది? ఎవరైనా దొంగచాటుగా ఫోన్ చూస్తున్నారా? వార్డెన్ మెల్లగా నడిచి వెళ్లి, తలుపు తీశాడు.
   - The WARDEN tiptoes in a dark corridor and pushes a door open with one finger, a stripe of yellow light falls on his curious face, close shot
   - mist
-- - లోపల రవి! గోడ నిండా చిన్న చీటీలు. ఒక్కో చీటీ మీద ఒక ఇంగ్లీషు మాట, పక్కనే దాని తెలుగు అర్థం!
-  - RAVI in a grey shawl sits at a small table under a lamp, the whole wall behind him is covered with hundreds of small colourful paper slips with tiny unreadable scribbles, magical wide shot, warm glow
+- - లోపల రవి! అతని పక్కనే మాస్టారు! రవికి పాఠం అర్థమయ్యే వరకు, ఆయన ఇంటికి వెళ్లకుండా నేర్పిస్తూనే ఉన్నారు.
+  - RAVI and the TEACHER sit side by side at a small table under one warm lamp and bend over a notebook, two steel glasses of milk beside them, magical wide shot in the dark room
   - swarm
-- - '{boy} రోజుకి పది మాటలు సార్. ముందు తెలుగులో అర్థం చేసుకుని, తర్వాత ఇంగ్లీషులో రాస్తాను {ammamma} అన్నాడు రవి.'
-  - RAVI holds up one yellow paper slip with a shy smile, the WARDEN bends down to him and puts his own shawl around the boy's shoulders, tender medium two-shot, lamp light
+- - '{elder} ముందు తెలుగులో అర్థం చేసుకో రవీ. అర్థమైతే చాలు, ఇంగ్లీషు దానంతట అదే వస్తుంది {ammamma} అన్నారు మాస్టారు.'
+  - The TEACHER lays his hand on RAVI's shoulder and smiles, RAVI looks up at him and his eyes begin to shine, tender close two-shot, lamp light
   - glow
-- - చీటీలు పెరిగాయి, భయం తగ్గింది. తప్పు మాట్లాడితే తనే నవ్వేసి, మళ్లీ ప్రయత్నించేవాడు రవి.
+- - రోజూ అలాగే చదివాడు రవి. భయం తగ్గింది! తప్పు మాట్లాడితే తనే నవ్వేసి, మళ్లీ ప్రయత్నించేవాడు.
   - RAVI stands at the front of the classroom and speaks with lively hands, he laughs at his own mistake and the friendly class laughs with him, wide shot, sunny
   - swarm
-- - రెండేళ్ల తర్వాత, ఇంటర్ ఫలితాల రోజు. నాన్న చేతులు వణుకుతున్నాయి. ఈసారి రవికి... నూటికి ఎనభై!
-  - FATHER holds a sheet of paper with trembling hands and his eyes fill with happy tears, MOTHER covers her mouth with joy, RAVI looks at them hopefully, close group shot, morning sun, no readable text
+- - మొదటి సంవత్సరం ఫలితాలు వచ్చాయి. పదికి ఐదున్నర తెచ్చుకున్న రవికి, ఈసారి ఎంతో తెలుసా? నూటికి ఎనభై ఐదు!
+  - RAVI holds a sheet of paper in both hands and stares at it with an open mouth, his hostel friends lift him up on their shoulders, joyful wide shot in the courtyard, morning sun, no readable text
+  - swarm
+- - '{elder} [laughing] రేపటి నుంచి నువ్వు మొదటి సెక్షన్‌లో కూర్చుంటావు రవీ {ammamma} అన్నారు మాస్టారు. అందరూ చప్పట్లు కొట్టారు!'
+  - The TEACHER leads RAVI by the shoulder through the door of a sunny classroom, the pupils on the benches clap their hands, RAVI hugs his books shyly, medium shot
   - glow
-- - నాన్న రవిని గట్టిగా హత్తుకున్నాడు. {man} [sad] ఆ రోజు నీ చదువు ఆపేస్తానన్నాను. నన్ను క్షమించు రా {ammamma} అన్నాడు.
+- - ఆ రోజు నాన్న రవిని గట్టిగా హత్తుకున్నాడు. {man} [sad] నీ చదువు ఆపేస్తానన్నాను. నన్ను క్షమించు రా {ammamma} అన్నాడు.
   - FATHER hugs RAVI tightly in the courtyard, his cheek on the boy's head, MOTHER smiles beside them, warm close shot, golden light
   - glow
-- - కొన్నేళ్లకి రవి విమానమెక్కి, దూర దేశానికి వెళ్లాడు. అతని జేబులో, ఆ మొదటి చీటీ ఇంకా అలాగే ఉంది!
-  - RAVI as a young man of twenty-five with a short beard and a blue jacket sits at an airplane window above golden clouds and looks at an old small yellow paper slip in his hand, side view, sunrise
+- - కొన్నేళ్లకి రవి విమానమెక్కి, దూర దేశానికి వెళ్లాడు. అతని జేబులో, మాస్టారు ఇచ్చిన పాత పెన్ను ఇంకా అలాగే ఉంది!
+  - RAVI as a young man of twenty-five with a short beard and a blue jacket sits at an airplane window above golden clouds and looks at an old blue fountain pen in his hand, side view, sunrise
   - flight
-- - తక్కువ మార్కులు వచ్చాయా కన్నలూ? అది కథకి ముగింపు కాదు, మొదటి పేజీ! రేపు మీరూ పది మాటలు రాస్తారా?
-  - Ammamma on her veranda gives small colourful paper slips to the laughing grandchildren around her, one child sticks a slip on the wall, warm medium shot, lamp light
+- - తక్కువ మార్కులు వచ్చాయా కన్నలూ? అది ముగింపు కాదు, మొదటి పేజీ! అర్థం కాకపోతే, భయపడకుండా మాస్టారిని అడగండి!
+  - Ammamma on her veranda opens a big old storybook at its first empty page, the grandchildren around her look in with wide happy eyes, warm medium shot, lamp light
   - glow
 english:
 - Children, will you hear a story today?
@@ -67,25 +70,26 @@ english:
 - If it goes on like this we will stop your studies, said father loudly. Ravi's heart sank.
 - That night Ravi could not sleep. For the first time he was afraid of losing his studies.
 - 'In the morning he went to his father: send me to a hostel. Give me one chance.'
-- A big problem on the first day! All the books were in English. Ravi had studied in Telugu!
+- A big problem at the hostel! All books were in English, Ravi had studied in Telugu. He was put in the second section.
 - He knew the answer to the teacher's question. But he did not know how to say it in English, and sat down.
-- Some days later the warden saw something strange. Every day before dawn, a light in just one room!
-- Everyone sleeps, so whose light is it? Is someone secretly on the phone? The warden opened the door.
-- It was Ravi! The wall was full of slips. On each an English word, and beside it its Telugu meaning!
-- Ten words a day, sir. First I understand it in Telugu, then I write it in English, said Ravi.
-- The slips grew, the fear shrank. When he made a mistake he laughed himself and tried again.
-- Two years later, the Inter results. Father's hands shook. This time Ravi had eighty out of a hundred!
-- Father hugged him tight. That day I said I would stop your studies. Forgive me, he said.
-- Years later Ravi flew to a far country. In his pocket was still that very first slip!
-- Did you get low marks, dears? That is not the end of the story, it is the first page! Will you write ten words tomorrow?
-cover: Extreme close-up of a sixteen-year-old boy with wavy black hair whose tired but shining eyes are lit from below by a warm lamp in the dark, small colourful paper slips float around his face, no readable text, upper half of the picture, one simple dark blue background
+- Some days later the warden saw something strange. The study hour was over, yet a light burned in just one room!
+- Whose light is it? Is someone secretly on the phone? The warden walked up softly and opened the door.
+- It was Ravi! And beside him his teacher! He had not gone home, he went on teaching until Ravi understood.
+- First understand it in Telugu, Ravi. Then the English will come by itself, said the teacher.
+- He studied like that every day. The fear shrank! When he made a mistake he laughed himself and tried again.
+- 'The first-year results came. Ravi, who once had five and a half out of ten: do you know how much now? Eighty-five out of a hundred!'
+- From tomorrow you sit in the first section, Ravi, said the teacher. Everyone clapped!
+- That day father hugged him tight. I said I would stop your studies. Forgive me, he said.
+- Years later Ravi flew to a far country. In his pocket was still the old pen from his teacher!
+- Low marks, dears? That is not the end, it is the first page! When you don't understand, ask your teacher without fear!
+cover: Extreme close-up of a sixteen-year-old boy with wavy black hair whose tired but shining eyes are lit from below by a warm lamp in the dark, an open book glows in front of him, no readable text, upper half of the picture, one simple dark blue background
 sounds:
   5: LIB crickets
   9: LIB night-wind
   10: LIB door-creak
-  12: A pen writing quickly on paper
   13: A classroom of children laughing kindly for a moment
-  16: The soft hum inside a flying airplane
+  15: A classroom of children clapping their hands
+  17: The soft hum inside a flying airplane
 flow:
   shot: 11
-  motion: The boy writes on a small paper slip and looks up with a smile while the many slips on the wall flutter softly in the draft
+  motion: The teacher points at the notebook with his pen and the boy nods and writes while the lamp light flickers softly
