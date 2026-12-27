@@ -25,7 +25,7 @@ concurrency:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     outputs: { id: "${{ steps.s.outputs.id }}", step: "${{ steps.s.outputs.step }}" }
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
@@ -67,6 +67,28 @@ jobs:
           claude_args: |
             --max-turns 120
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Keep the checked first version
+        if: steps.s.outputs.step == 'write' && !inputs.reel
+        env: { STORY: "${{ steps.s.outputs.id }}" }
+        run: python3 ammamma/make.py check && cp "ammamma/stories/$STORY.yaml" /tmp/written.yaml
+      - name: A second reader checks that the story makes sense
+        if: steps.s.outputs.step == 'write' && !inputs.reel
+        continue-on-error: true          # the checked first version is used when this fails
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the reviewer. Read REVIEW.md and follow it exactly. The writer's rules are in CLAUDE.md and WEEKEND.md.
+            Story file: ammamma/stories/${{ steps.s.outputs.id }}.yaml
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Use the first version when the review broke the file
+        if: steps.s.outputs.step == 'write' && !inputs.reel
+        env: { STORY: "${{ steps.s.outputs.id }}" }
+        run: |
+          python3 ammamma/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "ammamma/stories/$STORY.yaml"; }
       - name: Check the story and save it
         if: steps.s.outputs.step == 'write' && !inputs.reel
         env: { STORY: "${{ steps.s.outputs.id }}" }

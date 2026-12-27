@@ -1,6 +1,6 @@
 # అమ్మమ్మ కథలు: rules for Claude (daily story run in GitHub Actions)
 
-This repo makes Telugu animated stories of **about one and a half to two and a half minutes** for children and families: a warm grandmother (అమ్మమ్మ)
+This repo makes Telugu animated stories of **at least 2 minutes 40 seconds (and under three)** for children and families: a warm grandmother (అమ్మమ్మ)
 tells a short tale with a surprise and a kind lesson. **Since 2026-12-26 there is no Vikramarka and no Betaal any more: the tale starts right after her opening
 question** (the owner's wish). Your only job in the run is to WRITE the story file. The workflow
 draws, voices, renders and publishes it. Nobody is watching: never ask questions, decide and finish.
@@ -14,7 +14,7 @@ Do not commit, push or call any voice or image service.
 same voice.** (The older `betaal-*` files show the old frame: don't copy that, only never repeat their tales.) Its fields:
 `title` (short, a question or a secret, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([a question about the tale for the viewer in Telugu, the same in English], for the
-Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (12 to 18 lists of
+Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (16 to 19 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
 `sounds` (four to seven, {shot number: what is heard}) and `flow` (shot + motion). Leave out `cta`: the workflow adds the goodbye.
 `source` is "Traditional Indian folk tale, retold" or "Original story".
@@ -59,11 +59,13 @@ The video starts as always: the fixed line 1, then the tale begins calmly in lin
 1. **Line 2 or 3:** the question of the story opens.
 2. **The middle (about 40 to 60% of the lines):** a clue, a wrong guess or a turn that makes this question bigger and ends open.
 
-## Length: as long as the story needs (the owner's wish of 2026-12-26)
-"I don't care about the timing. I need quality content and a clear explanation for viewers to understand." Usually a minute and a half to two and a half: 12 to 18 shots,
-**lines 2 to the last together about 950 to 1700 characters**. A small tale stays short, a tale with more steps gets the room it needs. No parts. One event with one turn,
-two to four people, one problem, one surprise. Use the room for clear steps, feeling and fun: who the people are, what they want, what could go wrong, a joke, how they feel at the
-end. Never squeeze, never fill: no explanations the story doesn't need, no second story.
+## Length: at least 2 minutes 40 seconds (the owner's wish of 2026-12-27)
+Every daily story lasts **2:40 to 2:58** (a Short may not be longer than three minutes). That is **16 to 19 shots and, with the fixed goodbye, 1960 to 2090 characters**: about 1840 to 1930 in your own lines,
+around 110 in each. The check counts them. The room is for the story itself, never for filling:
+- what this person wants and why it matters to them; what they try first and why it fails; a second clue or a wrong guess; what the others say, in their own words; how they feel; what changed at the end.
+- Never repeat a thing in other words, never explain a joke, no second story. A line that can be taken out without a loss is replaced by something that happens.
+- One event with one turn, two to four people, one problem, one surprise.
+(The older stories, also the models named on this page, are shorter: take their telling, not their length.)
 
 ## Thumbnail
 `cover` is one striking picture for the profile grid: an extreme close-up of the most expressive face or the most
@@ -77,7 +79,7 @@ workflow adds the spoken subscribe line right after it. The scene of shot 1 is s
 **Line 2 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
 No frame, no riddle-giver, no "listen to this story".
 
-**The tale, 10 to 16 shots.**
+**The tale, 14 to 17 shots.**
 - A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
 - Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
 - Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").
@@ -104,7 +106,7 @@ no mark there. The marks are not heard and not shown.
 ## Telugu
 - Everyday spoken Telugu a grandmother uses with grandchildren (బంగారాలూ, కన్నలూ), Andhra/Telangana neutral. Simple words a
   6-year-old understands. Correct grammar and case endings. Numbers as words.
-- Each line 60 to 110 characters (the check allows 12 to 150). The total is in "Length" above.
+- Each line 80 to 130 characters, most around 110 (the check allows 12 to 150). The total is in "Length" above.
 
 ## Characters
 - Give each of the tale's own characters fixed clothes and colours in `world`, so the pictures match. Describe people only from the story, never real people.

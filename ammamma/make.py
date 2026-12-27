@@ -49,7 +49,7 @@ if PART is not None:
         CTA = brand['continued'][PART[0] % len(brand['continued'])]
 LABEL = ('చివరి భాగం' if PART[0] == PART[1] else ['మొదటి భాగం', 'రెండో భాగం', 'మూడో భాగం'][PART[0] - 1]) if PART else ''
 shots = story['shots']
-# long: true = the channel's story format since Dec 25 2026: 12 to 20 shots, as long as the telling needs (at most 170 s)
+# long: true = the channel's story format since Dec 25 2026: 12 to 20 shots, as long as the telling needs (2:40 to 2:58)
 LONG = story.get('long') is True
 # wide: true (with long: true) = the big weekend story for YouTube: 1920x1080, 30 to 66 shots, rules in WEEKEND.md. A shot whose
 # scene is "same" goes on with the picture before it, seen from nearer.
@@ -87,7 +87,8 @@ if WIDE:
         brand['look'].replace('Vertical 9:16', 'Widescreen 16:9'),
     )
 N = len(shots)
-LONGEST = 600 if WIDE else 170
+LONGEST = 600 if WIDE else 176  # with the two seconds of the logo still under the three minutes of a Short
+SHORTEST = 160  # a daily story lasts at least 2:40 (the owner's wish of 2026-12-27)
 INTRO = (
     A / 'brand/intro.mp4'
 )  # the logo for two seconds, after her opening and before the tale (the owner's wish of 2026-12-27)
@@ -814,6 +815,8 @@ def render(preview=False):
             lines[0]['end'] = asked['end']  # shot 1 lasts until the question is over
         if LONG:  # as long as the voice
             speed = max(1, timing['duration'] / (LONGEST - 2))
+            if not WIDE and not PART and 0.93 <= timing['duration'] / (SHORTEST - 1) < 1:
+                speed = timing['duration'] / (SHORTEST - 1)  # a quick reading of a full-length story: a little calmer
             TOTAL = int(np.ceil(timing['duration'] / speed + 1)) * 30
         else:
             speed = timing['duration'] / 49
@@ -1075,15 +1078,21 @@ def check():
     # the first weekend story was five minutes, the next ones seven to eight. From January 9 2027 a finished video is always longer than
     # eight minutes, also with a fast voice: only then may YouTube show an advertisement in the middle (the owner wants to earn)
     old = STORY == 'weekend-2026-12-27'
-    # a daily story takes the time it needs, usually 1:30 to 2:30 with her opening and goodbye (the owner's wish of Dec 26 2026)
-    if STORY not in done and LONG and not WIDE and not PART and not (10 <= N <= 20 and 1000 <= total <= 2000):
+    # a daily story lasts at least 2:40 (the owner's wish of Dec 27 2026): about 12 characters are spoken in a second, measured in the
+    # finished videos. The stories that were already waiting on that day are shorter
+    waiting = (A / 'waiting.txt').read_text().split() if (A / 'waiting.txt').is_file() else []
+    if STORY not in done + waiting and LONG and not WIDE and not PART and not (15 <= N <= 20 and 1960 <= total <= 2090):
         sys.exit(
-            f'{N} shots, {total} characters: a daily story has 10 to 20 shots and 1000 to 2000 characters with the goodbye line, so that it is told clearly and stays under three minutes'
+            f'{N} shots, {total} characters: a daily story has 15 to 20 shots and 1960 to 2090 characters with the goodbye line ({len(CTA)}), so that it lasts at least 2:40 and stays under three minutes. Too short: tell more of the story, never fill'
+        )
+    if STORY in waiting and LONG and not WIDE and not PART and not (10 <= N <= 20 and 1000 <= total <= 2090):
+        sys.exit(
+            f'{N} shots, {total} characters: a daily story has 10 to 20 shots and 1000 to 2090 characters with the goodbye line, so that it is told clearly and stays under three minutes'
         )
     most, low, high = (
         (190, 2300 if old else 6200 if EVERYONE else 4200, 4400 if old else 7100)
         if WIDE
-        else (150, 540, 2000)
+        else (150, 540, 2090)
         if LONG
         else (75, 330, 600)
     )

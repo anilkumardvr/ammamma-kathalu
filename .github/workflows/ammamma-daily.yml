@@ -31,7 +31,7 @@ concurrency:
 jobs:
   story:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }          # the newest queue, also when this run had to wait
@@ -75,6 +75,28 @@ jobs:
           claude_args: |
             --max-turns 100
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Keep the checked first version
+        if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: python ammamma/make.py check && cp "ammamma/stories/$STORY.yaml" /tmp/written.yaml
+      - name: A second reader checks that the story makes sense
+        if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
+        continue-on-error: true          # the checked first version is used when this fails
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the reviewer. Read REVIEW.md and follow it exactly. The writer's rules are in CLAUDE.md.
+            Story file: ammamma/stories/${{ steps.pick.outputs.id }}.yaml
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Use the first version when the review broke the file
+        if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: |
+          python ammamma/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "ammamma/stories/$STORY.yaml"; }
       - name: Check the story, write the picture prompts, and queue it
         if: steps.pick.outputs.id
         env: { ID: "${{ steps.pick.outputs.id }}" }
