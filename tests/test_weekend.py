@@ -41,7 +41,7 @@ class Week(unittest.TestCase):
         self.assertEqual(w.step(), ('weekend-2029-12-30', 'make'))
         w.save('weekend-2029-12-30', 't', 'V', 'booked', '2030-01-05T11:30:00Z')
         self.assertEqual(w.step(), ('weekend-2030-01-06', 'write'))
-        w.save('weekend-2030-01-06', 't', 'V', 'booked', '2030-01-06T02:30:00Z')
+        w.save('weekend-2030-01-06', 't', 'V', 'booked', '2030-01-06T11:30:00Z')
         self.assertEqual(w.step()[1], 'none')
         self.at('2030-01-10T15:30:00Z')
         self.assertEqual(w.step(), ('weekend-2030-01-12', 'write'))
@@ -64,13 +64,13 @@ class Week(unittest.TestCase):
             w.post(s, 0)
             self.assertEqual(
                 (api.upload.call_count, api.upload.call_args.args[4], api.finish.call_args.kwargs['at']),
-                (1, True, '2030-01-06T02:30:00Z'),
+                (1, True, '2030-01-06T11:30:00Z'),
             )
             self.assertNotIn('#Shorts', api.upload.call_args.args[2])
             with self.assertRaises(SystemExit):
                 w.post(s, 0)
             api.state.return_value = 'public'
-            self.at('2030-01-06T02:41:00Z')
+            self.at('2030-01-06T12:41:00Z')
             w.live()
             w.live()
         self.assertEqual(w.rows()[0][3], 'live')
@@ -85,8 +85,8 @@ class Retime(Week):
         with mock.patch.object(w, 'channel', lambda: api):
             w.retime()
             w.retime()
-        api.show.assert_called_once_with('V', kids=True, at='2030-01-06T02:30:00Z')
-        self.assertEqual(w.rows()[0][4], '2030-01-06T02:30:00Z')
+        api.show.assert_called_once_with('V', kids=True, at='2030-01-06T11:30:00Z')
+        self.assertEqual(w.rows()[0][4], '2030-01-06T11:30:00Z')
 
 
 class Audience(Week):

@@ -1,7 +1,7 @@
 """The big widescreen weekend story for YouTube, two a week by themselves (.github/workflows/weekend.yml, rules in WEEKEND.md).
 
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
-  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 8:00 am India time
+  python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday or Sunday at 5:00 pm India time
   python ammamma/weekend.py again ID  a booked video gets the notice and the opening: out/ goes up as a new video, the old one stays private
   python ammamma/weekend.py retime    a booked video moves to today's rule for the hour, when TIMES was changed after it was booked
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
@@ -31,7 +31,10 @@ import yt_api
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 OWNER = 'anilkumardvr'
-TIMES = {5: 17, 6: 8}  # India: Saturday 5 pm and Sunday 8 am, the channel's posting times (the owner's wish)
+TIMES = {
+    5: 17,
+    6: 17,
+}  # India: one long story on each evening, ready before most people watch, 8 to 11 pm (the owner's wish of 2026-12-27)
 LISTS = ['Kathalu', 'కథలు', 'Stories', 'Weekend', 'Long', 'Ghost']
 
 
@@ -68,7 +71,7 @@ def save(story, title, video, state, at):
 
 
 def slot():
-    """the next free Saturday 5 pm or Sunday 8 am"""
+    """the next free Saturday or Sunday, 5 pm"""
     t = now().astimezone(INDIA)
     day = t.date()
     taken = {r[4] for r in rows()}

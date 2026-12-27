@@ -1,6 +1,6 @@
 # The big weekend stories: rules for Claude (weekend run in GitHub Actions)
 
-Every Saturday evening and every Sunday morning Ammamma tells one **big widescreen ghost story of about 8 minutes** on YouTube. Your only job is to WRITE
+Every Saturday and Sunday evening Ammamma tells one **big widescreen ghost story of about 8 minutes** on YouTube. Your only job is to WRITE
 `ammamma/stories/<id>.yaml`, then run `STORY=<id> python3 ammamma/make.py check` and fix the file until it prints OK. Do not edit any
 other file, commit, push or call any voice or image service. Nobody is watching: never ask questions, decide and finish.
 
