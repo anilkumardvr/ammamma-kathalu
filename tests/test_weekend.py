@@ -89,6 +89,20 @@ class Retime(Week):
         self.assertEqual(w.rows()[0][4], '2030-01-06T11:30:00Z')
 
 
+class Move(Week):
+    def test_a_booked_story_moves_to_another_free_day_only(self):
+        w.save('weekend-2030-01-06', 't', 'V', 'booked', '2030-01-06T11:30:00Z')
+        w.save('weekend-2030-01-12', 't', 'W', 'booked', '2030-01-12T11:30:00Z')
+        api = mock.Mock()
+        api.state.return_value = 'private'
+        with mock.patch.object(w, 'channel', lambda: api):
+            for day in ('2030-01-12', '2030-01-14'):
+                with self.assertRaises(SystemExit):
+                    w.move('weekend-2030-01-06', day)
+            w.move('weekend-2030-01-06', '2030-01-13')
+        api.show.assert_called_once_with('V', kids=True, at='2030-01-13T11:30:00Z')
+
+
 class Audience(Week):
     def test_only_a_story_for_everyone_is_not_made_for_kids(self):
         w.STORIES.mkdir(parents=True, exist_ok=True)

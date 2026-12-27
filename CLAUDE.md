@@ -41,7 +41,7 @@ At least every second story plays **now, in Andhra Pradesh or Telangana**: hints
 - A rule or a habit of today (helmet, no phone before homework, no nylon kite string, cloth bags, telling nobody a phone code) comes out of the story: somebody finds out by themselves why it is good.
   Nobody preaches. When a real rule is named, check it with WebSearch first, and say no amounts of fines and no dates.
 - It motivates by hope, not by fear or shame: who made a mistake gets a second chance. Never laugh at someone because of poverty, age, work, body, language or missing schooling.
-- **The Ravi series** (katha-39, 40, 41, 42, 43, 44, 38 and more) follows one boy from a poor village as he grows up. It is written by hand: never invent a new Ravi story yourself, and never use the name Ravi elsewhere. Every episode has one short spoken moment in which the family laughs about the Amrutham serial (only its name: never its
+- **The Ravi series** (katha-39, 40, 41, 42, 43, 44, 38 and more) follows one boy from a poor village as he grows up. It is written by hand, also its long weekend episodes (`weekend-*-ravi`): never invent a new Ravi story yourself, and never use the name Ravi elsewhere. Every episode has one short spoken moment in which the family laughs about the Amrutham serial (only its name: never its
   characters, jokes, music or pictures, and never in a title, cover or caption).
 - When you invent the tale yourself, look with one or two searches at what families in the two states talk about this week, and take something that is still true next month.
 - Never: politicians, parties, names of government schemes, caste, religion against religion, real people, real crimes or accidents, brand names. Both states and both ways of speaking are equally good.

@@ -3,6 +3,7 @@
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
   python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday or Sunday at 5:00 pm India time
   python ammamma/weekend.py again ID  a booked video gets the notice and the opening: out/ goes up as a new video, the old one stays private
+  python ammamma/weekend.py move ID DAY  a booked video goes out on another Saturday or Sunday, e.g. 2027-01-09
   python ammamma/weekend.py retime    a booked video moves to today's rule for the hour, when TIMES was changed after it was booked
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
   python ammamma/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
@@ -290,6 +291,22 @@ def retime():
             print(f'{story}: {at} -> {utc(new)}')
 
 
+def move(story, day):
+    day = dt.date.fromisoformat(day)
+    old = {r[0]: r for r in rows()}.get(story)
+    if not old or old[3] != 'booked' or day.weekday() not in TIMES:
+        sys.exit(f'{story} is not booked, or {day} is no Saturday or Sunday')
+    at = utc(dt.datetime.combine(day, dt.time(TIMES[day.weekday()]), INDIA))
+    if any(r[4] == at for r in rows()) or when(at) - now() < dt.timedelta(hours=1):
+        sys.exit(f'{day} is taken or over')
+    api = channel()
+    if api.state(old[2]) != 'private':
+        sys.exit('The video is already public')
+    api.show(old[2], kids=kids(story), at=at)
+    save(story, old[1], old[2], 'booked', at)
+    print(f'{story}: {old[4]} -> {at}')
+
+
 def live():
     due = [r for r in rows() if r[3] == 'booked' and when(r[4]) < now()]
     if not due:
@@ -316,6 +333,8 @@ if __name__ == '__main__':
         again(sys.argv[2])
     elif what == 'retime':
         retime()
+    elif what == 'move':
+        move(sys.argv[2], sys.argv[3])
     elif what == 'live':
         live()
     elif what == 'keep':
