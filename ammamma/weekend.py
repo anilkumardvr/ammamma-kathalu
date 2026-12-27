@@ -175,7 +175,7 @@ def again(story):
     if meta['story'] != story:
         sys.exit('out/ holds another video')
     meta['duration'] += intro.before(
-        OUT / 'short.mp4', [Path('ammamma/brand') / n for n in ('notice.mp4', 'opening.mp4')]
+        OUT / 'short.mp4', [Path('ammamma/brand') / n for n in ('opening.mp4', 'notice.mp4')]
     )
     f.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
     channel().show(old[2], 'private', kids(story))  # it has no time any more, so it can never go out beside the new one

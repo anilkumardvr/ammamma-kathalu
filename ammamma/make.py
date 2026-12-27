@@ -92,8 +92,8 @@ INTRO = (
 )  # the logo for two seconds, after her opening and before the tale (the owner's wish of 2026-12-27)
 if WIDE or not LONG or not INTRO.is_file():
     INTRO = None
-# before a long story: the notice about jump scares, then the opening with the swing (the owner's wishes of 2026-12-27)
-BEFORE = [f for f in (A / 'brand/notice.mp4', A / 'brand/opening.mp4') if f.is_file()]
+# before a long story: the opening with the swing, then the notice about jump scares (the owner's wishes of 2026-12-27)
+BEFORE = [f for f in (A / 'brand/opening.mp4', A / 'brand/notice.mp4') if f.is_file()]
 TOTAL = 1500  # frames; a long story sets its own in render()
 plain = providers.plain  # a line without its voice directions, such as [laughs]
 # optional sound effects: {shot number: what is heard}, at most four
