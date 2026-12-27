@@ -1,6 +1,7 @@
 # Daily queue of Ammamma's stories. The daily workflow takes the first id that has no file yet in ammamma/stories/, and Claude writes it
 # from the hint (rules in CLAUDE.md). Since Dec 26 2026 every story starts at once, without the Vikramarka and Betaal frame.
 # kind: traditional = an old Indian folk tale (public domain), retold in our own words;  original = a new tale (written fresh, not copied).
+# Since the owner's wish of Dec 26 2026: many mystery stories (a puzzle the child wants solved) and animal stories, one after the other.
 # Add more lines any time; when the queue runs out, Claude invents a new original tale.
 series: "అమ్మమ్మ కథలు"
 tales:
@@ -49,3 +50,33 @@ tales:
   - id: katha-15-the-clever-shepherd-girl
     kind: original
     hint: "A shepherd girl answers three riddles the court scholars could not. Who is the real scholar?"
+  - id: katha-16-the-missing-ladoos
+    kind: original
+    hint: "MYSTERY. Every night one ladoo disappears from the locked kitchen of the village head. Everyone blames the cat. A small girl spreads flour on the floor and follows the tiny prints: a mother squirrel carries them to her babies. Surprise ending, nobody is punished."
+  - id: katha-17-the-monkey-and-the-crocodile
+    kind: traditional
+    hint: "ANIMALS. The monkey and the crocodile (Panchatantra): the crocodile wants the monkey's heart, the monkey says he left it on the tree. Keep it gentle and funny."
+  - id: katha-18-the-bell-in-the-forest
+    kind: traditional
+    hint: "MYSTERY. A bell rings in the forest every night and the village believes in a ghost. A brave old woman goes there with a basket of fruit and finds playful monkeys with a lost temple bell."
+  - id: katha-19-the-elephant-and-the-mice
+    kind: traditional
+    hint: "ANIMALS. The elephants spare the mice's village; later the elephants are caught in nets and the mice gnaw the ropes. Small friends are big."
+  - id: katha-20-the-stick-that-grows
+    kind: traditional
+    hint: "MYSTERY. A ring is stolen. A clever minister gives every servant an equal stick and says the thief's stick will grow by one inch at night. The thief cuts his own. Children guess who."
+  - id: katha-21-the-blue-jackal
+    kind: traditional
+    hint: "ANIMALS. A jackal falls into a vat of blue dye and becomes king of the forest, until he hears the other jackals howl. Kind ending: he goes home and is happier as himself."
+  - id: katha-22-the-house-that-sang
+    kind: original
+    hint: "MYSTERY. An empty house at the edge of the village sings at dusk. Two children find out why: the wind plays on a row of old pots and a forgotten flute. They make it the village music house."
+  - id: katha-23-the-crow-and-the-necklace
+    kind: traditional
+    hint: "ANIMALS. The clever crow drops the queen's necklace near the snake's hole so that people drive the snake away. Gentle: the snake simply moves to another forest."
+  - id: katha-24-whose-footprints
+    kind: original
+    hint: "MYSTERY. Giant footprints appear around the well every morning and the whole village is afraid. It turns out to be a small boy who waters the old banyan tree wearing his grandfather's huge sandals."
+  - id: katha-25-the-talkative-tortoise
+    kind: traditional
+    hint: "ANIMALS. Two geese carry a tortoise on a stick; he must not speak, but he cannot keep quiet. Soft landing in a haystack, and he learns to listen."

@@ -12,7 +12,7 @@ Do not commit, push or call any voice or image service.
 
 **`ammamma/stories/katha-10-the-mango-tree.yaml` is the model. Read it first and make every story in the same shape, the same step-by-step telling and the
 same voice.** (The older `betaal-*` files show the old frame: don't copy that, only never repeat their tales.) Its fields:
-`title` (short, curious, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
+`title` (short, a question or a secret, correct Telugu: "సోముకు దొరికిన సంచి", not "సోము దొరికిన సంచి"; under 28 characters is best), `long: true`,
 `seed` (1000-9999), `kind`, `source`, `moral`, `caption` ([a question about the tale for the viewer in Telugu, the same in English], for the
 Instagram post), `world` (one English paragraph: the setting plus the FIXED look of every character), `shots` (12 to 18 lists of
 [Telugu line, English scene for the illustrator, effect]), `english` (the natural meaning of each line, one per shot), `cover`,
@@ -23,6 +23,14 @@ Instagram post), `world` (one English paragraph: the setting plus the FIXED look
 Before writing, read the titles, morals and shots of every file in `ammamma/stories/` and every hint in
 `ammamma/tales.yml`. The new tale needs a different plot, different characters and a different
 moral. Vary the second line, the setting and the jokes too. The check rejects stories that are too close.
+
+## A mystery the child wants solved (the owner's wish of 2026-12-26)
+Stories with a riddle in the title and stories with animals are watched far more than others. So **every tale has one question that stays open until near the end** (who took the
+ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 or 3 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.
+Mysteries here are warm and playful, never frightening.
+- **`title` asks that question or names the secret** ("ఆ బాటసారి ఎవరు?", "చిలుక ఎందుకు తిరిగొచ్చింది?"), under 28 characters, and never gives the answer away. It stands in big letters on the
+  screen from the first moment and on the thumbnail. When a better on-screen wording needs other words, add `hook` (same length); normally leave it out.
+- When you invent a tale yourself, take turns: a mystery, then an animal story.
 
 ## Length: as long as the story needs (the owner's wish of 2026-12-26)
 "I don't care about the timing. I need quality content and a clear explanation for viewers to understand." Usually a minute and a half to two and a half: 12 to 18 shots,

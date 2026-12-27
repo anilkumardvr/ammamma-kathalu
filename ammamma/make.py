@@ -344,6 +344,17 @@ def sample():
     ff('-i',WORK/'bed.wav','-i',WORK/'data/narration.wav','-i',WORK/'sfx.wav','-filter_complex',blend(1,0),'-map','[a]','-t',f'{ends[-1]+1:.2f}',
        '-b:a','192k',OUT/'sample.mp3')
 
+def opening_title(end):
+    """the tale's mystery in big letters while Ammamma asks her opening question, from the very first picture. It stands below the children's faces;
+    the subtitle of her question goes above her head meanwhile."""
+    t=story.get('hook') or story['title']; w=t.split()
+    rows=min(([' '.join(w[:k]),' '.join(w[k:])] for k in range(1,len(w))),key=lambda r:max(map(len,r))) if len(t)>12 and len(w)>1 else [t]
+    size=int(min(310,1000/(.22*max(map(len,rows))))); pitch=int(size*.68); out=''
+    for i,row in enumerate(rows):
+        row=re.sub(r'([0-9?!.,]+)',lambda m:f'{{\\fnNoto Sans Telugu\\b1\\fs{int(size*.6)}}}{m[1]}{{\\fnRamabhadra\\b0\\fs{size}}}',row)       # Ramabhadra has none of these here
+        out+=f"Dialogue: 1,{stamp(0)},{stamp(end)},Name,,0,0,0,,{{\\pos(540,{1540-pitch*(len(rows)-1-i)})\\fs{size}\\bord12\\1c&H{'55D0FF' if i==len(rows)-1 else 'FFFFFF'}&\\fad(0,250)}}{row}\n"
+    return out
+
 def caption(line,words,start,end,style):
     """one caption; the word being spoken is lit in gold when its timing is known"""
     head='Dialogue: 0,{},{},'+style+',,0,0,0,,'
@@ -465,7 +476,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             start=30*(told+asked['start'])/(2*speed); said=asked['words'] and [[a/speed,b/speed] for a,b in asked['words']]
             for text,w,a,b in pieces(plain(ASK),said,start,end): ass+=caption(text,w,a,b,'Caption')
             end=start
+        spot=len(ass)
         for text,w,a,b in pieces(line,words,cuts[i],end) if LONG else [(line,words,cuts[i],end)]: ass+=caption(text,w,a,b,'Caption')
+        if i==0 and LONG and not WIDE: ass=ass[:spot]+ass[spot:].replace(',Caption,,0,0,0,,',',Caption,,300,40,0,,{\\an5\\pos(680,235)}')+opening_title(end)
     if REEL and cta_at:
         last=lines[N]; said=last.get('words') and [[a/speed,b/speed] for a,b in last['words']]
         for text,w,a,b in pieces(CTA,said,cta_at,TOTAL): ass+=caption(text,w,a,b,'Caption')
@@ -485,7 +498,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         args+=['-i',str(WORK/'data/narration.wav'),*(['-i',str(WORK/'sfx.wav')] if WIDE else []),'-filter_complex',blend(speed,1),
                '-map','0:v','-map','[a]']
     mark,x,y=(320,36,30) if REEL else (190,40,30) if WIDE else (250,28,168)       # the channel logo at the top left, below the apps' top bar
-    args+=['-vf',f"movie={A}/brand/watermark.png,scale={mark}:-1,format=rgba,colorchannelmixer=aa=0.6[logo];[in]eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5[pic];[pic][logo]overlay={x}:{y},{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir={A}/fonts,fade=in:d=0.35,fade=out:st={TOTAL/30-.6}:d=0.6",
+    args+=['-vf',f"movie={A}/brand/watermark.png,scale={mark}:-1,format=rgba,colorchannelmixer=aa=0.6[logo];[in]eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5[pic];[pic][logo]overlay={x}:{y},{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir={A}/fonts{'' if LONG and not WIDE else ',fade=in:d=0.35'},fade=out:st={TOTAL/30-.6}:d=0.6",
            '-c:v','libx264','-preset','veryfast','-threads','3','-crf','17','-pix_fmt','yuv420p',
            '-c:a','aac','-movflags','+faststart','-t',str(TOTAL/30),str(OUT/'short.mp4')]
     FS=1080*1920*3; X=12              # 0.4 s crossfade into each next shot, the total stays exact

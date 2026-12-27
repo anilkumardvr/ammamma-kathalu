@@ -1,11 +1,11 @@
 name: Ammamma Kathalu peak-hour post
-# Posts the next video in line to Instagram, one at 8:00 am and one at 5:00 pm India time, then tells the owner.
+# Posts the next video in line to Instagram, one at 8:00 am and one at 6:30 pm India time, then tells the owner.
 # timer/worker.js (Cloudflare) starts it on time. GitHub's own schedule is the backup: it does nothing when that half of the
 # day already has its post. Then the same story goes to YouTube with its thumbnail (ammamma/youtube.py).
 on:
   schedule:
     - cron: "35 2 * * *"         # 8:05 am India
-    - cron: "35 7,11 * * *"      # 5:05 pm India; the first one because GitHub often comes four hours late
+    - cron: "35 7,11,12 * * *"   # for 6:30 pm India; several because GitHub often comes hours late
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,11 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -c 'import yaml' || python3 -m pip install pyyaml
-      - name: Wait for the time, when it is less than 65 minutes away
+      - name: Wait for the time, when it is less than 90 minutes away
         run: |
-          for t in 02:27 11:27; do
+          EVENING=12:57; if [ "$(date -u +%F)" \< 2026-12-28 ]; then EVENING=11:27; fi      # 6:30 pm India from Monday, December 28 2026
+          for t in 02:27 $EVENING; do
             s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
-            if [ $s -gt 0 ] && [ $s -le 3900 ]; then echo "Waiting for $t UTC"; sleep $s; fi
+            if [ $s -gt 0 ] && [ $s -le 5400 ]; then echo "Waiting for $t UTC"; sleep $s; fi
           done
       - name: Post the next story
         env:
