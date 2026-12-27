@@ -3,7 +3,7 @@ long: true
 seed: 5580
 kind: original
 source: Original story
-moral: Low marks are not the end when you keep trying and dare to ask for help.
+moral: When someone believes in you and you keep trying, even a big fear becomes small.
 caption:
 - మీకు కష్టంగా అనిపించిన పాఠం నేర్పిన మాస్టారు ఎవరు? ఆయన పేరు రాయండి!
 - Which teacher helped you with the hardest lesson? Write the name!
@@ -27,11 +27,14 @@ shots:
 - - పొద్దున్నే నాన్న దగ్గరికి వెళ్లాడు. {boy} నాన్నా, నన్ను హాస్టల్‌కి పంపండి. ఒక్క అవకాశం ఇవ్వండి {ammamma} అన్నాడు.
   - RAVI stands straight in the courtyard at sunrise and speaks with his hand on his heart, FATHER lowers his tea glass in surprise, medium shot, golden light
   - glow
-- - హాస్టల్‌లో పెద్ద సమస్య! పుస్తకాలన్నీ ఇంగ్లీషులో ఉన్నాయి, రవి చదివింది తెలుగు మీడియం. అతన్ని రెండో సెక్షన్‌లో వేశారు.
-  - RAVI sits at the last bench of a hostel classroom behind a tower of thick books as high as his head and peeps over it with a helpless face, no readable text, funny front view, morning light
+- - హాస్టల్‌లో చేరే రోజు రవి వణికిపోయాడు. {boy} [nervous] నాది తెలుగు మీడియం సార్. ఇంగ్లీషు నా వల్ల కాదు {ammamma} అన్నాడు.
+  - RAVI stands in front of the TEACHER's desk in the hostel office with a small tin trunk beside him and holds his schoolbag tightly against his chest, frightened eyes, medium shot, morning light
+  - mist
+- - '{elder} భయపడకు రవీ, నీ వల్ల అవుతుంది! మేమున్నాం కదా {ammamma} అని ధైర్యం చెప్పి, మాస్టారు ఇంగ్లీషు మీడియంలో చేర్పించారు.'
+  - The TEACHER comes around his desk, bends down to RAVI with a warm smile and holds out a thick new book to him with both hands, RAVI reaches for it slowly, tender two-shot, sun through the window, no readable text
   - glow
-- - మాస్టారు అడిగిన ప్రశ్నకి రవికి జవాబు తెలుసు. కానీ ఇంగ్లీషులో ఎలా చెప్పాలో తెలీక, మెల్లగా కూర్చున్నాడు.
-  - In a bright classroom RAVI, half standing, sinks slowly back onto the bench with his hand half raised, the TEACHER at the empty green board looks at him thoughtfully and kindly, wide shot
+- - అయినా మొదట్లో చాలా కష్టం! రెండో సెక్షన్‌లో కూర్చున్న రవికి, జవాబు తెలిసినా, ఇంగ్లీషులో చెప్పడం వచ్చేది కాదు.
+  - In a bright classroom RAVI, half standing behind a high pile of books, sinks slowly back onto the bench with his hand half raised, the TEACHER at the empty green board looks at him thoughtfully and kindly, wide shot
   - mist
 - - కొన్ని రోజులకి వార్డెన్‌కి ఒక వింత కనిపించింది. రాత్రి స్టడీ అవర్ అయిపోయినా, ఒకే ఒక గదిలో లైట్ వెలుగుతోంది!
   - The dark three-storey hostel at night, exactly one small window glows yellow, the WARDEN with a shawl and a torch looks up from the courtyard, wide shot from behind him, blue mist
@@ -39,7 +42,7 @@ shots:
 - - ఆ లైట్ ఎవరిది? ఎవరైనా దొంగచాటుగా ఫోన్ చూస్తున్నారా? వార్డెన్ మెల్లగా నడిచి వెళ్లి, తలుపు తీశాడు.
   - The WARDEN tiptoes in a dark corridor and pushes a door open with one finger, a stripe of yellow light falls on his curious face, close shot
   - mist
-- - లోపల రవి! అతని పక్కనే మాస్టారు! రవికి పాఠం అర్థమయ్యే వరకు, ఆయన ఇంటికి వెళ్లకుండా నేర్పిస్తూనే ఉన్నారు.
+- - లోపల రవి! పక్కనే మాస్టారు! ఇచ్చిన మాట కోసం, రవికి పాఠం అర్థమయ్యే వరకు ఆయన నేర్పిస్తూనే ఉన్నారు.
   - RAVI and the TEACHER sit side by side at a small table under one warm lamp and bend over a notebook, two steel glasses of milk beside them, magical wide shot in the dark room
   - swarm
 - - '{elder} ముందు తెలుగులో అర్థం చేసుకో రవీ. అర్థమైతే చాలు, ఇంగ్లీషు దానంతట అదే వస్తుంది {ammamma} అన్నారు మాస్టారు.'
@@ -70,11 +73,12 @@ english:
 - If it goes on like this we will stop your studies, said father loudly. Ravi's heart sank.
 - That night Ravi could not sleep. For the first time he was afraid of losing his studies.
 - 'In the morning he went to his father: send me to a hostel. Give me one chance.'
-- A big problem at the hostel! All books were in English, Ravi had studied in Telugu. He was put in the second section.
-- He knew the answer to the teacher's question. But he did not know how to say it in English, and sat down.
+- On the day he joined the hostel Ravi trembled. I am from Telugu medium, sir. I can't do English, he said.
+- Don't be afraid, Ravi, you can do it! We are here, said the teacher, and put him into English medium.
+- Still it was very hard at first! In the second section, Ravi knew the answers but could not say them in English.
 - Some days later the warden saw something strange. The study hour was over, yet a light burned in just one room!
 - Whose light is it? Is someone secretly on the phone? The warden walked up softly and opened the door.
-- It was Ravi! And beside him his teacher! He had not gone home, he went on teaching until Ravi understood.
+- It was Ravi! And beside him his teacher! To keep his word, he went on teaching until Ravi understood.
 - First understand it in Telugu, Ravi. Then the English will come by itself, said the teacher.
 - He studied like that every day. The fear shrank! When he made a mistake he laughed himself and tried again.
 - 'The first-year results came. Ravi, who once had five and a half out of ten: do you know how much now? Eighty-five out of a hundred!'
@@ -85,11 +89,11 @@ english:
 cover: Extreme close-up of a sixteen-year-old boy with wavy black hair whose tired but shining eyes are lit from below by a warm lamp in the dark, an open book glows in front of him, no readable text, upper half of the picture, one simple dark blue background
 sounds:
   5: LIB crickets
-  9: LIB night-wind
-  10: LIB door-creak
-  13: A classroom of children laughing kindly for a moment
-  15: A classroom of children clapping their hands
-  17: The soft hum inside a flying airplane
+  10: LIB night-wind
+  11: LIB door-creak
+  14: A classroom of children laughing kindly for a moment
+  16: A classroom of children clapping their hands
+  18: The soft hum inside a flying airplane
 flow:
-  shot: 11
+  shot: 12
   motion: The teacher points at the notebook with his pen and the boy nods and writes while the lamp light flickers softly
