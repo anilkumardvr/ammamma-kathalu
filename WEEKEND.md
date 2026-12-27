@@ -9,6 +9,9 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 
 - **It stands on its own (the owner's wish of 2026-12-25): no Betaal, no Vikramarka, none of their opening, riddle or closing.** Only Ammamma,
   who tells it, and the people of the story. (`weekend-2026-12-27.yaml` is an older story with Betaal: don't copy its frame.)
+- **Never the same skeleton twice (YouTube pays only for original stories):** "Never a template" in CLAUDE.md holds here too. Compare with all `weekend-*.yaml`: another kind of place, another
+  first sign, another real answer, another last mystery. Not again a glowing lamp or light that shows the way, and not again an old building with a bell or a light in it.
+- **`title` and `cover` promise only what the story tells.** Spooky is fine, shocking is not. `moral` must not give away the answer: it is printed in the YouTube description.
 - **Opening:** shot 1 is "పిల్లలూ, ఈ రోజు కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
 - **Ending:** the thing nobody can explain; then Ammamma asks the children one good question about the story and leaves one last chilling but
   kind line. The workflow adds the goodbye.

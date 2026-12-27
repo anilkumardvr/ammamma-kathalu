@@ -19,7 +19,8 @@ import publish as ig
 import yt_api
 
 SINCE = '2026-12-26'  # earlier stories were uploaded by hand
-TAGS = '#TeluguStories #Shorts #TeluguMoralStories #TeluguShorts #ViralShorts #TrendingShorts #TeluguKathalu #NeethiKathalu #MoralStories #KidsStories #BedtimeStories #AmmammaKathalu'
+# few and true: a pile of popular words counts as misleading in videos for children (YouTube's quality principles)
+TAGS = '#AmmammaKathalu #TeluguStories #TeluguMoralStories #NeethiKathalu #Shorts'
 WORDS = [
     'Telugu stories',
     'Telugu kathalu',
@@ -39,13 +40,23 @@ LISTS = ['Kathalu', 'కథలు', 'Stories']  # added to the channel's playlis
 OUT = Path('publish')
 
 
+def about(meta):
+    """what is special about this very story, and how it was made: YouTube reads the descriptions when it reviews a channel"""
+    old = 'traditional' in (meta.get('source') or '').lower() and meta.get('kind') != 'original'
+    lines = [f'💛 What this story teaches: {meta["moral"]}'] if meta.get('moral') else []
+    lines.append(
+        '📖 An old Indian folk tale, retold in our own words.' if old else '📖 An original story from Ammamma Kathalu.'
+    )
+    return '\n'.join([*lines, '🎨 The pictures and voices are made with AI tools.'])
+
+
 def details(meta):
     te, en = meta.get('caption') or (meta['script'][-1], meta['english'][-1])
     label = f' ({meta["label"]})' if meta.get('label') else ''
     title = f'{meta["title"]}{label} | Telugu Moral Story for Kids'
     return (
         title[:100],
-        f'{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే నీతి కథ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA moral story for children in Telugu, told by Ammamma.\n\n{TAGS}',
+        f'{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే నీతి కథ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA moral story for children in Telugu, told by Ammamma.\n\n{about(meta)}\n\n{TAGS}',
     )
 
 

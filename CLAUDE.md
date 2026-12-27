@@ -24,6 +24,17 @@ Before writing, read the titles, morals and shots of every file in `ammamma/stor
 `ammamma/tales.yml`. The new tale needs a different plot, different characters and a different
 moral. Vary the second line, the setting and the jokes too. The check rejects stories that are too close.
 
+## Never a template (YouTube pays only for original, authentic stories)
+YouTube allows the same opening and goodbye, but not "the same kind of person in the same situation with the same outcome", and nothing that looks mass-produced. Before writing, read the
+six newest stories and write down for yourself, for each: who it is about, the problem, how it turns, how it ends. **The new one differs from all six in at least three of these four.**
+- Used a lot already: someone laughs at or looks down on a kind person, learns the truth and is ashamed. Not again unless none of the six has it.
+- Other turns to use: a plan that goes wrong in a funny way, a clever trick, a mix-up, a race against time, a promise that is hard to keep, a search with clues, two friends who
+  disagree, an animal's own point of view, a brave small step, a problem that everybody solves together.
+- Give it something only this story has: a real detail of Telugu village life (a food, a game, a festival, a craft, a season), a character with a habit of their own, one line children will repeat.
+- The hint is only a seed: add your own idea to it. A folk tale gets a fresh angle, never the plain textbook version.
+- It has a clear beginning, middle and end. The title and `cover` promise only what the story really tells. Never an animal or a child in distress just to stir feelings.
+- `moral` is one clear English sentence: it is printed in the YouTube description. It must not give away the answer to the title.
+
 ## A mystery the child wants solved (the owner's wish of 2026-12-26)
 Stories with a riddle in the title and stories with animals are watched far more than others. So **every tale has one question that stays open until near the end** (who took the
 ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 or 3 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.
@@ -58,7 +69,7 @@ No frame, no riddle-giver, no "listen to this story".
 - Make it lively: something at stake by shot 3 or 4, one real surprise. It ends well, and the end shows what changed.
 
 **The last line** is Ammamma's own thought for the children, one short warm sentence that really follows from this tale: "చూశారా పిల్లలూ, ...!" Never a
-general sermon, and different every time. The workflow adds the spoken goodbye after it: don't write one.
+general sermon, and different every time; in every second story it starts with other words than "చూశారా పిల్లలూ" (a question to the children, a small joke, her own memory). The workflow adds the spoken goodbye after it: don't write one.
 
 ChatGPT draws the pictures. Vary the place, time of day, angle and poses from story to story.
 

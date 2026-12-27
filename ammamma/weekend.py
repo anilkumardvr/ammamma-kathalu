@@ -121,13 +121,10 @@ def channel():
 
 def details(meta):
     te, en = meta.get('caption') or ('', '')
-    tags = youtube.TAGS.replace('#Shorts ', '').replace('#TeluguShorts #ViralShorts #TrendingShorts ', '#Trending ')
-    tags = tags.replace('#TeluguMoralStories ', '#TeluguGhostStories #TeluguHorrorStories ').replace(
-        '#NeethiKathalu ', ''
-    )
+    tags = '#AmmammaKathalu #TeluguStories #TeluguGhostStories #TeluguKathalu'
     return (
         f'{meta["title"]} | Telugu Ghost Story'[:100],
-        f'{te} 👻\n{en}\n\nఅమ్మమ్మ చెప్పే దెయ్యం కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long animated ghost story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}',
+        f'{te} 👻\n{en}\n\nఅమ్మమ్మ చెప్పే దెయ్యం కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long animated ghost story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{youtube.about(meta)}\n\n{tags}',
     )
 
 

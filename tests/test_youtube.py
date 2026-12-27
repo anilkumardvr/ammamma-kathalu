@@ -111,6 +111,15 @@ class YouTube(unittest.TestCase):
         self.assertEqual(len(t), 100)
         self.assertLess(len(d.encode()), 4900)
 
+    def test_the_description_is_about_this_story(self):
+        d = y.details(dict(title='a', caption=['a', 'b'], moral='Share.', kind='original', source='Original story'))[1]
+        self.assertIn('teaches: Share.', d)
+        self.assertIn('An original story', d)
+        self.assertIn('made with AI', d)
+        self.assertNotIn('Viral', d)
+        d = y.details(dict(title='a', caption=['a', 'b'], kind='traditional', source='Traditional Indian folk tale'))[1]
+        self.assertIn('An old Indian folk tale', d)
+
 
 if __name__ == '__main__':
     unittest.main()
