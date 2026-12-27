@@ -1,10 +1,9 @@
 name: Ammamma Kathalu peak-hour post
-# Posts the next video in line to Instagram, one at 8:00 am and one at 6:30 pm India time, then tells the owner.
+# Posts the next video in line to Instagram, one a day at 6:30 pm India time, then tells the owner.
 # timer/worker.js (Cloudflare) starts it on time. GitHub's own schedule is the backup: it does nothing when that half of the
 # day already has its post. Then the same story goes to YouTube with its thumbnail (ammamma/youtube.py).
 on:
   schedule:
-    - cron: "33 1,2 * * *"       # for 8:00 am India (02:30 UTC)
     - cron: "3 9,11,12,13 * * *" # for 6:30 pm India (13:00 UTC); several, because GitHub often comes hours late
   workflow_dispatch:
 permissions:
@@ -26,7 +25,7 @@ jobs:
       - run: python3 -c 'import yaml' || python3 -m pip install pyyaml
       - name: Wait for the time, when it is less than 90 minutes away (free in a public repository)
         run: |
-          for t in 02:27 12:57; do            # 7:57 am and 6:27 pm India
+          for t in 12:57; do                  # 6:27 pm India
             s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
             if [ $s -gt 0 ] && [ $s -le 5400 ]; then echo "Waiting for $t UTC"; sleep $s; fi
           done

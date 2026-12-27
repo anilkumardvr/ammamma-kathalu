@@ -168,19 +168,19 @@ class Daily(unittest.TestCase):
         self.clock.start()
         self.addCleanup(self.clock.stop)
 
-    def test_two_a_day_one_for_each_time(self):
+    def test_one_a_day_in_the_evening(self):
         f = Fake([(f'ammamma-{x}-1', p.READY) for x in 'abcd'])
         n = lambda: f.log.count('Publish')
         for clock, want in (
             (at(1, 30), 0),
             (at(6, 57), 0),
-            (at(7, 57), 1),
-            (at(11), 1),
-            (at(18, 10), 1),
-            (at(18, 27), 2),
-            (at(23, 50), 2),
-            (at(0, 30, 6), 2),
-            (at(7, 57, 6), 3),
+            (at(7, 57), 0),
+            (at(11), 0),
+            (at(18, 10), 0),
+            (at(18, 27), 1),
+            (at(23, 50), 1),
+            (at(0, 30, 6), 1),
+            (at(7, 57, 6), 1),
         ):
             with clock:
                 f.run(p.due, True)

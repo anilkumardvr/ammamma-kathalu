@@ -1,6 +1,6 @@
 # అమ్మమ్మ కథలు • Ammamma Kathalu
 
-A Telugu storytelling channel that runs by itself: a grandmother tells children a new animated story every morning and evening.
+A Telugu storytelling channel that runs by itself: a grandmother tells children a new animated story every evening.
 [Instagram](https://www.instagram.com/ammammakathaluworld/)
 
 ## How a story is made
@@ -11,7 +11,7 @@ A Telugu storytelling channel that runs by itself: a grandmother tells children 
 | 2. Draw | ChatGPT draws every picture and the thumbnail | private studio, `studio/draw.yml` |
 | 3. Speak | ElevenLabs speaks Ammamma and each character, with word timing for the captions | `ammamma-render.yml` |
 | 4. Render | Camera moves, light, rain and mist, music and sounds are added in code (Python, C++, FFmpeg) | `ammamma-render.yml` |
-| 5. Post | Instagram and YouTube, at 8:00 am and 6:30 pm India time | `ammamma-post.yml` |
+| 5. Post | Instagram and YouTube, one a day at 6:30 pm India time | `ammamma-post.yml` |
 
 At the weekend there are two long widescreen ghost stories as well (`weekend.yml`, rules in `WEEKEND.md`).
 Every step tells the owner in a GitHub notice; closing a "Ready" notice stops that post.

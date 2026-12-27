@@ -4,9 +4,9 @@
   python ammamma/publish.py try TAG       let Instagram fetch and check it, without posting
   python ammamma/publish.py repost TAG    post again after the owner deleted the first reel
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
-  python ammamma/publish.py due [last]    post the next video in line: one for 8:00 am, one for 6:30 pm India time
-                                          (one more in each half on the days in ammamma/extra_posts.txt)
-  python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (one for the morning, one for the evening; more on an extra day)
+  python ammamma/publish.py due [last]    post the next video in line, one a day at 6:30 pm India time
+                                          (one more on the days in ammamma/extra_posts.txt)
+  python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (the next two days; more on an extra day)
   python ammamma/publish.py problem TEXT  tell the owner that something failed
 
 State lives in this repository's private releases, so automation makes no commits.
@@ -50,10 +50,10 @@ def today():
 
 
 def slot():
-    """'am' from 7:45 am, 'pm' from 6:15 pm (India), None at night. Each takes one video; a missed one is not made up for."""
+    """'pm' from 6:15 pm (India), else None: one video a day (the owner's wish of 2026-12-27). A missed day is not made up for."""
     t = india()
     m = t.hour * 60 + t.minute
-    return 'pm' if m >= 18 * 60 + 15 else 'am' if m >= 7 * 60 + 45 else None
+    return 'pm' if m >= 18 * 60 + 15 else None
 
 
 def releases():
@@ -82,7 +82,7 @@ def in_line(rels):
 
 
 def extra_today():
-    """each line of ammamma/extra_posts.txt with today's India date allows one more video in each half of today"""
+    """each line of ammamma/extra_posts.txt with today's India date allows one more video today"""
     f = Path('ammamma/extra_posts.txt')
     return f.read_text(encoding='utf-8').split('\n').count(today()) if f.exists() else 0
 
@@ -112,7 +112,7 @@ def ready(tag):
     n = tell(
         f'🎬 Ready: {title}',
         f'the next story is ready.\n\n**{title}**\n\n▶️ Watch it and see the thumbnail: https://github.com/{repo}/releases/tag/{tag}\n\n'
-        'It goes to Instagram by itself at the next posting time (**8:00 am or 6:30 pm India time**). To stop it, close this issue before then.',
+        'It goes to Instagram by itself at the next posting time (**6:30 pm India time**, one video a day). To stop it, close this issue before then.',
     )
     body = json.loads(gh('release', 'view', tag, '--repo', repo, '--json', 'body'))['body']
     gh('release', 'edit', tag, '--repo', repo, '--notes', f'{body}\nnotice: #{n}\n\n{READY}')
@@ -122,7 +122,7 @@ def ready(tag):
 def due(last=False):
     rels = releases()
     if not slot():
-        print('No posting at night')
+        print('Not the posting time')
         return
     if slot_done(rels):
         print('Already posted for this time')
@@ -135,7 +135,7 @@ def due(last=False):
     if not line:
         if last:
             tell(
-                '⚠️ No story was posted ' + ('this morning' if slot() == 'am' else 'this evening'),
+                '⚠️ No story was posted today',
                 'no finished video was in line at the posting time. The next one is made for the next posting time.',
             )
         print('Nothing in line')

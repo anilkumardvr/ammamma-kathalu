@@ -75,6 +75,9 @@ tales:
   - id: katha-38-the-light-in-the-hostel
     kind: original
     hint: "TODAY. Low marks in class ten, the family wants to stop his studies, he asks for a hostel, moves from Telugu to English medium and wins through."
+  - id: katha-29-the-kite-and-the-crane
+    kind: original
+    hint: "TODAY, before Sankranti. Two cousins want to win the kite festival; the strong nylon string is banned because it hurts birds. They invent something better than winning. No bird is hurt in the story."
   - id: katha-16-the-missing-ladoos
     kind: original
     hint: "MYSTERY. Every night one ladoo disappears from the locked kitchen of the village head. Everyone blames the cat. A small girl spreads flour on the floor and follows the tiny prints: a mother squirrel carries them to her babies. Surprise ending, nobody is punished."
@@ -90,9 +93,6 @@ tales:
   - id: katha-18-the-bell-in-the-forest
     kind: traditional
     hint: "MYSTERY. A bell rings in the forest every night and the village believes in a ghost. A brave old woman goes there with a basket of fruit and finds playful monkeys with a lost temple bell."
-  - id: katha-29-the-kite-and-the-crane
-    kind: original
-    hint: "TODAY, before Sankranti. Two cousins want to win the kite festival; the strong nylon string is banned because it hurts birds. They invent something better than winning. No bird is hurt in the story."
   - id: katha-19-the-elephant-and-the-mice
     kind: traditional
     hint: "ANIMALS. The elephants spare the mice's village; later the elephants are caught in nets and the mice gnaw the ropes. Small friends are big."
