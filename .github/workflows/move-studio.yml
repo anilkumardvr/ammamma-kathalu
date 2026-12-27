@@ -13,9 +13,6 @@ jobs:
       - env: { GH_TOKEN: "${{ secrets.SECRETS_TOKEN }}", AUTH: "${{ secrets.CODEX_AUTH_JSON }}", S: "${{ github.repository }}-studio" }
         run: |
           [ "$(gh api "repos/$S" --jq .private)" = true ] || { echo "::error::The studio is missing, public, or the key may not use it"; exit 1; }
-          P=.github/workflows/draw.yml; OLD=$(gh api "repos/$S/contents/$P" --jq .sha 2>/dev/null) || OLD=""
-          gh api -X PUT "repos/$S/contents/$P" -f message="The studio's workflow" -f content="$(base64 -w0 studio/draw.yml)" ${OLD:+-f sha="$OLD"} \
-            -f 'committer[name]=anilkumardvr' -f 'committer[email]=165534150+anilkumardvr@users.noreply.github.com' --jq .commit.sha
           printf '%s' "$AUTH" | jq -e '.auth_mode=="chatgpt"' >/dev/null
           printf '%s' "$AUTH" | gh secret set CODEX_AUTH_JSON --repo "$S"
           printf '%s' "$GH_TOKEN" | gh secret set SECRETS_TOKEN --repo "$S"

@@ -7,77 +7,143 @@
 Needs the secret YOUTUBE_SIGNIN (made by the connect command); without it nothing happens. State lives in the release notes
 ("youtube: ..."), like Instagram's: uploading, then the video's id while it is still private, then posted.
 """
-import datetime, json, os, re, sys
-from pathlib import Path
-import publish as ig, yt_api
 
-SINCE = '2026-12-26'                                       # earlier stories were uploaded by hand
+import datetime
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import publish as ig
+import yt_api
+
+SINCE = '2026-12-26'  # earlier stories were uploaded by hand
 TAGS = '#TeluguStories #Shorts #TeluguMoralStories #TeluguShorts #ViralShorts #TrendingShorts #TeluguKathalu #NeethiKathalu #MoralStories #KidsStories #BedtimeStories #AmmammaKathalu'
-WORDS = ['Telugu stories','Telugu kathalu','అమ్మమ్మ కథలు','Ammamma Kathalu','నీతి కథలు','పిల్లల కథలు','Telugu stories for kids','Telugu moral stories',
-         'neethi kathalu','bedtime stories Telugu','kids stories Telugu','Telugu animated stories','grandma stories']
-LISTS = ['Kathalu','కథలు','Stories']      # added to the channel's playlists with one of these in the title
+WORDS = [
+    'Telugu stories',
+    'Telugu kathalu',
+    'అమ్మమ్మ కథలు',
+    'Ammamma Kathalu',
+    'నీతి కథలు',
+    'పిల్లల కథలు',
+    'Telugu stories for kids',
+    'Telugu moral stories',
+    'neethi kathalu',
+    'bedtime stories Telugu',
+    'kids stories Telugu',
+    'Telugu animated stories',
+    'grandma stories',
+]
+LISTS = ['Kathalu', 'కథలు', 'Stories']  # added to the channel's playlists with one of these in the title
 OUT = Path('publish')
 
+
 def details(meta):
-    te, en = meta.get('caption') or (meta['script'][-1],meta['english'][-1])
-    label = f" ({meta['label']})" if meta.get('label') else ''
-    title = f"{meta['title']}{label} | Telugu Moral Story for Kids"
-    return title[:100], f"{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే నీతి కథ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA moral story for children in Telugu, told by Ammamma.\n\n{TAGS}"
+    te, en = meta.get('caption') or (meta['script'][-1], meta['english'][-1])
+    label = f' ({meta["label"]})' if meta.get('label') else ''
+    title = f'{meta["title"]}{label} | Telugu Moral Story for Kids'
+    return (
+        title[:100],
+        f'{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే నీతి కథ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA moral story for children in Telugu, told by Ammamma.\n\n{TAGS}',
+    )
+
 
 def files(tag):
     OUT.mkdir(exist_ok=True)
-    ig.gh('release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],'--dir',str(OUT),'--clobber','-p','meta.json','-p','short.mp4','-p','cover.jpg')
-    return details(json.loads((OUT/'meta.json').read_text(encoding='utf-8')))
+    ig.gh(
+        'release',
+        'download',
+        tag,
+        '--repo',
+        os.environ['GITHUB_REPOSITORY'],
+        '--dir',
+        str(OUT),
+        '--clobber',
+        '-p',
+        'meta.json',
+        '-p',
+        'short.mp4',
+        '-p',
+        'cover.jpg',
+    )
+    return details(json.loads((OUT / 'meta.json').read_text(encoding='utf-8')))
+
 
 def mark(tag, line):
     """replace the one "youtube:" line of a release"""
     repo = os.environ['GITHUB_REPOSITORY']
-    body = json.loads(ig.gh('release','view',tag,'--repo',repo,'--json','body'))['body']
-    body = re.sub(r'\n*^youtube: .*$','',body,flags=re.M).rstrip()
-    ig.gh('release','edit',tag,'--repo',repo,'--notes',body+(f'\n\n{line}' if line else ''))
+    body = json.loads(ig.gh('release', 'view', tag, '--repo', repo, '--json', 'body'))['body']
+    body = re.sub(r'\n*^youtube: .*$', '', body, flags=re.M).rstrip()
+    ig.gh('release', 'edit', tag, '--repo', repo, '--notes', body + (f'\n\n{line}' if line else ''))
+
 
 def entry(r):
-    m = re.search(r'^youtube: (.*)$',r['body'] or '',re.M)
+    m = re.search(r'^youtube: (.*)$', r['body'] or '', re.M)
     return m and m[1]
+
 
 def due(rels, day):
     """on Instagram today or yesterday (India), and not on YouTube"""
-    days = {day,(datetime.date.fromisoformat(day)-datetime.timedelta(days=1)).isoformat()}
+    days = {day, (datetime.date.fromisoformat(day) - datetime.timedelta(days=1)).isoformat()}
     out = []
     for r in rels:
-        m = re.search(rf'^{ig.POSTED} \d+ (\S+) (am|pm)$',r['body'] or '',re.M)
-        if m and m[1] in days and m[1]>=SINCE and not entry(r): out.append(r['tag_name'])
+        m = re.search(rf'^{ig.POSTED} \d+ (\S+) (am|pm)$', r['body'] or '', re.M)
+        if m and m[1] in days and m[1] >= SINCE and not entry(r):
+            out.append(r['tag_name'])
     return out
 
+
 def go(api, tag, video, title, first, pause):
-    missing = api.finish(video,OUT/'cover.jpg',LISTS if first else [],True,pause=pause)
-    link = f'https://youtube.com/shorts/{video}'; mark(tag,f'youtube: posted {link}'); print('YouTube:',link,*missing)
-    n = ig.tell(f'▶️ YouTube: {title}',f'the story is on YouTube: {link}'+''.join(f'\n\n⚠️ Without its {x}' for x in missing))
-    ig.gh('issue','close',str(n),'--repo',os.environ['GITHUB_REPOSITORY'])
+    missing = api.finish(video, OUT / 'cover.jpg', LISTS if first else [], True, pause=pause)
+    link = f'https://youtube.com/shorts/{video}'
+    mark(tag, f'youtube: posted {link}')
+    print('YouTube:', link, *missing)
+    n = ig.tell(
+        f'▶️ YouTube: {title}', f'the story is on YouTube: {link}' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing)
+    )
+    ig.gh('issue', 'close', str(n), '--repo', os.environ['GITHUB_REPOSITORY'])
+
 
 def main(what, pause=15):
-    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); print('YouTube channel:',api.channel())
-    if what=='check': return
+    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN'])
+    print('YouTube channel:', api.channel())
+    if what == 'check':
+        return
     rels = ig.releases()
-    if what=='test':
-        title, text = files(rels[-1]['tag_name']); video = api.upload(OUT/'short.mp4','Test '+title[:90],text,WORDS,True)
-        missing = api.finish(video,OUT/'cover.jpg',[],True,'private',pause); print('Test video is private:',video,'· missing:',missing or 'nothing'); return
-    for r in rels:                                          # uploaded earlier but not public yet
-        m = re.fullmatch(r'private (\S+)',entry(r) or '')
-        if m: go(api,r['tag_name'],m[1],files(r['tag_name'])[0],False,pause)
-    todo = due(rels,ig.today())
-    if not todo: print('Nothing new for YouTube')
+    if what == 'test':
+        title, text = files(rels[-1]['tag_name'])
+        video = api.upload(OUT / 'short.mp4', 'Test ' + title[:90], text, WORDS, True)
+        missing = api.finish(video, OUT / 'cover.jpg', [], True, 'private', pause)
+        print('Test video is private:', video, '· missing:', missing or 'nothing')
+        return
+    for r in rels:  # uploaded earlier but not public yet
+        m = re.fullmatch(r'private (\S+)', entry(r) or '')
+        if m:
+            go(api, r['tag_name'], m[1], files(r['tag_name'])[0], False, pause)
+    todo = due(rels, ig.today())
+    if not todo:
+        print('Nothing new for YouTube')
     for tag in todo:
-        title, text = files(tag); mark(tag,'youtube: uploading')      # first: the same story must never go up twice
-        try: video = api.upload(OUT/'short.mp4',title,text,WORDS,True,pause)
+        title, text = files(tag)
+        mark(tag, 'youtube: uploading')  # first: the same story must never go up twice
+        try:
+            video = api.upload(OUT / 'short.mp4', title, text, WORDS, True, pause)
         except yt_api.Failed as e:
-            if getattr(e,'code',500)<500: mark(tag,None)     # surely not there: the backup start tries again
+            if getattr(e, 'code', 500) < 500:
+                mark(tag, None)  # surely not there: the backup start tries again
             raise
-        mark(tag,f'youtube: private {video}'); go(api,tag,video,title,True,pause)
+        mark(tag, f'youtube: private {video}')
+        go(api, tag, video, title, True, pause)
 
-if __name__=='__main__':
-    if not os.environ.get('YOUTUBE_SIGNIN','').strip():
-        if sys.argv[1]=='post': print('YouTube is not set up (no YOUTUBE_SIGNIN secret): nothing to do'); sys.exit()
+
+if __name__ == '__main__':
+    if not os.environ.get('YOUTUBE_SIGNIN', '').strip():
+        if sys.argv[1] == 'post':
+            print('YouTube is not set up (no YOUTUBE_SIGNIN secret): nothing to do')
+            sys.exit()
         sys.exit('Add the YOUTUBE_SIGNIN secret first')
-    try: main(sys.argv[1])
-    except yt_api.Failed as e: sys.exit(f'YouTube: {e}')
+    try:
+        main(sys.argv[1])
+    except yt_api.Failed as e:
+        sys.exit(f'YouTube: {e}')

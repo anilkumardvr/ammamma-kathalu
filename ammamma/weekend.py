@@ -11,138 +11,290 @@ Stories are ammamma/stories/weekend-<its day>.yaml. ammamma/weekend_posted.txt: 
 State: uploading, private (the last step failed: tried again), booked, live, held. Until the owner has approved the first weekend
 story (it is then in ammamma/stories/ as the model), nothing is written or made.
 """
-import datetime as dt, json, os, re, subprocess as sp, sys, time, urllib.parse
+
+import datetime as dt
+import json
+import os
+import re
+import subprocess as sp
+import sys
+import time
+import urllib.parse
 from pathlib import Path
-import publish as ig, yt_api, youtube
+
+import publish as ig
+import youtube
+import yt_api
 
 DONE, STORIES, OUT = Path('ammamma/weekend_posted.txt'), Path('ammamma/stories'), Path('out')
-INDIA = dt.timezone(dt.timedelta(hours=5,minutes=30)); OWNER = 'anilkumardvr'
-TIMES = {5:17, 6:8}                                    # India: Saturday 5 pm and Sunday 8 am, the channel's posting times (the owner's wish)
-LISTS = ['Kathalu','కథలు','Stories','Weekend','Long','Ghost']
+INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
+OWNER = 'anilkumardvr'
+TIMES = {5: 17, 6: 8}  # India: Saturday 5 pm and Sunday 8 am, the channel's posting times (the owner's wish)
+LISTS = ['Kathalu', 'కథలు', 'Stories', 'Weekend', 'Long', 'Ghost']
 
-def now(): return dt.datetime.now(dt.timezone.utc)
-def gh(*a): return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
-def rows(): return [[x.strip() for x in l.split('|')] for l in DONE.read_text(encoding='utf-8').splitlines() if l.count('|')==4] if DONE.is_file() else []
-def utc(t): return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-def when(s): return dt.datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
-def write(lines): DONE.write_text(''.join(' | '.join(r)+'\n' for r in lines),encoding='utf-8')
-def save(story, title, video, state, at): write([r for r in rows() if r[0]!=story]+[[story,title.replace('|','/'),video,state,at]])
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def gh(*a):
+    return sp.run(['gh', *a], check=True, capture_output=True, text=True).stdout
+
+
+def rows():
+    return (
+        [[x.strip() for x in l.split('|')] for l in DONE.read_text(encoding='utf-8').splitlines() if l.count('|') == 4]
+        if DONE.is_file()
+        else []
+    )
+
+
+def utc(t):
+    return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def when(s):
+    return dt.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
+
+
+def write(lines):
+    DONE.write_text(''.join(' | '.join(r) + '\n' for r in lines), encoding='utf-8')
+
+
+def save(story, title, video, state, at):
+    write([r for r in rows() if r[0] != story] + [[story, title.replace('|', '/'), video, state, at]])
+
 
 def slot():
     """the next free Saturday 5 pm or Sunday 8 am"""
-    t = now().astimezone(INDIA); day = t.date(); taken = {r[4] for r in rows()}
+    t = now().astimezone(INDIA)
+    day = t.date()
+    taken = {r[4] for r in rows()}
     while True:
         if day.weekday() in TIMES:
-            at = dt.datetime.combine(day,dt.time(TIMES[day.weekday()]),INDIA)
-            if at-t>dt.timedelta(minutes=30) and utc(at) not in taken: return at
+            at = dt.datetime.combine(day, dt.time(TIMES[day.weekday()]), INDIA)
+            if at - t > dt.timedelta(minutes=30) and utc(at) not in taken:
+                return at
         day += dt.timedelta(days=1)
 
+
 def step():
-    done = {r[0]:r for r in rows()}; have = sorted(f.stem for f in STORIES.glob('weekend-*.yaml'))
+    done = {r[0]: r for r in rows()}
+    have = sorted(f.stem for f in STORIES.glob('weekend-*.yaml'))
     for r in done.values():
-        if r[3]=='private': return r[0],'make'
-    if os.getenv('AHEAD')=='true':                                    # by hand: only write the next one that has no story yet, days before its turn
+        if r[3] == 'private':
+            return r[0], 'make'
+    if os.getenv('AHEAD') == 'true':  # by hand: only write the next one that has no story yet, days before its turn
         day = slot().date()
-        while day.weekday() not in TIMES or f'weekend-{day}' in have: day += dt.timedelta(days=1)
-        return f'weekend-{day}','write'
-    held = lambda i: re.search(r'^hold: true',(STORIES/f'{i}.yaml').read_text(encoding='utf-8'),re.M)      # waits for the owner's yes
+        while day.weekday() not in TIMES or f'weekend-{day}' in have:
+            day += dt.timedelta(days=1)
+        return f'weekend-{day}', 'write'
+    held = lambda i: re.search(
+        r'^hold: true', (STORIES / f'{i}.yaml').read_text(encoding='utf-8'), re.M
+    )  # waits for the owner's yes
     left = [i for i in have if i not in done]
-    if left and held(left[0]): return left[0],'none'
-    if left: return left[0],'make'
+    if left and held(left[0]):
+        return left[0], 'none'
+    if left:
+        return left[0], 'make'
     story = f'weekend-{slot().date()}'
-    if not have or slot()-now()>dt.timedelta(days=4): return story,'none'       # no approved model yet, or this weekend has both stories
-    return story,'write'
+    if not have or slot() - now() > dt.timedelta(days=4):
+        return story, 'none'  # no approved model yet, or this weekend has both stories
+    return story, 'write'
+
 
 def tell(title, text, close=False):
-    n = gh('issue','create','--repo',os.environ['GITHUB_REPOSITORY'],'--title',title,'--body',f'@{OWNER} {text}').strip().rsplit('/',1)[-1]
-    if close: gh('issue','close',n,'--repo',os.environ['GITHUB_REPOSITORY'])
+    n = (
+        gh('issue', 'create', '--repo', os.environ['GITHUB_REPOSITORY'], '--title', title, '--body', f'@{OWNER} {text}')
+        .strip()
+        .rsplit('/', 1)[-1]
+    )
+    if close:
+        gh('issue', 'close', n, '--repo', os.environ['GITHUB_REPOSITORY'])
 
-def channel(): api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel(); return api
+
+def channel():
+    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN'])
+    api.channel()
+    return api
+
 
 def details(meta):
-    te, en = meta.get('caption') or ('','')
-    tags = youtube.TAGS.replace('#Shorts ','').replace('#TeluguShorts #ViralShorts #TrendingShorts ','#Trending ')
-    tags = tags.replace('#TeluguMoralStories ','#TeluguGhostStories #TeluguHorrorStories ').replace('#NeethiKathalu ','')
-    return f"{meta['title']} | Telugu Ghost Story"[:100], f"{te} 👻\n{en}\n\nఅమ్మమ్మ చెప్పే దెయ్యం కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long animated ghost story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}"
+    te, en = meta.get('caption') or ('', '')
+    tags = youtube.TAGS.replace('#Shorts ', '').replace('#TeluguShorts #ViralShorts #TrendingShorts ', '#Trending ')
+    tags = tags.replace('#TeluguMoralStories ', '#TeluguGhostStories #TeluguHorrorStories ').replace(
+        '#NeethiKathalu ', ''
+    )
+    return (
+        f'{meta["title"]} | Telugu Ghost Story'[:100],
+        f'{te} 👻\n{en}\n\nఅమ్మమ్మ చెప్పే దెయ్యం కథ. ప్రతి శనివారం, ఆదివారం ఒక కొత్త పెద్ద కథ! Subscribe చేసుకోండి.\nA long animated ghost story in Telugu, told by Ammamma. New ones every Saturday and Sunday.\n\n{tags}',
+    )
 
-WORDS = ['Telugu ghost stories','Telugu horror stories','దెయ్యం కథలు','దెయ్యాల కథలు']+[w for w in youtube.WORDS if 'moral' not in w and w not in ('neethi kathalu','నీతి కథలు','పిల్లల కథలు','Telugu stories for kids')]
+
+WORDS = ['Telugu ghost stories', 'Telugu horror stories', 'దెయ్యం కథలు', 'దెయ్యాల కథలు'] + [
+    w
+    for w in youtube.WORDS
+    if 'moral' not in w and w not in ('neethi kathalu', 'నీతి కథలు', 'పిల్లల కథలు', 'Telugu stories for kids')
+]
+
 
 def post(story, pause=15):
-    meta = json.loads((OUT/'meta.json').read_text(encoding='utf-8')); old = {r[0]:r for r in rows()}.get(story)
-    if meta['story']!=story or not meta.get('wide') or not meta['narrated']: sys.exit('out/ holds another video')
-    if old and old[3]!='private': sys.exit(f'{story} is already on YouTube ({old[3]}): see {DONE}')
-    api, (title,text), video = channel(), details(meta), old[2] if old else ''
+    meta = json.loads((OUT / 'meta.json').read_text(encoding='utf-8'))
+    old = {r[0]: r for r in rows()}.get(story)
+    if meta['story'] != story or not meta.get('wide') or not meta['narrated']:
+        sys.exit('out/ holds another video')
+    if old and old[3] != 'private':
+        sys.exit(f'{story} is already on YouTube ({old[3]}): see {DONE}')
+    api, (title, text), video = channel(), details(meta), old[2] if old else ''
     if not video:
-        save(story,title,'','uploading','')            # first: it must never go up twice
-        try: video = api.upload(OUT/'short.mp4',title,text,WORDS,True,pause)
+        save(story, title, '', 'uploading', '')  # first: it must never go up twice
+        try:
+            video = api.upload(OUT / 'short.mp4', title, text, WORDS, True, pause)
         except Exception as e:
-            if getattr(e,'code',500)<500: write([r for r in rows() if r[0]!=story])
+            if getattr(e, 'code', 500) < 500:
+                write([r for r in rows() if r[0] != story])
             raise
-        save(story,title,video,'private','')
-    at = slot(); missing = api.finish(video,OUT/'cover.jpg',[] if old else LISTS,True,pause=pause,at=utc(at)); save(story,title,video,'booked',utc(at))
-    text = (f"the big weekend story is on YouTube and goes public by itself on **{at:%A %d %B} at {at:%I:%M %p} India time**.\n\n**{title}**\n\n"
-            f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.'+''.join(f'\n\n⚠️ Without its {x}' for x in missing))
-    print(text); tell(f'🎬 Ready for {at:%A}: {title}',text)
+        save(story, title, video, 'private', '')
+    at = slot()
+    missing = api.finish(video, OUT / 'cover.jpg', [] if old else LISTS, True, pause=pause, at=utc(at))
+    save(story, title, video, 'booked', utc(at))
+    text = (
+        f'the big weekend story is on YouTube and goes public by itself on **{at:%A %d %B} at {at:%I:%M %p} India time**.\n\n**{title}**\n\n'
+        f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.'
+        + ''.join(f'\n\n⚠️ Without its {x}' for x in missing)
+    )
+    print(text)
+    tell(f'🎬 Ready for {at:%A}: {title}', text)
+
 
 def keep(story):
-    meta = json.loads(Path('reel/meta.json').read_text(encoding='utf-8')); repo = os.environ['GITHUB_REPOSITORY']
-    if meta['story']!=story: sys.exit('reel/ holds another story')
+    meta = json.loads(Path('reel/meta.json').read_text(encoding='utf-8'))
+    repo = os.environ['GITHUB_REPOSITORY']
+    if meta['story'] != story:
+        sys.exit('reel/ holds another story')
     te = (meta.get('caption') or [''])[0]
-    Path('reel/caption.txt').write_text(f"{meta['title']} 👵🏽📖\n\n✨ {te}\n\n▶️ పూర్తి కథ మన YouTube ఛానల్‌లో ఉంది: @AmmammaKathaluWorld\n🔗 లింక్ బయోలో ఉంది. Subscribe చేసుకోండి బంగారాలూ!\n\n{ig.hashtags()}",encoding='utf-8')
-    files = [f'reel/{n}' for n in ('short.mp4','cover.jpg','caption.txt')]
-    try: gh('release','view',f'reel-{story}','--repo',repo,'--json','tagName'); gh('release','upload',f'reel-{story}',*files,'--clobber','--repo',repo)
-    except sp.CalledProcessError: gh('release','create',f'reel-{story}',*files,'--repo',repo,'--prerelease','--title',f"📱 {meta['title']}",'--notes','The first half for Instagram. It is posted by itself when the full video is live on YouTube.')
+    Path('reel/caption.txt').write_text(
+        f'{meta["title"]} 👵🏽📖\n\n✨ {te}\n\n▶️ పూర్తి కథ మన YouTube ఛానల్‌లో ఉంది: @AmmammaKathaluWorld\n🔗 లింక్ బయోలో ఉంది. Subscribe చేసుకోండి బంగారాలూ!\n\n{ig.hashtags()}',
+        encoding='utf-8',
+    )
+    files = [f'reel/{n}' for n in ('short.mp4', 'cover.jpg', 'caption.txt')]
+    try:
+        gh('release', 'view', f'reel-{story}', '--repo', repo, '--json', 'tagName')
+        gh('release', 'upload', f'reel-{story}', *files, '--clobber', '--repo', repo)
+    except sp.CalledProcessError:
+        gh(
+            'release',
+            'create',
+            f'reel-{story}',
+            *files,
+            '--repo',
+            repo,
+            '--prerelease',
+            '--title',
+            f'📱 {meta["title"]}',
+            '--notes',
+            'The first half for Instagram. It is posted by itself when the full video is live on YouTube.',
+        )
     print('Reel kept')
+
 
 def reel():
     """after the full video, never before it, and never twice"""
-    f = Path('ammamma/weekend_reels.txt'); repo = os.environ['GITHUB_REPOSITORY']
+    f = Path('ammamma/weekend_reels.txt')
+    repo = os.environ['GITHUB_REPOSITORY']
     had = {l.split('|')[0].strip() for l in f.read_text(encoding='utf-8').splitlines()} if f.is_file() else set()
-    for story,title,video,state,at in rows():
-        if state!='live' or story in had or now()-when(at)>dt.timedelta(days=3): continue
+    for story, title, video, state, at in rows():
+        if state != 'live' or story in had or now() - when(at) > dt.timedelta(days=3):
+            continue
         tag = f'reel-{story}'
-        try: gh('release','download',tag,'--repo',repo,'--dir','reel-post','--clobber','-p','caption.txt')
-        except sp.CalledProcessError: print('No Reel for',story); continue
-        base = f'https://graph.facebook.com/{ig.API}'; user = ig.account(base); old = f.read_text(encoding='utf-8') if f.is_file() else ''
+        try:
+            gh('release', 'download', tag, '--repo', repo, '--dir', 'reel-post', '--clobber', '-p', 'caption.txt')
+        except sp.CalledProcessError:
+            print('No Reel for', story)
+            continue
+        base = f'https://graph.facebook.com/{ig.API}'
+        user = ig.account(base)
+        old = f.read_text(encoding='utf-8') if f.is_file() else ''
         form = lambda **k: urllib.parse.urlencode(k).encode()
-        box = ig.call(f'{base}/{user}/media',form(media_type='REELS',video_url=ig.link(repo,tag),cover_url=ig.link(repo,tag,'cover.jpg'),share_to_feed='true',
-                      caption=Path('reel-post/caption.txt').read_text(encoding='utf-8')),label='Create')['id']
+        box = ig.call(
+            f'{base}/{user}/media',
+            form(
+                media_type='REELS',
+                video_url=ig.link(repo, tag),
+                cover_url=ig.link(repo, tag, 'cover.jpg'),
+                share_to_feed='true',
+                caption=Path('reel-post/caption.txt').read_text(encoding='utf-8'),
+            ),
+            label='Create',
+        )['id']
         for _ in range(40):
-            reply = ig.call(f'{base}/{box}?fields=status_code,status',label='Status')
-            if reply['status_code']=='FINISHED': break
-            if reply['status_code'] in ('ERROR','EXPIRED'): sys.exit(f"Instagram could not process the Reel: {str(reply.get('status'))[:200]}")
+            reply = ig.call(f'{base}/{box}?fields=status_code,status', label='Status')
+            if reply['status_code'] == 'FINISHED':
+                break
+            if reply['status_code'] in ('ERROR', 'EXPIRED'):
+                sys.exit(f'Instagram could not process the Reel: {str(reply.get("status"))[:200]}')
             time.sleep(30)
-        else: sys.exit('Instagram is still processing the Reel. Nothing was posted.')
-        f.write_text(old+f'{story} | started\n',encoding='utf-8')          # first: it must never be posted twice
-        media = ig.call(f'{base}/{user}/media_publish',form(creation_id=box),label='Publish')['id']
-        try: where = ig.call(f'{base}/{media}?fields=permalink',label='Link')['permalink']
-        except SystemExit: where = f'https://www.instagram.com/{ig.CHANNEL}/'
-        f.write_text(old+f'{story} | {where}\n',encoding='utf-8')
-        tell(f'✅ Posted: first half of {title}',f'the first half is on Instagram: {where}\n\nThe full story: https://youtu.be/{video}',True); print('Reel:',where)
+        else:
+            sys.exit('Instagram is still processing the Reel. Nothing was posted.')
+        f.write_text(old + f'{story} | started\n', encoding='utf-8')  # first: it must never be posted twice
+        media = ig.call(f'{base}/{user}/media_publish', form(creation_id=box), label='Publish')['id']
+        try:
+            where = ig.call(f'{base}/{media}?fields=permalink', label='Link')['permalink']
+        except SystemExit:
+            where = f'https://www.instagram.com/{ig.CHANNEL}/'
+        f.write_text(old + f'{story} | {where}\n', encoding='utf-8')
+        tell(
+            f'✅ Posted: first half of {title}',
+            f'the first half is on Instagram: {where}\n\nThe full story: https://youtu.be/{video}',
+            True,
+        )
+        print('Reel:', where)
+
 
 def retime():
-    for story,title,video,state,at in rows():
-        old = when(at).astimezone(INDIA) if state=='booked' else None
-        if not old or TIMES.get(old.weekday(),old.hour)==old.hour: continue
-        new = old.replace(hour=TIMES[old.weekday()],minute=0)
-        if min(new,old)-now()<dt.timedelta(minutes=20): continue
+    for story, title, video, state, at in rows():
+        old = when(at).astimezone(INDIA) if state == 'booked' else None
+        if not old or TIMES.get(old.weekday(), old.hour) == old.hour:
+            continue
+        new = old.replace(hour=TIMES[old.weekday()], minute=0)
+        if min(new, old) - now() < dt.timedelta(minutes=20):
+            continue
         api = channel()
-        if api.state(video)=='private': api.show(video,kids=True,at=utc(new)); save(story,title,video,'booked',utc(new)); print(f'{story}: {at} -> {utc(new)}')
+        if api.state(video) == 'private':
+            api.show(video, kids=True, at=utc(new))
+            save(story, title, video, 'booked', utc(new))
+            print(f'{story}: {at} -> {utc(new)}')
+
 
 def live():
-    due = [r for r in rows() if r[3]=='booked' and when(r[4])<now()]
-    if not due: print('Nothing new is live'); return
+    due = [r for r in rows() if r[3] == 'booked' and when(r[4]) < now()]
+    if not due:
+        print('Nothing new is live')
+        return
     api = channel()
-    for story,title,video,_,at in due:
-        if api.state(video)=='public': save(story,title,video,'live',at); tell(f'✅ Posted: {title}',f'the big weekend story is live on YouTube: https://youtu.be/{video}',True); print('Live:',video)
-        elif now()-when(at)>dt.timedelta(hours=3): save(story,title,video,'held',at); print('Not public: left as it is')
+    for story, title, video, _, at in due:
+        if api.state(video) == 'public':
+            save(story, title, video, 'live', at)
+            tell(f'✅ Posted: {title}', f'the big weekend story is live on YouTube: https://youtu.be/{video}', True)
+            print('Live:', video)
+        elif now() - when(at) > dt.timedelta(hours=3):
+            save(story, title, video, 'held', at)
+            print('Not public: left as it is')
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
     what = sys.argv[1]
-    if what=='step': print('id={}\nstep={}'.format(*step()))
-    elif what=='post': post(sys.argv[2])
-    elif what=='retime': retime()
-    elif what=='live': live()
-    elif what=='keep': keep(sys.argv[2])
-    elif what=='reel': reel()
-    else: sys.exit('Unknown command')
+    if what == 'step':
+        print('id={}\nstep={}'.format(*step()))
+    elif what == 'post':
+        post(sys.argv[2])
+    elif what == 'retime':
+        retime()
+    elif what == 'live':
+        live()
+    elif what == 'keep':
+        keep(sys.argv[2])
+    elif what == 'reel':
+        reel()
+    else:
+        sys.exit('Unknown command')

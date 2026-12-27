@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release name of the video you approved, e.g. ammamma-fireflies-50962204946
+        description: Release name of the video you approved, e.g. ammamma-katha-13-the-rich-man-feast-52058777029
         type: string
         required: true
       only_check:
