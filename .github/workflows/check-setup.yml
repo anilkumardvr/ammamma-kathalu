@@ -8,7 +8,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
-          CODEX: ${{ secrets.CODEX_AUTH_JSON }}
           SECRETS_TOKEN: ${{ secrets.SECRETS_TOKEN }}
           CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ELEVEN: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -19,7 +18,7 @@ jobs:
         run: |
           say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; }
           has() { [ -n "$2" ] && say "OK       $1 is set" || say "MISSING  $1"; }
-          has CODEX_AUTH_JSON "$CODEX"; has CLAUDE_CODE_OAUTH_TOKEN "$CLAUDE"; has AMMAMMA_VOICE_ID "$VOICE"
+          has CLAUDE_CODE_OAUTH_TOKEN "$CLAUDE"; has AMMAMMA_VOICE_ID "$VOICE"
           if [ -z "$SECRETS_TOKEN" ]; then say "MISSING  SECRETS_TOKEN"
           elif GH_TOKEN="$SECRETS_TOKEN" gh secret set SETUP_CHECK --repo "$GITHUB_REPOSITORY" --body ok >/dev/null 2>&1; then
             GH_TOKEN="$SECRETS_TOKEN" gh secret delete SETUP_CHECK --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true

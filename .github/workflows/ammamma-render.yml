@@ -78,7 +78,6 @@ jobs:
         uses: ./.github/actions/chatgpt-pictures
         with:
           story: ${{ steps.pick.outputs.id }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
       - name: Frame the uploaded pictures
         if: steps.pick.outputs.id && !steps.pick.outputs.draw

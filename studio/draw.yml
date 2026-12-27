@@ -1,0 +1,28 @@
+# The one workflow of the PRIVATE repository ammamma-kathalu-studio (.github/workflows/draw.yml there; this is its copy).
+# It draws the pictures of one story with the owner's ChatGPT plan and puts them in the release art-<id> of the main repository.
+# Only this private repository has the ChatGPT sign-in. The main repository starts it (ammamma/studio.py).
+name: Ammamma Kathalu studio
+run-name: ${{ inputs.mark }}
+on:
+  workflow_dispatch:
+    inputs:
+      story: { description: Story id, required: true }
+      key: { description: Name of exactly these scenes, required: true }
+      mark: { description: Which run asked for it, required: false, default: by hand }
+permissions: { contents: read }
+concurrency: { group: studio, cancel-in-progress: false }
+env: { MAIN: anilkumardvr/ammamma-kathalu }
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with: { repository: "${{ env.MAIN }}", ref: main, token: "${{ secrets.SECRETS_TOKEN }}", persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pyyaml && sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: ./.github/actions/chatgpt-draw
+        with: { story: "${{ inputs.story }}", auth: "${{ secrets.CODEX_AUTH_JSON }}", token: "${{ secrets.SECRETS_TOKEN }}" }
+      - env: { GH_TOKEN: "${{ secrets.SECRETS_TOKEN }}", STORY: "${{ inputs.story }}", KEY: "${{ inputs.key }}" }
+        run: python ammamma/studio.py deliver "$STORY" "$KEY"

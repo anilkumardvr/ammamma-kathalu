@@ -38,7 +38,6 @@ jobs:
         uses: ./.github/actions/chatgpt-pictures
         with:
           story: ${{ steps.next.outputs.id }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
       - name: Offer the best picture for a Flow clip
         if: steps.next.outputs.id

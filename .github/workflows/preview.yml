@@ -42,7 +42,6 @@ jobs:
       - uses: ./.github/actions/chatgpt-pictures
         with:
           story: ${{ inputs.story_id }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
       - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}" }
         run: python ammamma/make.py voice

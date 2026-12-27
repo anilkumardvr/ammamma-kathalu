@@ -20,5 +20,4 @@ jobs:
       - uses: ./.github/actions/chatgpt-pictures
         with:
           story: ${{ matrix.story }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
           token: ${{ secrets.SECRETS_TOKEN }}
