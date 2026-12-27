@@ -50,6 +50,8 @@ jobs:
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }
       - run: python ammamma/make.py render && python ammamma/make.py cover
       - run: |
-          mkdir preview; cp out/short.mp4 out/cover.jpg out/meta.json preview/; cp -r ammamma/voice preview/voice; cp ak-work/*/data/lines.json ak-work/*/data/narration.wav preview/
+          mkdir preview; cp out/cover.jpg out/meta.json preview/
+          ffmpeg -v error -i out/short.mp4 -vf scale=720:-2 -crf 21 -preset veryfast -c:a copy preview/short.mp4      # GitHub takes files up to 100 MB
+          cp -r ammamma/voice preview/voice; cp ak-work/*/data/lines.json ak-work/*/data/narration.wav preview/
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git checkout -q --orphan preview; git rm -rfq --cached .; git add -f preview; git commit -qm "Preview: $STORY"; git push -qf origin preview
