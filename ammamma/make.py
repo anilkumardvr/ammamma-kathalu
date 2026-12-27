@@ -93,7 +93,7 @@ INTRO = (
 if WIDE or not LONG or not INTRO.is_file():
     INTRO = None
 # before a long story: the notice about jump scares, then the opening with the swing (the owner's wishes of 2026-12-27)
-OPENING = [f for f in (A / 'brand/notice.mp4', A / 'brand/opening.mp4') if f.is_file()]
+BEFORE = [f for f in (A / 'brand/notice.mp4', A / 'brand/opening.mp4') if f.is_file()]
 TOTAL = 1500  # frames; a long story sets its own in render()
 plain = providers.plain  # a line without its voice directions, such as [laughs]
 # optional sound effects: {shot number: what is heard}, at most four
@@ -978,8 +978,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if INTRO:
         intro.put(OUT / 'short.mp4', INTRO, cuts[1])
         more = intro.SECONDS
-    elif OPENING and WIDE and not REEL:
-        more = intro.before(OUT / 'short.mp4', OPENING)
+    elif BEFORE and WIDE and not REEL:
+        more = intro.before(OUT / 'short.mp4', BEFORE)
     meta = dict(
         channel=brand['name'],
         title=story['title'],
