@@ -20,6 +20,7 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   first sign, another real answer, another last mystery. Not again a glowing lamp or light that shows the way, and not again an old building with a bell or a light in it.
 - **`title` and `cover` promise only what the story tells.** Spooky is fine, shocking is not. `moral` must not give away the answer: it is printed in the YouTube description.
 - **Opening:** shot 1 is exactly "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
+- The workflow puts a notice before the video (jump scares and loud sounds, small children should not watch alone, the story is fictional) and then the channel opening: write neither.
 - **Ending:** the thing nobody can explain; then Ammamma asks the listeners one good question about the story and leaves one last chilling but
   kind line. The workflow adds the goodbye.
 - **How she tells it:** the workflow gives every Ammamma line a frightened hushed voice at a normal pace: never write "slow". Where the story needs another expression, start the line

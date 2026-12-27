@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import chatgpt
+import intro
 import numpy as np
 import providers
 import yaml
@@ -86,6 +87,13 @@ if WIDE:
     )
 N = len(shots)
 LONGEST = 600 if WIDE else 170
+INTRO = (
+    A / 'brand/intro.mp4'
+)  # the logo for two seconds, after her opening and before the tale (the owner's wish of 2026-12-27)
+if WIDE or not LONG or not INTRO.is_file():
+    INTRO = None
+# before a long story: the notice about jump scares, then the opening with the swing (the owner's wishes of 2026-12-27)
+OPENING = [f for f in (A / 'brand/notice.mp4', A / 'brand/opening.mp4') if f.is_file()]
 TOTAL = 1500  # frames; a long story sets its own in render()
 plain = providers.plain  # a line without its voice directions, such as [laughs]
 # optional sound effects: {shot number: what is heard}, at most four
@@ -846,7 +854,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         said = last.get('words') and [[a / speed, b / speed] for a, b in last['words']]
         for text, w, a, b in pieces(CTA, said, cta_at, TOTAL):
             ass += caption(text, w, a, b, 'Caption')
-    elif cta_at and LONG and not WIDE and len(CTA) > 70:  # a long goodbye is read along like the story
+    elif cta_at and lines and LONG and not WIDE and len(CTA) > 70:  # a long goodbye is read along like the story
         said = lines[N].get('words') and [[a / speed, b / speed] for a, b in lines[N]['words']]
         for text, w, a, b in pieces(CTA, said, cta_at, TOTAL):
             ass += caption(text, w, a, b, 'Caption')
@@ -904,7 +912,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '-threads',
         '3',
         '-crf',
-        '17',
+        '14' if INTRO else '17',
         '-pix_fmt',
         'yuv420p',
         '-c:a',
@@ -920,13 +928,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     with sp.Popen(args, stdin=sp.PIPE) as enc:
         tail = []
         views = [(i, x[2], cuts[i], cuts[i + 1], clip(i)) for i, x in enumerate(shots)]
-        bye = talking('goodbye') if cta_at and speed == 1 else None
+        bye = talking('goodbye') if cta_at and lines and speed == 1 else None
         if bye:  # she says the goodbye herself, in a picture of its own
             at = round(30 * (lines[N]['start'] - LEAD))
             views[-1] = (*views[-1][:3], at, views[-1][4])
             views.append((N - 1, 'glow', at, TOTAL, bye))
         for v, (i, effect, begin, stop, moving) in enumerate(views):
-            n = stop - begin + (X if v < len(views) - 1 else 0)
+            blend_in = 0 if v == len(views) - 1 or INTRO and v == 0 else X  # a clean cut where the intro goes in
+            n = stop - begin + blend_in
             with (WORK / f'{i}.rgb').open('rb') as src:
                 cam = sp.Popen(
                     clip_frames(moving, n)
@@ -955,7 +964,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                             .astype(np.uint8)
                             .tobytes()
                         )
-                    if k >= n - X and v < len(views) - 1:
+                    if k >= n - blend_in:
                         new.append(fr)  # held back, blended into the next shot
                     else:
                         enc.stdin.write(fr)
@@ -965,10 +974,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         enc.stdin.close()
     if enc.returncode:
         sys.exit('Encoder failed')
+    more = 0
+    if INTRO:
+        intro.put(OUT / 'short.mp4', INTRO, cuts[1])
+        more = intro.SECONDS
+    elif OPENING and WIDE and not REEL:
+        more = intro.before(OUT / 'short.mp4', OPENING)
     meta = dict(
         channel=brand['name'],
         title=story['title'],
-        duration=TOTAL // 30,
+        duration=TOTAL // 30 + more,
         story=STORY,
         narrated=not preview,
         frames=cuts,

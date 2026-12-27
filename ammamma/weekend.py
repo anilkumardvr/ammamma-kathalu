@@ -2,6 +2,7 @@
 
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
   python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 8:00 am India time
+  python ammamma/weekend.py again ID  a booked video gets the notice and the opening: out/ goes up as a new video, the old one stays private
   python ammamma/weekend.py retime    a booked video moves to today's rule for the hour, when TIMES was changed after it was booked
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
   python ammamma/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
@@ -22,6 +23,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
+import intro
 import publish as ig
 import youtube
 import yt_api
@@ -164,6 +166,23 @@ def post(story, pause=15):
     tell(f'🎬 Ready for {at:%A}: {title}', text)
 
 
+def again(story):
+    old = {r[0]: r for r in rows()}.get(story)
+    if not old or old[3] != 'booked' or when(old[4]) - now() < dt.timedelta(hours=6):
+        sys.exit(f'{story} is not booked, or it is nearly its time')
+    f = OUT / 'meta.json'
+    meta = json.loads(f.read_text(encoding='utf-8'))
+    if meta['story'] != story:
+        sys.exit('out/ holds another video')
+    meta['duration'] += intro.before(
+        OUT / 'short.mp4', [Path('ammamma/brand') / n for n in ('notice.mp4', 'opening.mp4')]
+    )
+    f.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+    channel().show(old[2], 'private', kids(story))  # it has no time any more, so it can never go out beside the new one
+    write([r for r in rows() if r[0] != story])
+    post(story)
+
+
 def keep(story):
     meta = json.loads(Path('reel/meta.json').read_text(encoding='utf-8'))
     repo = os.environ['GITHUB_REPOSITORY']
@@ -290,6 +309,8 @@ if __name__ == '__main__':
         print('id={}\nstep={}'.format(*step()))
     elif what == 'post':
         post(sys.argv[2])
+    elif what == 'again':
+        again(sys.argv[2])
     elif what == 'retime':
         retime()
     elif what == 'live':

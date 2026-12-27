@@ -1,0 +1,32 @@
+# A weekend story that is already booked on YouTube goes up again with the notice and the channel opening before it. By hand only.
+# The old upload loses its time and stays private. Nothing is drawn or spoken again: the finished video of the first run is used.
+name: Weekend story again
+on:
+  workflow_dispatch:
+    inputs:
+      story: { description: "Its id, e.g. weekend-2027-01-02", type: string, required: true }
+permissions: { contents: write, issues: write, actions: read }
+concurrency: { group: ammamma-weekend, cancel-in-progress: false }
+jobs:
+  again:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { STORY: "${{ inputs.story }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
+      - name: The finished video of the first run
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ammamma-$STORY" --jq '.artifacts[0].workflow_run.id')
+          gh run download "$run" --name "ammamma-$STORY" --dir out
+      - env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
+        run: python3 ammamma/weekend.py again "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        run: |
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add ammamma/weekend_posted.txt; git diff --cached --quiet && exit 0
+          git commit -qm "Weekend story on YouTube again: $STORY [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+      - uses: actions/upload-artifact@v4
+        with: { name: "ammamma-${{ inputs.story }}-new", path: "out/", retention-days: 5 }
