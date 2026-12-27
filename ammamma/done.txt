@@ -9,3 +9,4 @@ betaal-09-three-gifts
 betaal-08-the-borrowed-cow
 katha-10-the-mango-tree
 katha-11-the-silent-musician
+katha-13-the-rich-man-feast
