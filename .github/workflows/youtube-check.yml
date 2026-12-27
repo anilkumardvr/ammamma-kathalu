@@ -3,7 +3,7 @@ name: YouTube connection
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [check, test, banner], default: check }
+      what: { type: choice, options: [check, test, banner, read description, description], default: check }
 permissions: { contents: write }
 jobs:
   youtube:
@@ -16,4 +16,5 @@ jobs:
         run: |
           if [ "$WHAT" = banner ]; then      # ammamma/brand/banner.png goes to the top of the channel page
             python3 -c "import os,sys; sys.path.insert(0,'ammamma'); import yt_api; a=yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); print('YouTube channel:',a.channel()); new,lost=a.banner('ammamma/brand/banner.png'); print('Banner changed:',new,'· other settings changed:',lost or 'none')"
+          elif [ "$WHAT" = "read description" ] || [ "$WHAT" = description ]; then python3 ammamma/about.py "$WHAT"      # ammamma/brand/description.txt
           else python3 ammamma/youtube.py "$WHAT"; fi

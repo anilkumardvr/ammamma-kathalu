@@ -44,6 +44,14 @@ class YouTube:
         if not c or c['id'] != self.s['channel']: raise Failed('the sign-in belongs to another channel')
         return c['snippet']['title']
 
+    def about(self, text=None, words=None):
+        """the channel's description and keywords. With new ones they are changed, and every other channel setting is sent back as it was"""
+        c = self.call('GET', 'channels', part='brandingSettings,localizations', mine='true')['items'][0]; b = c['brandingSettings']
+        if text is None: return b.get('channel', {}), c.get('localizations')
+        b.setdefault('channel', {})['description'] = text
+        if words is not None: b['channel']['keywords'] = words
+        self.call('PUT', 'channels', {'id': self.s['channel'], 'brandingSettings': b}, part='brandingSettings')
+
     def banner(self, file):
         """puts the picture at the top of the channel page; every other channel setting is sent back exactly as it was"""
         old = self.call('GET', 'channels', part='brandingSettings', mine='true')['items'][0]
