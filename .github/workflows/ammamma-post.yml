@@ -47,7 +47,9 @@ jobs:
       - name: Get the next story ready early
         if: "!cancelled() && steps.post.outputs.posted == 'yes'"
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh workflow run ammamma-tomorrow.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          if [ "$(date -u +%F)" \< 2027-01-01 ]; then echo "Saving minutes until January 1: the nightly run draws it"; exit 0; fi
+          gh workflow run ammamma-tomorrow.yml --repo "$GITHUB_REPOSITORY" --ref main
       - name: Tell the owner when YouTube failed
         if: failure() && steps.youtube.outcome == 'failure'
         env: { GH_TOKEN: "${{ github.token }}" }
