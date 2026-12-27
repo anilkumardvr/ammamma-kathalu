@@ -2,7 +2,7 @@
 
   python ammamma/weekend.py step      what comes next? prints id= and step=write|make|none
   python ammamma/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday or Sunday at 5:00 pm India time
-  python ammamma/weekend.py again ID  a booked video gets the notice and the opening: out/ goes up as a new video, the old one stays private
+  python ammamma/weekend.py again ID  a booked video was made again: out/ goes up as a new video at the same time, the old one stays private
   python ammamma/weekend.py move ID DAY  a booked video goes out on another Saturday or Sunday, e.g. 2027-01-09
   python ammamma/weekend.py retime    a booked video moves to today's rule for the hour, when TIMES was changed after it was booked
   python ammamma/weekend.py live      tells the owner about a video that YouTube has published since
@@ -24,7 +24,6 @@ import time
 import urllib.parse
 from pathlib import Path
 
-import intro
 import publish as ig
 import youtube
 import yt_api
@@ -174,17 +173,17 @@ def again(story):
     old = {r[0]: r for r in rows()}.get(story)
     if not old or old[3] != 'booked' or when(old[4]) - now() < dt.timedelta(hours=6):
         sys.exit(f'{story} is not booked, or it is nearly its time')
-    f = OUT / 'meta.json'
-    meta = json.loads(f.read_text(encoding='utf-8'))
-    if meta['story'] != story:
+    meta = json.loads((OUT / 'meta.json').read_text(encoding='utf-8'))
+    if meta['story'] != story or not meta.get('wide') or not meta['narrated']:
         sys.exit('out/ holds another video')
-    meta['duration'] += intro.before(
-        OUT / 'short.mp4', [Path('ammamma/brand') / n for n in ('opening.mp4', 'notice.mp4')]
-    )
-    f.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
-    channel().show(old[2], 'private', kids(story))  # it has no time any more, so it can never go out beside the new one
-    write([r for r in rows() if r[0] != story])
-    post(story)
+    api, (title, text) = channel(), details(meta)
+    # the new one first: when the upload fails, the old one simply keeps its time
+    video = api.upload(OUT / 'short.mp4', title, text, WORDS, youtube.for_kids(meta))
+    api.show(old[2], 'private', kids(story))  # it has no time any more, so it can never go out beside the new one
+    save(story, title, video, 'private', '')
+    missing = api.finish(video, OUT / 'cover.jpg', LISTS, youtube.for_kids(meta), at=old[4])
+    save(story, title, video, 'booked', old[4])
+    print(f'{story}: {old[2]} -> {video}, {old[4]}' + ''.join(f'\nWithout its {x}' for x in missing))
 
 
 def keep(story):

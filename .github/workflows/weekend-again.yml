@@ -1,39 +1,76 @@
-# With a day: a booked weekend story is only moved to that day. Without: it goes up again with the notice and the channel opening before it. By hand only.
-# The old upload loses its time and stays private. Nothing is drawn or spoken again: the finished video of the first run is used.
+# With a day: a booked weekend story is only moved to that day. Without: it is made again with today's look and takes the place of the old upload,
+# at the same time, with a new Reel. The old upload loses its time and stays private. Its pictures and voices are reused. By hand only.
 name: Weekend story again
 on:
   workflow_dispatch:
     inputs:
-      story: { description: "Its id, e.g. weekend-2027-01-02", type: string, required: true }
+      story: { description: 'Its id, e.g. weekend-2027-01-02, or several: ["weekend-2027-01-02", "weekend-2027-01-03"]', type: string, required: true }
       day: { description: "Only move it to this Saturday or Sunday, e.g. 2027-01-09", type: string, default: "" }
-permissions: { contents: write, issues: write, actions: read }
+permissions: { contents: write, issues: write }
 concurrency: { group: ammamma-weekend, cancel-in-progress: false }
 jobs:
-  again:
+  move:
+    if: inputs.day
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env: { STORY: "${{ inputs.story }}", GH_TOKEN: "${{ github.token }}" }
+    env: { STORY: "${{ inputs.story }}", DAY: "${{ inputs.day }}" }
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }
-      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
-      - if: inputs.day
-        env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}", DAY: "${{ inputs.day }}" }
+      - env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
         run: python3 ammamma/weekend.py move "$STORY" "$DAY" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: The finished video of the first run
-        if: ${{ !inputs.day }}
-        run: |
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ammamma-$STORY" --jq '.artifacts[0].workflow_run.id')
-          gh run download "$run" --name "ammamma-$STORY" --dir out
-      - if: ${{ !inputs.day }}
-        env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
-        run: python3 ammamma/weekend.py again "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: always()
-        run: |
+      - run: &remember |
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git add ammamma/weekend_posted.txt; git diff --cached --quiet && exit 0
           git commit -qm "Weekend story on YouTube again: $STORY [skip ci]"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
-      - if: ${{ !inputs.day }}
-        uses: actions/upload-artifact@v4
-        with: { name: "ammamma-${{ inputs.story }}-new", path: "out/", retention-days: 5 }
+
+  again:
+    if: ${{ !inputs.day }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1        # they write the same list
+      matrix: { story: "${{ fromJSON(startsWith(inputs.story, '[') && inputs.story || format('[\"{0}\"]', inputs.story)) }}" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      STORY: ${{ matrix.story }}
+      GH_TOKEN: ${{ github.token }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+      AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install renderer
+        run: |
+          python -m pip install -q numpy scipy pyyaml
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg g++ fonts-noto-core
+      - name: Its pictures
+        uses: ./.github/actions/chatgpt-pictures
+        with: { story: "${{ matrix.story }}", token: "${{ secrets.SECRETS_TOKEN }}" }
+      - name: Its voices, music and sounds
+        uses: actions/cache/restore@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ matrix.story }}", restore-keys: audio- }
+      - run: python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ammamma-${{ matrix.story }}
+          path: |
+            out/short.mp4
+            out/meta.json
+            out/cover.jpg
+          retention-days: 5
+      - name: In the place of the old upload
+        env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
+        run: python ammamma/weekend.py again "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        run: *remember
+      - name: The first half for Instagram
+        env: { REEL: "1" }
+        run: python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover && python ammamma/weekend.py keep "$STORY"
+      - name: Keep new sounds for reruns
+        if: always() && hashFiles('ak-audio/**') != ''
+        uses: actions/cache/save@v4
+        with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ matrix.story }}" }

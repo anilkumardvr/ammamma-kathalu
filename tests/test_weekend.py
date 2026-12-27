@@ -103,6 +103,26 @@ class Move(Week):
         api.show.assert_called_once_with('V', kids=True, at='2030-01-13T11:30:00Z')
 
 
+class Again(Week):
+    def test_the_new_video_takes_the_time_of_the_old_one_and_a_failed_upload_changes_nothing(self):
+        s, at = 'weekend-2030-01-06', '2030-01-06T11:30:00Z'
+        self.at('2030-01-02T10:00:00Z')
+        w.save(s, 't', 'OLD', 'booked', at)
+        (w.OUT / 'meta.json').write_text(json.dumps(dict(story=s, wide=True, narrated=True, title='కథ')))
+        api = mock.Mock()
+        api.upload.side_effect = OSError
+        with mock.patch.object(w, 'channel', lambda: api):
+            with self.assertRaises(OSError):
+                w.again(s)
+            api.show.assert_not_called()
+            self.assertEqual(w.rows()[0][2:], ['OLD', 'booked', at])
+            api.upload.side_effect, api.upload.return_value, api.finish.return_value = None, 'NEW', []
+            w.again(s)
+        api.show.assert_called_once_with('OLD', 'private', True)
+        self.assertEqual(api.finish.call_args.kwargs['at'], at)
+        self.assertEqual(w.rows()[0][2:], ['NEW', 'booked', at])
+
+
 class Audience(Week):
     def test_only_a_story_for_everyone_is_not_made_for_kids(self):
         w.STORIES.mkdir(parents=True, exist_ok=True)
