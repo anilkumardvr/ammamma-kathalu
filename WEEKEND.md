@@ -1,6 +1,6 @@
 # The big weekend stories: rules for Claude (weekend run in GitHub Actions)
 
-Every Saturday and Sunday evening Ammamma tells one **big widescreen ghost story of about 8 minutes** on YouTube. Your only job is to WRITE
+Every Saturday and Sunday evening Ammamma tells one **big widescreen ghost story of eight to nine minutes** on YouTube. Your only job is to WRITE
 `ammamma/stories/<id>.yaml`, then run `STORY=<id> python3 ammamma/make.py check` and fix the file until it prints OK. Do not edit any
 other file, commit, push or call any voice or image service. Nobody is watching: never ask questions, decide and finish.
 
@@ -21,6 +21,8 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 - **`title` and `cover` promise only what the story tells.** Spooky is fine, shocking is not. `moral` must not give away the answer: it is printed in the YouTube description.
 - **Opening:** shot 1 is exactly "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
 - The workflow puts the channel opening before the video and then a notice (jump scares and loud sounds, small children should not watch alone, the story is fictional): write neither.
+- **A resting point every two to three minutes:** end a scene with an open question or a small shock, then begin the next line in a new place. People stay to hear the answer, and
+  YouTube puts its advertisements at such pauses.
 - **Ending:** the thing nobody can explain; then Ammamma asks the listeners one good question about the story and leaves one last chilling but
   kind line. The workflow adds the goodbye.
 - **How she tells it:** the workflow gives every Ammamma line a frightened hushed voice at a normal pace: never write "slow". Where the story needs another expression, start the line
@@ -44,7 +46,8 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   real answer to the main fear AND one small thing at the end that nobody can explain: a gentle, helpful ghost is welcome.
 - **Never too much:** families watch it together. Goosebumps and a smile, no terror: nobody is hurt or killed, no blood, corpses,
   graves, possession, black magic, cruelty or weapons, no screaming faces, no ghost that attacks. The end is warm and safe.
-- **Length:** 54 to 64 shots, 5400 to 6000 characters in all, each line 12 to 150 characters: take the time to
+- **Length:** 58 to 66 shots, 6300 to 6900 characters in all, each line 12 to 150 characters. The finished video must be longer than eight minutes (only then can YouTube show an
+  advertisement in the middle), but never by filling or repeating: a richer story, one more clue, one more wrong guess. Take the time to
   show the place, the fear, the wrong guesses, the search step by step, the big moment, and what everyone learned.
 - **Fields:** `long: true`, `wide: true` and `audience: everyone`, `teaser`, `title` (curious, at most 60 characters), `thumb` (two to four Telugu words for the thumbnail, at most 26
   characters), `seed`, `kind`, `source`, `moral`, `caption` ([her question to the viewer in Telugu, the same in English]), `world`,
