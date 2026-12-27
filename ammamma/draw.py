@@ -14,11 +14,17 @@ import chatgpt
 import yaml
 
 
+def opens_with_clip(story):
+    """Ammamma's talking clip opens every daily story: its first shot needs no picture"""
+    return bool(story.get('long') and not story.get('wide')) and Path('ammamma/talking/opening.mp4').is_file()
+
+
 def jobs(story):
     """(number of the picture, its scene) for every picture the story needs, the cover last; numbered like make.py does"""
     n = len(story['shots'])
     numbers = story.get('pictures') or list(range(1, n + 2))
     out = [(numbers[i], x[1]) for i, x in enumerate(story['shots']) if not (story.get('wide') and x[1] == 'same')]
+    out = out[1:] if opens_with_clip(story) and story['shots'] else out
     out += [(numbers[n], story['cover'])] if story.get('cover') else []
     return out + ([(chatgpt.TALL, story['cover_tall'])] if story.get('cover_tall') else [])
 

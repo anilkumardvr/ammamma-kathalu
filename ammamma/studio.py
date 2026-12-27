@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import yaml
+from draw import opens_with_clip
 
 ART = Path('ak-art')
 
@@ -35,7 +36,7 @@ def files(story):
     n = len(s['shots'])
     return (
         ['characters.png']
-        + [f'{i:02}.png' for i, x in enumerate(s['shots'], 1) if x[1] != 'same']
+        + [f'{i:02}.png' for i, x in enumerate(s['shots'], 1) if x[1] != 'same' and (i > 1 or not opens_with_clip(s))]
         + ([f'{n + 1:02}.png'] if s.get('cover') else [])
         + (['99.png'] if s.get('cover_tall') else [])
     )
