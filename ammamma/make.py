@@ -471,6 +471,15 @@ def sound(what):
     )
 
 
+def pause(speech, n, quick):
+    """seconds of silence between the lines of a daily story: a quick reading gets longer pauses and a slow one shorter ones, so that the
+    video lasts at least 2:40 and under three minutes. The voice itself keeps its pace: only then her talking clips fit her lips"""
+    free = n - quick
+    total = speech + 0.42 + quick * 0.32 + free * 0.4
+    low, high = SHORTEST - 0.8, LONGEST - 2.5
+    return min(0.75, max(0.2, 0.4 + (max(0, low - total) - max(0, total - high)) / free))
+
+
 def voice():
     sr = providers.SR
     providers.MOOD, providers.TELLER = (
@@ -497,7 +506,13 @@ def voice():
         clips.append(clip)
     # Place silence between lines before making any small global tempo adjustment.
     speech = sum(map(len, clips)) / sr
-    gap = 0.4 if LONG else min(1.55, max(0.22, (49 - speech - 0.6) / len(parts)))
+    gap = (
+        0.4
+        if WIDE or PART
+        else pause(speech, len(parts), len(quick))
+        if LONG
+        else min(1.55, max(0.22, (49 - speech - 0.6) / len(parts)))
+    )
     seq = [np.zeros(int((0.12 if quick else 0.3) * sr))]
     lines = []
     for i, (clip, times) in enumerate(zip(clips, spoken)):
@@ -815,8 +830,6 @@ def render(preview=False):
             lines[0]['end'] = asked['end']  # shot 1 lasts until the question is over
         if LONG:  # as long as the voice
             speed = max(1, timing['duration'] / (LONGEST - 2))
-            if not WIDE and not PART and 0.93 <= timing['duration'] / (SHORTEST - 1) < 1:
-                speed = timing['duration'] / (SHORTEST - 1)  # a quick reading of a full-length story: a little calmer
             TOTAL = int(np.ceil(timing['duration'] / speed + 1)) * 30
         else:
             speed = timing['duration'] / 49
