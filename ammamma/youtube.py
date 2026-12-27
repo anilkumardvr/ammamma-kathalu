@@ -40,6 +40,11 @@ LISTS = ['Kathalu', 'కథలు', 'Stories']  # added to the channel's playlis
 OUT = Path('publish')
 
 
+def for_kids(meta):
+    """YouTube's audience question, a legal statement (COPPA): only a story written for all ages may say no"""
+    return meta.get('audience') != 'everyone'
+
+
 def about(meta):
     """what is special about this very story, and how it was made: YouTube reads the descriptions when it reviews a channel"""
     old = 'traditional' in (meta.get('source') or '').lower() and meta.get('kind') != 'original'

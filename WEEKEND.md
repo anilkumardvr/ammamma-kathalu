@@ -7,13 +7,20 @@ other file, commit, push or call any voice or image service. Nobody is watching:
 **`ammamma/stories/weekend-2026-12-26.yaml` is the model for mood and pictures (new ones are a little longer). Read all of it first, and the other `weekend-*.yaml` too: never the same trick or ending twice.** What
 CLAUDE.md says about voices, Telugu, characters, content and never repeating a story holds here too. Different is this:
 
+- **For everyone, not only for children (the owner's wish of 2026-12-27): write `audience: everyone`.** The video is then not marked "made for kids", and that is a legal statement: it must be
+  true. So write for grown-ups and teenagers, a story the whole family can watch together:
+  - The main people are grown-ups (a ferryman, a night watchman, a bus conductor, a widow who runs a tea stall) with grown-up lives and reasons. A child can appear, never as the hero.
+  - Ammamma speaks to listeners of every age, as "మీరు". Never పిల్లలూ, బంగారాలూ or కన్నలూ, no baby talk, no cute talking animals, no school lesson at the end. This replaces what CLAUDE.md says about
+    speaking to children and a six-year-old's words. Everyday, natural spoken Telugu stays.
+  - A richer mystery: a secret from the past, a motive, a real twist. In shot 1 and the `cover` she tells it to grown-ups and young people, or sits alone with her lamp; no circle of small children.
+  - The older `weekend-*.yaml` files were written for children: take only their mood, sounds and pictures.
 - **It stands on its own (the owner's wish of 2026-12-25): no Betaal, no Vikramarka, none of their opening, riddle or closing.** Only Ammamma,
   who tells it, and the people of the story. (`weekend-2026-12-27.yaml` is an older story with Betaal: don't copy its frame.)
 - **Never the same skeleton twice (YouTube pays only for original stories):** "Never a template" in CLAUDE.md holds here too. Compare with all `weekend-*.yaml`: another kind of place, another
   first sign, another real answer, another last mystery. Not again a glowing lamp or light that shows the way, and not again an old building with a bell or a light in it.
 - **`title` and `cover` promise only what the story tells.** Spooky is fine, shocking is not. `moral` must not give away the answer: it is printed in the YouTube description.
-- **Opening:** shot 1 is "పిల్లలూ, ఈ రోజు కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
-- **Ending:** the thing nobody can explain; then Ammamma asks the children one good question about the story and leaves one last chilling but
+- **Opening:** shot 1 is exactly "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
+- **Ending:** the thing nobody can explain; then Ammamma asks the listeners one good question about the story and leaves one last chilling but
   kind line. The workflow adds the goodbye.
 - **How she tells it:** the workflow gives every Ammamma line a frightened hushed voice at a normal pace: never write "slow". Where the story needs another expression, start the line
   with your own direction: `[whispers, terrified]`, `[gasps, frightened]`, `[trembling voice]`, `[breathless]`, `[relieved, warm]`, in 20 to
@@ -34,11 +41,11 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   forest path, a palace room nobody opens), strange signs one after the other (a light, footsteps, a shadow, a door, a bell), and people
   who are afraid. Build it up slowly: quiet, a sound, a wrong guess, a surprise. Kind, clever or quietly brave people go closer. There is a
   real answer to the main fear AND one small thing at the end that nobody can explain: a gentle, helpful ghost is welcome.
-- **Never too much:** small children watch with their families. Goosebumps and a smile, no terror: nobody is hurt or killed, no blood, corpses,
+- **Never too much:** families watch it together. Goosebumps and a smile, no terror: nobody is hurt or killed, no blood, corpses,
   graves, possession, black magic, cruelty or weapons, no screaming faces, no ghost that attacks. The end is warm and safe.
 - **Length:** 54 to 64 shots, 5400 to 6000 characters in all, each line 12 to 150 characters: take the time to
   show the place, the fear, the wrong guesses, the search step by step, the big moment, and what everyone learned.
-- **Fields:** `long: true` and `wide: true`, `teaser`, `title` (curious, at most 60 characters), `thumb` (two to four Telugu words for the thumbnail, at most 26
+- **Fields:** `long: true`, `wide: true` and `audience: everyone`, `teaser`, `title` (curious, at most 60 characters), `thumb` (two to four Telugu words for the thumbnail, at most 26
   characters), `seed`, `kind`, `source`, `moral`, `caption` ([her question to the viewer in Telugu, the same in English]), `world`,
   `shots`, `cover`, `sounds`. No `english`, no `flow`, no `part`.
 - **Pictures:** 34 to 44 own scenes in **widescreen 16:9**; the other shots have the scene `same`: they go on with the picture before them, seen

@@ -25,6 +25,10 @@ if not SFILE:
     sys.exit(f'No story file for {STORY} (ammamma/{STORY}.yaml or ammamma/stories/{STORY}.yaml)')
 story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 # the spoken goodbye: "follow for more stories", one of brand.yaml's cta lines, picked per story so it varies
+# audience: everyone (weekend stories since January 9 2027) = for all ages, not made for kids; every other story is for children
+EVERYONE = story.get('audience') == 'everyone'
+if EVERYONE:
+    brand.update({k: brand['everyone'][k] for k in ('weekend_cta', 'reel')})
 CTAS = brand.get('cta') or ['మరిన్ని కథల కోసం అమ్మమ్మ కథలు ఫాలో అవ్వండి!']
 CTA = story.get('cta') or CTAS[sum(map(ord, STORY)) % len(CTAS)]
 # long tales come in parts, one a day: part: [1, 3]
@@ -978,7 +982,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         meta['wide'] = True
     if PART:
         meta['part'], meta['label'] = PART, LABEL
-    for k in ('source', 'kind', 'moral'):
+    for k in ('source', 'kind', 'moral', 'audience'):
         if story.get(k):
             meta[k] = story[k]
     (OUT / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2))
@@ -1015,6 +1019,18 @@ def check():
         sys.exit(f'speaker marks can only be {sorted(brand["voices"])} or ammamma, like {{betaal}}')
     if WIDE and STORY != 'weekend-2026-12-27' and {'betaal', 'vikram'} & who:
         sys.exit('The weekend ghost stories stand on their own: no Betaal and no Vikramarka (see WEEKEND.md)')
+    if story.get('audience') not in (None, 'everyone') or (EVERYONE and not WIDE):
+        sys.exit('audience: only "everyone", and only in a big weekend story')
+    if re.fullmatch(r'weekend-\d{4}-\d\d-\d\d', STORY) and STORY > 'weekend-2027-01-03' and not EVERYONE:
+        sys.exit('The weekend stories are for all ages now: add "audience: everyone" (see WEEKEND.md)')
+    if EVERYONE:
+        if te[0] != brand['everyone']['opening']:
+            sys.exit(f'line 1 is always exactly: {brand["everyone"]["opening"]}')
+        # YouTube asks who a video is really made for: one that speaks to children must stay "made for kids"
+        words = ' '.join([*te, story['title'], *map(str, story.get('caption') or []), story.get('moral') or ''])
+        child = [w for w in ('పిల్లలూ', 'పిల్లల్లారా', 'బంగారాల', 'కన్నలూ', 'చిన్నారులూ', 'for kids', 'children,') if w in words]
+        if child:
+            sys.exit(f'this story is for all ages, but it speaks to children: {child}')
     # since Dec 26 2026 every story starts at once, without the Vikramarka and Betaal frame (the owner's wish)
     if (
         STORY not in done

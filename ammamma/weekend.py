@@ -129,9 +129,7 @@ def details(meta):
 
 
 WORDS = ['Telugu ghost stories', 'Telugu horror stories', 'దెయ్యం కథలు', 'దెయ్యాల కథలు'] + [
-    w
-    for w in youtube.WORDS
-    if 'moral' not in w and w not in ('neethi kathalu', 'నీతి కథలు', 'పిల్లల కథలు', 'Telugu stories for kids')
+    w for w in youtube.WORDS if not any(x in w for x in ('moral', 'kids', 'neethi', 'నీతి', 'పిల్లల', 'bedtime'))
 ]
 
 
@@ -146,14 +144,16 @@ def post(story, pause=15):
     if not video:
         save(story, title, '', 'uploading', '')  # first: it must never go up twice
         try:
-            video = api.upload(OUT / 'short.mp4', title, text, WORDS, True, pause)
+            video = api.upload(OUT / 'short.mp4', title, text, WORDS, youtube.for_kids(meta), pause)
         except Exception as e:
             if getattr(e, 'code', 500) < 500:
                 write([r for r in rows() if r[0] != story])
             raise
         save(story, title, video, 'private', '')
     at = slot()
-    missing = api.finish(video, OUT / 'cover.jpg', [] if old else LISTS, True, pause=pause, at=utc(at))
+    missing = api.finish(
+        video, OUT / 'cover.jpg', [] if old else LISTS, youtube.for_kids(meta), pause=pause, at=utc(at)
+    )
     save(story, title, video, 'booked', utc(at))
     text = (
         f'the big weekend story is on YouTube and goes public by itself on **{at:%A %d %B} at {at:%I:%M %p} India time**.\n\n**{title}**\n\n'
@@ -248,6 +248,11 @@ def reel():
         print('Reel:', where)
 
 
+def kids(story):
+    f = STORIES / f'{story}.yaml'
+    return not (f.is_file() and re.search(r'^audience: everyone\s*$', f.read_text(encoding='utf-8'), re.M))
+
+
 def retime():
     for story, title, video, state, at in rows():
         old = when(at).astimezone(INDIA) if state == 'booked' else None
@@ -258,7 +263,7 @@ def retime():
             continue
         api = channel()
         if api.state(video) == 'private':
-            api.show(video, kids=True, at=utc(new))
+            api.show(video, kids=kids(story), at=utc(new))
             save(story, title, video, 'booked', utc(new))
             print(f'{story}: {at} -> {utc(new)}')
 

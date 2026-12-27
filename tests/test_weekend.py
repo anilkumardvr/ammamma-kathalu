@@ -89,6 +89,19 @@ class Retime(Week):
         self.assertEqual(w.rows()[0][4], '2030-01-06T02:30:00Z')
 
 
+class Audience(Week):
+    def test_only_a_story_for_everyone_is_not_made_for_kids(self):
+        w.STORIES.mkdir(parents=True, exist_ok=True)
+        (w.STORIES / 'weekend-2030-01-05.yaml').write_text('audience: everyone\n')
+        (w.STORIES / 'weekend-2030-01-06.yaml').write_text('long: true\n')
+        self.assertFalse(w.kids('weekend-2030-01-05'))
+        self.assertTrue(w.kids('weekend-2030-01-06'))
+        self.assertTrue(w.kids('weekend-2030-01-12'))
+        self.assertFalse(w.youtube.for_kids({'audience': 'everyone'}))
+        self.assertTrue(w.youtube.for_kids({}))
+        self.assertFalse([x for x in w.WORDS if 'kids' in x or 'పిల్లల' in x])
+
+
 class Render(unittest.TestCase):
     def test_a_small_widescreen_story(self):
         s = yaml.safe_load(Path('ammamma/stories/betaal-07-the-greedy-cook.yaml').read_text())
