@@ -4,10 +4,7 @@
 # It offers each story once.
 name: Ammamma Kathalu tomorrow
 on:
-  workflow_run:
-    workflows: ["Ammamma Kathalu peak-hour post"]
-    types: [completed]
-  workflow_dispatch:
+  workflow_dispatch:         # ammamma-post.yml starts it, only when a video was really posted (minutes are short)
 permissions:
   contents: write
   id-token: write
@@ -17,8 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   write:
-    # only after the timer's post: a backup start that found nothing to do must not use up minutes
-    if: vars.AMMAMMA_SCHEDULE == 'on' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch'))
+    if: vars.AMMAMMA_SCHEDULE == 'on'
     uses: ./.github/workflows/ammamma-daily.yml
     secrets: inherit
   draw:

@@ -8,7 +8,6 @@
 name: Ammamma Kathalu daily story
 on:
   schedule:
-    - cron: "37 20 * * *"        # 2:07 am India
     - cron: "17 21 * * *"        # 2:47 am India
   workflow_call:             # ammamma-tomorrow.yml: written early
   workflow_dispatch:

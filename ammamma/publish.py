@@ -183,6 +183,7 @@ def post(tag, live=True, again=False):
     set_state(tag,STARTED)
     media = call(f'{base}/{user}/media_publish',urllib.parse.urlencode({'creation_id':box}).encode(),label='Publish')['id']
     set_state(tag,f'{POSTED} {media} {today()} {slot()}')
+    if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'],'a').write('posted=yes\n')
     print('Posted to Instagram')
     try: where = call(f'{base}/{media}?fields=permalink',label='Link')['permalink']
     except SystemExit: where = f'https://www.instagram.com/{CHANNEL}/'
