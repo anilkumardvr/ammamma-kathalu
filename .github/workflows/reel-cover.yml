@@ -1,0 +1,18 @@
+# A weekend Reel that waits for its day gets its portrait cover from ammamma/art/<story>/99.jpg. By hand only.
+name: Reel cover
+on:
+  workflow_dispatch:
+    inputs:
+      story: { description: "Its id, e.g. weekend-2027-01-02", type: string, required: true }
+permissions: { contents: write }
+jobs:
+  cover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { STORY: "${{ inputs.story }}", REEL: "1", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m pip install -q --break-system-packages numpy scipy pyyaml; sudo apt-get update -q; sudo apt-get install -y -q ffmpeg fonts-noto-core
+      - run: |
+          mkdir -p "ak-work/$STORY"; python3 ammamma/make.py reelcover
+          gh release upload "reel-$STORY" reel/cover.jpg --clobber --repo "$GITHUB_REPOSITORY"

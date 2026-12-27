@@ -304,7 +304,7 @@ def wrap(title):
         [()] + [(i,) for i in range(1, len(w))] + [(i, j) for i in range(1, len(w)) for j in range(i + 1, len(w))]
     ):
         lines = [' '.join(w[x:y]) for x, y in zip((0,) + cuts, cuts + (len(w),))]
-        if len(lines) > 1 and max(map(len, best)) <= 11:
+        if len(best) > 1 and len(lines) > len(best) and max(map(len, best)) <= 11:
             break
         if max(map(len, lines)) < max(map(len, best)):
             best = lines
@@ -378,8 +378,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def reel_cover():
     """reel/cover.jpg: the story's own portrait picture with the title, like every daily Reel (the owner's wish of 2026-12-27).
     A story without one gets the YouTube thumbnail in the vertical frame"""
-    tall = Path('ak-art') / STORY / f'{chatgpt.TALL}.png'
-    if tall.is_file():
+    own = (A / 'art' / STORY / f'{chatgpt.TALL}.jpg', Path('ak-art') / STORY / f'{chatgpt.TALL}.png')
+    tall = next((f for f in own if f.is_file()), None)
+    if tall:
         size = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
         ff('-i', tall, '-vf', size, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', WORK / 'tall.rgb')
         return portrait(WORK / 'tall.rgb', story['thumb'])
@@ -1234,4 +1235,5 @@ if __name__ == '__main__':
         'render': render,
         'preview': lambda: render(True),
         'verify': verify,
+        'reelcover': reel_cover,
     }[sys.argv[1]]()
