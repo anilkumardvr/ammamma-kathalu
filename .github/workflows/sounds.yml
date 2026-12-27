@@ -1,0 +1,20 @@
+# Makes a few sounds with ElevenLabs, for example for the channel intro. Started by hand only. They go to the branch sounds.
+name: Make sounds
+on:
+  workflow_dispatch:
+    inputs:
+      sounds: { description: 'JSON list: [["name", "sound" or "music", seconds, "what is heard"]]', type: string, required: true }
+permissions: { contents: write }
+concurrency: { group: ammamma-sounds, cancel-in-progress: false }
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", SOUNDS: "${{ inputs.sounds }}" }
+        run: python3 ammamma/make_sounds.py
+      - run: |
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan sounds; git rm -rfq --cached .; git add -f sounds; git commit -qm "Sounds"; git push -qf origin sounds
