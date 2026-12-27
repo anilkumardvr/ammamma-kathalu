@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import chatgpt
+import ending
 import intro
 import numpy as np
 import providers
@@ -902,9 +903,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     mark, x, y = (
         (320, 36, 30) if REEL else (190, 40, 30) if WIDE else (250, 28, 168)
     )  # the channel logo at the top left, below the apps' top bar
+    # follow, share and subscribe while she says goodbye: beside the logo, in a widescreen video at the top in the middle
+    row = (194, 470) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (330, 190)
+    begin = max((cta_at or TOTAL - 75) / 30 + 0.3, TOTAL / 30 - 7)
+    shown = ending.buttons(A / 'brand', 'marked', 'end', begin, *row)
     args += [
         '-vf',
-        f'movie={A}/brand/watermark.png,scale={mark}:-1,format=rgba,colorchannelmixer=aa=0.6[logo];[in]eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5[pic];[pic][logo]overlay={x}:{y},{STAND + "," if REEL else ""}ass={WORK}/titles.ass:fontsdir={A}/fonts{"" if LONG and not WIDE else ",fade=in:d=0.35"},fade=out:st={TOTAL / 30 - 0.6}:d=0.6',
+        f'movie={A}/brand/watermark.png,scale={mark}:-1,format=rgba,colorchannelmixer=aa=0.6[logo];[in]eq=contrast=1.05:saturation=1.08,colorbalance=rh=0.03:gh=0.015:bs=0.03,vignette=PI/5[pic];[pic][logo]overlay={x}:{y}{"," + STAND if REEL else ""}[marked];{shown}[end]ass={WORK}/titles.ass:fontsdir={A}/fonts{"" if LONG and not WIDE else ",fade=in:d=0.35"},fade=out:st={TOTAL / 30 - 0.6}:d=0.6',
         '-c:v',
         'libx264',
         '-preset',

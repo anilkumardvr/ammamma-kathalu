@@ -13,14 +13,14 @@ ask: "అయితే మన ఛానల్‌ని ఇప్పుడే స�
 # Ammamma's talking clips (ammamma/talking/) at the start and the end of every story: on or off.
 talking: 'on'
 # After the big weekend story on YouTube.
-weekend_cta: "ప్రతి వారం ఒక పెద్ద కథ చెబుతాను. మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకోండి బంగారాలూ!"
+weekend_cta: "కథ నచ్చిందా? అయితే ఫాలో చేయండి, షేర్ చేయండి, సబ్‌స్క్రైబ్ చేయండి! ప్రతి వారం ఒక పెద్ద కథ చెబుతాను."
 # The vertical first half for Instagram ends with the line "reel" (no Reel is made while that line is missing).
 reel: "తర్వాత ఏమైందో తెలుసుకోవాలా బంగారాలూ? పూర్తి కథ కోసం, మన యూట్యూబ్ ఛానల్ అమ్మమ్మ కథలు సబ్‌స్క్రైబ్ చేసుకుని, అందులో చూడండి! యూట్యూబ్ లింక్ మన బయోలో ఉంది. ప్రతి వారం ఒక పెద్ద కథ చెప్తాను."
 reel_foot: "పూర్తి కథ మన YouTube ఛానల్‌లో"
 # Weekend stories with `audience: everyone` (the owner's wish of 2026-12-27): made for all ages, so nobody is spoken to as a child.
 everyone:
   opening: "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?"
-  weekend_cta: "ప్రతి వారం ఒక పెద్ద కథ చెబుతాను. మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకోండి!"
+  weekend_cta: "కథ నచ్చిందా? అయితే ఫాలో చేయండి, షేర్ చేయండి, సబ్‌స్క్రైబ్ చేయండి! ప్రతి వారం ఒక పెద్ద కథ చెబుతాను."
   reel: "తర్వాత ఏమైందో తెలుసుకోవాలా? పూర్తి కథ కోసం, మన యూట్యూబ్ ఛానల్ అమ్మమ్మ కథలు సబ్‌స్క్రైబ్ చేసుకుని, అందులో చూడండి! యూట్యూబ్ లింక్ మన బయోలో ఉంది. ప్రతి వారం ఒక పెద్ద కథ చెప్తాను."
 # Spoken instead of the goodbye when a long tale goes on in the next video (the same evening or the next morning).
 continued:
