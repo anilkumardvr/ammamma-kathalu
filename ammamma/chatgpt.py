@@ -8,6 +8,7 @@ from pathlib import Path
 
 HOME = Path(os.getenv('CODEX_HOME') or Path.home()/'.codex')
 TYPES = {'.png','.jpg','.jpeg','.webp'}
+TOGETHER = False                                            # draw.py: several at once, so a picture is found by its Codex session
 
 def pictures():
     return {f for f in (HOME/'generated_images').rglob('*') if f.suffix.lower() in TYPES and f.stat().st_size>20000}
@@ -35,6 +36,10 @@ def ask(prompt, dest, refs=()):
         except FileNotFoundError:
             sys.exit('Codex is not installed')
         new = sorted(pictures()-before,key=lambda f:f.stat().st_mtime)
+        if TOGETHER and new:
+            who = re.search(r'session id:\s*([0-9a-f-]{8,})',text); mine = [f for f in new if who and who[1] in f.as_posix()]
+            if not mine and r.returncode==0 and not re.search('limit|error|40[13]',text): raise LookupError(dest.stem)
+            new = mine
         if new:
             dest.write_bytes(new[-1].read_bytes())
             return
