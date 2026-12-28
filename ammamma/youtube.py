@@ -140,7 +140,7 @@ def due(rels, day):
     days = {day, (datetime.date.fromisoformat(day) - datetime.timedelta(days=1)).isoformat()}
     out = []
     for r in rels:
-        m = re.search(rf'^{ig.POSTED} \d+ (\S+) (am|pm)$', r['body'] or '', re.M)
+        m = re.search(rf'^{ig.POSTED} \d+ (\S+) (am|pm|late)$', r['body'] or '', re.M)
         if m and m[1] in days and m[1] >= SINCE and not entry(r):
             out.append(r['tag_name'])
     return out

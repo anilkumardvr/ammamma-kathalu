@@ -4,10 +4,10 @@
   python ammamma/publish.py try TAG       let Instagram fetch and check it, without posting
   python ammamma/publish.py repost TAG    post again after the owner deleted the first reel
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
-  python ammamma/publish.py due [last]    post the next video in line, one a day at 6:30 pm India time
+  python ammamma/publish.py due [last]    post the next video in line, two a day at 6:30 pm and 9 pm India time
                                           (one more on the days in ammamma/extra_posts.txt)
   python ammamma/publish.py review TAG    the quality gate did not approve it: hold it and tell the owner
-  python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (the next two days; more on an extra day)
+  python ammamma/publish.py needed        exit 0 while fewer than four finished videos wait (the next two days; more on an extra day)
   python ammamma/publish.py problem TEXT  tell the owner that something failed
 
 State lives in this repository's private releases, so automation makes no commits.
@@ -52,10 +52,10 @@ def today():
 
 
 def slot():
-    """'pm' from 6:15 pm (India), else None: one video a day (the owner's wish of 2026-12-27). A missed day is not made up for."""
+    """'pm' from 6:15 pm and 'late' from 8:50 pm (India), else None: two videos a day (the owner's wish of 2026-12-28)"""
     t = india()
     m = t.hour * 60 + t.minute
-    return 'pm' if m >= 18 * 60 + 15 else None
+    return 'late' if m >= 20 * 60 + 50 else 'pm' if m >= 18 * 60 + 15 else None
 
 
 def releases():
@@ -163,7 +163,7 @@ def ready(tag):
     n = tell(
         f'🎬 Ready: {title}',
         f'the next story is ready.\n\n**{title}**\n\n▶️ Watch it and see the thumbnail: https://github.com/{repo}/releases/tag/{tag}\n\n'
-        'It goes to Instagram by itself at the next posting time (**6:30 pm India time**, one video a day). To stop it, close this issue before then.',
+        'It goes to Instagram by itself at the next posting time (**6:30 pm or 9 pm India time**, two videos a day). To stop it, close this issue before then.',
     )
     body = json.loads(gh('release', 'view', tag, '--repo', repo, '--json', 'body'))['body']
     gh('release', 'edit', tag, '--repo', repo, '--notes', f'{body}\nnotice: #{n}\n\n{READY}')
@@ -367,8 +367,8 @@ if __name__ == '__main__':
             due(rest == ['last'] and i == 0)  # an extra day: two stories, one right after the other
     elif what == 'needed':
         rels = releases()
-        if len(in_line(rels)) >= 2 * (1 + extra_today()):
-            sys.exit('The next two videos are already waiting')
+        if len(in_line(rels)) >= 4 * (1 + extra_today()):
+            sys.exit('The next four videos are already waiting')
         if (
             sum(state(r['body']) == 'review' for r in rels) >= 3
         ):  # cost control: no more paid voices until the owner has looked

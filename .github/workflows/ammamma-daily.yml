@@ -2,13 +2,14 @@
 # long tale, in 2 to 4 parts, and adds the ids to ammamma/waiting.txt. When a story is already waiting it writes nothing.
 # Step 2: "Ammamma Kathalu render" starts by itself: ChatGPT pictures, voice, video, thumbnail, and a notice to the owner.
 # Step 3: "Ammamma Kathalu peak-hour post" puts it on Instagram. Both stories of the day are made in the night (India time):
-# starts at 12:57 am and 1:27 am, both ready by about 2 am, posted one a day at 6:30 pm.
+# starts at 12:57 am and 1:27 am, both ready by about 2 am, posted two a day at 6:30 pm and 9 pm.
 # timer/worker.js (Cloudflare) starts steps 1 and 3 on time; GitHub's own schedule is the backup, often hours late.
-# They do nothing when two finished videos are already waiting.
+# They do nothing when four finished videos are already waiting.
 name: Ammamma Kathalu daily story
 on:
   schedule:
     - cron: "17 21 * * *"        # 2:47 am India
+    - cron: "29 1 * * *"         # 6:59 am India: the second one
   workflow_call:             # ammamma-tomorrow.yml: written early
   workflow_dispatch:
     inputs:
@@ -17,7 +18,7 @@ on:
         required: false
         default: ""
       source:
-        description: "Leave on manual (timer = started by the exact-time timer: only while fewer than two finished videos wait)"
+        description: "Leave on manual (timer = started by the exact-time timer: only while fewer than four finished videos wait)"
         type: choice
         default: manual
         options: [manual, timer]

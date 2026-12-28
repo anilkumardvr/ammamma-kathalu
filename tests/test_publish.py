@@ -209,7 +209,7 @@ class Daily(unittest.TestCase):
         self.clock.start()
         self.addCleanup(self.clock.stop)
 
-    def test_one_a_day_in_the_evening(self):
+    def test_two_a_day_in_the_evening(self):
         f = Fake([(f'ammamma-{x}-1', p.READY) for x in 'abcd'])
         n = lambda: f.log.count('Publish')
         for clock, want in (
@@ -219,21 +219,24 @@ class Daily(unittest.TestCase):
             (at(11), 0),
             (at(18, 10), 0),
             (at(18, 27), 1),
-            (at(23, 50), 1),
-            (at(0, 30, 6), 1),
-            (at(7, 57, 6), 1),
+            (at(20, 40), 1),
+            (at(20, 57), 2),
+            (at(23, 50), 2),
+            (at(0, 30, 6), 2),
+            (at(7, 57, 6), 2),
+            (at(18, 27, 6), 3),
         ):
             with clock:
                 f.run(p.due, True)
                 self.assertEqual(n(), want)
         self.assertNotIn('⚠️', str(f.log))
 
-    def test_two_videos_are_kept_ready(self):
+    def test_four_videos_are_kept_ready(self):
         import runpy
         import subprocess
 
         def needed(n):
-            rels = [dict(tag_name=f'ammamma-{x}-1', body=p.READY, created_at=x) for x in 'abc'[:n]]
+            rels = [dict(tag_name=f'ammamma-{x}-1', body=p.READY, created_at=x) for x in 'abcde'[:n]]
             with (
                 mock.patch.object(Path, 'exists', lambda f: False),
                 mock.patch.dict(os.environ, GITHUB_REPOSITORY='o/r'),
@@ -246,7 +249,7 @@ class Daily(unittest.TestCase):
                 except SystemExit:
                     return False
 
-        self.assertEqual([needed(n) for n in range(4)], [True, True, False, False])
+        self.assertEqual([needed(n) for n in range(6)], [True, True, True, True, False, False])
 
     def test_ready_then_one_a_time_in_order(self):
         f = Fake([(A, 'n'), (B, 'n')])
