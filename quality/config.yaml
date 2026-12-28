@@ -120,7 +120,7 @@ quality:
   reused_pictures: 4            # so many pictures of one earlier video, and it counts as reused
 costs:                          # estimates for the report, not a bill
   credits_per_character: 1
-  credits_per_sound: 200
+  credits_per_sound: 44            # measured on 2026-12-28 in Meeku Telusa
   credits_per_music_minute: 900
   credits_per_minute_heard: 330   # speech to text
   fixed_characters: 0           # the fixed opening and goodbye are kept recordings
