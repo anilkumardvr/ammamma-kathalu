@@ -25,7 +25,7 @@ jobs:
               data=first(path,body,label,*a,**k); key=hashlib.sha256(json.dumps([path,body],sort_keys=True).encode()).hexdigest()[:24]
               (out/f'{key}.json').write_bytes(data); (out/f'{key}.mp3').write_bytes(base64.b64decode(json.loads(data)['audio_base64'])); return data
           providers.eleven=eleven
-          for line in ("రండి, కూర్చోండి! ఈ రోజు ఒక మంచి కథ వింటారా?", "జీవితంలో ఎలాంటి అడ్డంకులు వచ్చినా భయపడకండి, ధైర్యంగా ముందుకు వెళ్లండి! కథ నచ్చిందా? అయితే మీ ఇంట్లో వాళ్లకి షేర్ చేయండి, మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి కథలో మళ్లీ కలుద్దాం!"): providers.narrate(line)
+          providers.narrate("రండి, కూర్చోండి! ఈ రోజు ఒక మంచి కథ వింటారా? అయితే మన ఛానల్‌ని ఇప్పుడే సబ్‌స్క్రైబ్ చేసుకోండి!")
           PY
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git checkout -q --orphan casting; git rm -rfq --cached .; git add -f newvoice; git commit -qm "Ammamma's new opening and goodbye"; git push -qf origin casting
