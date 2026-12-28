@@ -7,6 +7,7 @@ import subprocess as sp
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import chatgpt
 import ending
 import intro
@@ -14,6 +15,8 @@ import numpy as np
 import providers
 import yaml
 from scipy.io import wavfile
+
+from quality import audio, config
 
 A = Path('ammamma')
 OUT = Path('out')
@@ -464,11 +467,14 @@ for w in [v for v in sounds.values()] + [v[1] for v in MORE.values()] if isinsta
 
 
 def sound(what):
-    return (
-        providers.decode((A / 'sounds' / f'{what.lower().removeprefix("lib ").replace(" ", "-")}.mp3').read_bytes())
-        if what in SCARES or what in LIBRARY
-        else providers.sound(what)
-    )
+    return library(what) if what in SCARES or what in LIBRARY else providers.sound(what)
+
+
+def library(what, kind='sound effect'):
+    """one of the owner's starred ElevenLabs sounds: ammamma/sounds/"""
+    f = A / 'sounds' / f'{what.lower().removeprefix("lib ").replace(" ", "-")}.mp3'
+    audio.used(f, kind, library=True)
+    return providers.decode(f.read_bytes())
 
 
 def pause(speech, n, quick):
@@ -485,6 +491,8 @@ def voice():
     providers.MOOD, providers.TELLER = (
         (brand.get('weekend_mood') or '', brand.get('weekend_teller') or {}) if WIDE else ('', {})
     )
+    if WIDE:
+        os.environ.setdefault('AUDIO_CREDITS', str(config.settings()['audio']['most_credits_wide']))
     parts = [shot[0] for shot in shots] + [CTA]
     if ASK:
         parts.insert(1, ASK)
@@ -546,18 +554,21 @@ def voice():
     (data / 'lines.json').write_text(json.dumps(dict(duration=len(y) / sr, lines=lines)))
     for old in data.glob('*.npy'):
         old.unlink()
-    theme = providers.music(brand['weekend_music'] if WIDE and brand.get('weekend_music') else brand['music'])
-    if theme is not None:
-        np.save(data / 'theme.npy', theme)
-    print('Music: composed theme' if theme is not None else 'Music: built-in score')
+    lead = brand['weekend_music'] if WIDE and brand.get('weekend_music') else brand['music']
+    theme = providers.music(
+        ' '.join(lead.split())
+        + f' The mood of this piece: {audio.music_of(story, STORY, WIDE)}. An original instrumental composition.',
+        50 if WIDE else config.settings()['audio']['music_seconds'],
+        STORY,
+    )
+    np.save(data / 'theme.npy', theme)
+    for name in sorted({NIGHT.get(x[2], NIGHT['']) for x in shots}):
+        np.save(data / f'{name}.npy', library(name, 'ambience'))
     for k, what in sounds.items():
-        x = sound(what)
-        if x is not None:
-            np.save(data / f'sound{k}.npy', x)
+        np.save(data / f'sound{k}.npy', sound(what))
     for k, (_, what) in MORE.items():
-        x = sound(what)
-        if x is not None:
-            np.save(data / f'sound{k}b.npy', x)
+        np.save(data / f'sound{k}b.npy', sound(what))
+    audio.save(OUT, STORY)
 
 
 def level(x, rms):
@@ -634,11 +645,23 @@ def bed(cuts, preview=False):
     y = (score(cuts) if composed is None else composed) + ambience(cuts) * (1 if composed is None else 0.6)
     if WIDE:
         y *= 0.4  # a ghost story is told quietly: her voice always stands in front (the owner's wish)
+    y *= 1 if preview else in_front(y, 'music_below', 'music')
     fx = None if preview else effects(cuts)
+    if fx is not None:
+        fx *= in_front(fx, 'effects_below', 'sound effects')
     if fx is not None and not WIDE:
         y += fx
     for name, x in (('bed', y), ('sfx', fx if fx is not None else y * 0)):
         wavfile.write(WORK / f'{name}.wav', 44100, (32767 * np.clip(x, -0.99, 0.99)).astype(np.int16))
+
+
+def in_front(x, key, name):
+    """turns music and effects down by itself when they would come too close to the voice"""
+    sr, talk = wavfile.read(WORK / 'data/narration.wav')
+    k = audio.balance(talk / 32768, x, sr, config.settings()['audio'][key])
+    if k < 0.99:
+        print(f'{name} turned down to {k:.0%}, so that the voice stays in front')
+    return k
 
 
 def blend(speed, first):
@@ -772,37 +795,47 @@ def score(cuts):
     return y
 
 
-def ambience(cuts):
-    """natural night sounds under the music: rain on rain shots, soft wind on mist shots, crickets elsewhere,
-    crossfaded at the shot cuts. Synthesised here, so nothing is downloaded or licensed."""
-    from scipy.signal import butter, sosfilt
+NIGHT = {
+    'rain': 'rain',
+    'mist': 'night-wind',
+    '': 'crickets',
+}  # effect of a shot -> what is heard, very softly, behind it
 
+
+def ambience(cuts):
+    """soft sounds of the place under the music, crossfaded at the cuts: rain, wind or crickets, all from ElevenLabs"""
     sr = 44100
     n = TOTAL // 30 * sr
-    rng = np.random.default_rng(story['seed'])
-    white = rng.standard_normal(n)
-    rain = sosfilt(butter(2, [400, 7000], 'band', fs=sr, output='sos'), white)
-    rain += 0.6 * sosfilt(butter(2, 1800, 'high', fs=sr, output='sos'), white * (rng.random(n) > 0.9985) * 8)  # drops
-    rain /= np.max(np.abs(rain))
-    wind = sosfilt(butter(2, [120, 700], 'band', fs=sr, output='sos'), white)
-    wind *= 0.6 + 0.4 * np.sin(2 * np.pi * np.arange(n) / sr * 0.13)
-    wind /= np.max(np.abs(wind))
-    t = np.arange(n) / sr
-    chirp = np.sin(2 * np.pi * 4700 * t) * (np.sin(2 * np.pi * 28 * t) > 0.2) * ((t * 1.7) % 1 < 0.18)  # cricket trills
-    chirp += 0.5 * np.sin(2 * np.pi * 5300 * t) * (np.sin(2 * np.pi * 31 * t) > 0.3) * (((t + 0.47) * 1.3) % 1 < 0.12)
-    beds = {'rain': (rain, 0.24), 'mist': (wind, 0.12)}
     y = np.zeros(n)
-    ramp = int(0.4 * sr)
+    beds, ramp = {}, int(0.4 * sr)
+    for name, rms in (('rain', 0.05), ('night-wind', 0.022), ('crickets', 0.008)):
+        f = WORK / f'data/{name}.npy'
+        if f.exists():
+            beds[name] = looped(level(np.load(f).astype(np.float64), rms), n, sr)
     for i, (_, _, effect) in enumerate(shots):
+        src = beds.get(NIGHT.get(effect, NIGHT['']))
+        if src is None:  # a silent preview
+            continue
         a, b = int(cuts[i] / 30 * sr), int(cuts[i + 1] / 30 * sr)
-        src, gain = beds.get(effect, (chirp, 0.035))
         a0, b0 = max(0, a - ramp // 2), min(n, b + ramp // 2)
         env = np.ones(b0 - a0)
         r = min(ramp, len(env) // 2)
         env[:r] = np.linspace(0, 1, r)
         env[-r:] = np.linspace(1, 0, r)
-        y[a0:b0] += gain * src[a0:b0] * env
+        y[a0:b0] += src[a0:b0] * env
     y[-sr * 2 :] *= np.linspace(1, 0, sr * 2)
+    return y
+
+
+def looped(x, n, fade):
+    """a recording again and again, softly joined"""
+    y, x = np.zeros(n), x.copy()
+    fade = min(fade, len(x) // 3)
+    x[: fade // 3] *= np.linspace(0, 1, fade // 3)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    for a in range(0, n, max(1, len(x) - fade)):
+        b = min(n, a + len(x))
+        y[a:b] += x[: b - a]
     return y
 
 
@@ -1013,6 +1046,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         more = intro.SECONDS
     elif BEFORE and WIDE and not REEL:
         more = intro.before(OUT / 'short.mp4', BEFORE)
+    if not preview:
+        raw = json.loads((WORK / 'data/lines.json').read_text())['lines']
+        said = [x[0] for x in shots] + [CTA]
+        if ASK:
+            said.insert(1, ASK)
+        (OUT / 'timing.json').write_text(
+            json.dumps(
+                dict(  # seconds; the logo intro comes on top from intro_at on. Read by quality/media.py
+                    text=[plain(x) for x in said],
+                    lines=[[x['start'] / speed, x['end'] / speed] for x in raw],
+                    words=[x['words'] and [[a / speed, b / speed] for a, b in x['words']] for x in raw],
+                    cuts=[c / 30 for c in cuts],
+                    intro_at=cuts[1] / 30,
+                    intro=more if INTRO else 0,
+                    before=0 if INTRO else more,
+                ),
+                ensure_ascii=False,
+            ),
+            encoding='utf-8',
+        )
     meta = dict(
         channel=brand['name'],
         title=story['title'],

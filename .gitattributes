@@ -1,3 +1,5 @@
 # two runs may add and remove stories at the same moment: keep both sides (a finished story is skipped anyway)
 ammamma/waiting.txt merge=union
 ammamma/done.txt merge=union
+# two runs may add lines at the same moment: keep both (python -m quality sync tidies doubles)
+history/*.jsonl merge=union

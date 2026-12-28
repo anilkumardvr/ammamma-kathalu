@@ -62,3 +62,8 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
   (with the lamp, lantern or object that belongs to it just below the chin) filling the **upper half**, the place of the story dark and small behind it; the **lower half calm and empty**
   (clothes or mist fading into dark): the title is printed there. No text.
 - **`cover`:** the most exciting picture of the story with its subject big on the **right half**, the **left half dark and calm** for the words.
+
+## New every time
+Read `out/writer-brief.md` first, choose one of its free ways of telling and write its name into `telling:`. `python -m quality script <id>` rejects a story that is too close to an earlier one.
+Legend, belief and known history are kept apart in the words themselves ("ఊళ్లో చెప్పుకునేది", "రికార్డుల్లో ఉన్నది").
+Write `music:` as well: the mood of this story's own music in one plain English sentence (rules in CLAUDE.md, "Music").

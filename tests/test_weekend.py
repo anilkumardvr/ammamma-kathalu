@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess as sp
@@ -45,6 +46,21 @@ class Week(unittest.TestCase):
         self.assertEqual(w.step()[1], 'none')
         self.at('2030-01-10T15:30:00Z')
         self.assertEqual(w.step(), ('weekend-2030-01-12', 'write'))
+
+    def test_a_held_story_waits_and_the_next_one_goes_on(self):
+        s, line = 'weekend-2029-12-30', lambda n, **k: (Path('history') / f'{n}.jsonl').write_text(json.dumps(k) + '\n')
+        f = w.STORIES / f'{s}.yaml'
+        f.write_text('topic: a\nshots: []\n')
+        Path('history').mkdir()
+        self.assertFalse(w.refused(s))
+        line('manual_review', story=s, at='2030-01-01T00:00:00Z', file=hashlib.sha256(f.read_bytes()).hexdigest())
+        self.assertTrue(w.refused(s))
+        self.assertEqual(w.step(), ('weekend-2030-01-05', 'write'))
+        line('approvals', story=s, at='2030-01-02T00:00:00Z')
+        self.assertFalse(w.refused(s))
+        line('approvals', story=s, at='2029-01-02T00:00:00Z')
+        f.write_text('topic: a, corrected\nshots: []\n')
+        self.assertFalse(w.refused(s))
 
     def test_upload_is_booked_for_sunday_made_for_kids_then_live(self):
         s = 'weekend-2030-01-06'

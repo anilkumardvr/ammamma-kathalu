@@ -6,6 +6,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -14,7 +15,11 @@ from urllib.parse import quote
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from quality import audio
+
 SR = 44100
+HEADERS = {}  # of the last answer of ElevenLabs: what it cost and its id
 
 
 def setting(key):
@@ -37,6 +42,8 @@ def post(url, headers, body, label, attempts=1):
         try:
             with urllib.request.urlopen(req, timeout=150) as reply:
                 data = reply.read()
+                HEADERS.clear()
+                HEADERS.update(reply.headers.items())
                 cost = reply.headers.get('character-cost')
                 if cost:
                     print(f'{label}: {cost} credits', flush=True)
@@ -156,19 +163,25 @@ def cloudflare(prompt, seed):
 CACHE = Path('ak-audio')
 
 
-def eleven(path, body, label):
-    """One ElevenLabs request. Replies are kept in ak-audio, so a rerun never pays twice for the same sound."""
-    key = hashlib.sha256(json.dumps([path, body], sort_keys=True).encode()).hexdigest()[:24]
+def eleven(path, body, label, kind='narration', own=''):
+    """One ElevenLabs request. Replies are kept in ak-audio, so a rerun never pays twice for the same sound.
+    own: the story whose own piece this is, so that no two stories ever share one"""
+    key = hashlib.sha256(json.dumps([path, body] + [own] * bool(own), sort_keys=True).encode()).hexdigest()[:24]
     kept = CACHE / key
     fixed = Path(__file__).parent / 'voice' / f'{key}.json'  # the recordings that Ammamma's talking clips belong to
     if fixed.is_file():
+        audio.used(fixed, 'fixed line', library=True)
         return fixed.read_bytes()
-    if kept.is_file():
-        return kept.read_bytes()
-    data = post(f'https://api.elevenlabs.io/v1/{path}', {'xi-api-key': setting('ELEVENLABS_API_KEY')}, body, label, 2)
-    CACHE.mkdir(exist_ok=True)
-    kept.write_bytes(data)
-    return data
+    if not kept.is_file():
+        audio.before(path, body)
+        data = post(
+            f'https://api.elevenlabs.io/v1/{path}', {'xi-api-key': setting('ELEVENLABS_API_KEY')}, body, label, 2
+        )
+        CACHE.mkdir(exist_ok=True)
+        kept.write_bytes(data)
+        audio.paid(kept, path, body, HEADERS)
+    audio.used(kept, kind, body=body)
+    return kept.read_bytes()
 
 
 def decode(audio, channels=1):
@@ -341,20 +354,32 @@ def speak(line, cast=None, seed=0):
     return x, [[min(end, max(0, a - first / SR)), min(end, max(0, b - first / SR))] for a, b in times]
 
 
-def extra(path, body, label):
-    """music or a sound effect: welcome, but never worth losing the video for"""
+def extra(path, body, label, kind, own=''):
+    """music or a sound effect. Without it there is no video: nothing else is ever put in its place"""
+    data = eleven(path, body, label, kind, own)
     try:
-        x = decode(eleven(path, body, label))
-        return x if len(x) > SR // 4 and np.isfinite(x).all() and np.max(np.abs(x)) > 0.01 else None
-    except (SystemExit, subprocess.CalledProcessError) as err:
-        print(f'::warning::{label} skipped: {err}', flush=True)
+        x = decode(data)
+        if len(x) > SR // 4 and np.isfinite(x).all() and np.max(np.abs(x)) > 0.01:
+            return x
+    except subprocess.CalledProcessError:
+        pass
+    key = hashlib.sha256(json.dumps([path, body] + [own] * bool(own), sort_keys=True).encode()).hexdigest()[:24]
+    (CACHE / key).unlink(missing_ok=True)
+    raise SystemExit(f'{label} from ElevenLabs is unusable: the next start asks again')
 
 
-def music(prompt):
+def music(prompt, seconds=50, own=''):
     return extra(
         'music',
-        {'prompt': prompt, 'music_length_ms': 50000, 'model_id': 'music_v2_5', 'force_instrumental': True},
+        {
+            'prompt': prompt,
+            'music_length_ms': seconds * 1000,
+            'model_id': 'music_v2_5',
+            'force_instrumental': True,
+        },
         'Music',
+        'music',
+        own,
     )
 
 
@@ -368,6 +393,7 @@ def sound(prompt):
             'model_id': 'eleven_text_to_sound_v3',
         },
         'Sound effect',
+        'sound effect',
     )
 
 

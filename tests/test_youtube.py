@@ -48,7 +48,7 @@ def failed(code):
 class YouTube(unittest.TestCase):
     def setUp(self):
         T.ups, T.ends, T.up_error, T.end_error, T.missing = [], [], None, None, []
-        self.told = []
+        self.told, self.held = [], ()
         self.rels = [rel(1, '2030-01-03 pm'), rel(2, f'{DAY} am'), rel(3, f'{DAY} pm')]
 
         def mark(tag, line):
@@ -61,6 +61,7 @@ class YouTube(unittest.TestCase):
             mock.patch.object(yt_api, 'YouTube', Fake),
             mock.patch.object(y.ig, 'releases', lambda: self.rels),
             mock.patch.object(y.ig, 'today', lambda: DAY),
+            mock.patch.object(y.ig, 'approved', lambda tag: (tag not in self.held, 'because')),
             mock.patch.object(y.ig, 'tell', lambda *a: self.told.append(a) or 5),
             mock.patch.object(y.ig, 'gh', lambda *a: ''),
             mock.patch.dict(os.environ, GITHUB_REPOSITORY='o/r', YOUTUBE_SIGNIN='{}'),
@@ -74,6 +75,11 @@ class YouTube(unittest.TestCase):
         self.assertEqual(T.ups, [('ammamma-s2-2', True), ('ammamma-s3-3', True)])
         self.assertEqual(len(self.told), 2)
         self.assertIn('youtube: posted https://youtube.com/shorts/V', self.rels[2]['body'])
+
+    def test_a_held_video_is_not_uploaded(self):
+        self.held = ('ammamma-s2-2',)
+        y.main('post', 0)
+        self.assertEqual(T.ups, [('ammamma-s3-3', True)])
 
     def test_stories_from_before_are_left_alone(self):
         self.rels = [rel(1, '2026-12-25 pm')]

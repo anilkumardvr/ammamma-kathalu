@@ -33,9 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v6
-        with: { ref: main }          # the newest queue, also when this run had to wait
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { ref: main, persist-credentials: false }          # the newest queue, also when this run had to wait. Claude gets no Git key
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Install renderer
@@ -61,9 +61,13 @@ jobs:
         run: |
           if { [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$SOURCE" = timer ]; } && ! python ammamma/publish.py needed; then echo "id=" >> "$GITHUB_OUTPUT"; exit 0; fi
           python ammamma/plan.py pick $IN_ID | tee -a "$GITHUB_OUTPUT"
+      - name: What the writer should know about the earlier ones
+        if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: python -m quality brief "$STORY"
       - name: Claude writes the story
         if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -72,8 +76,28 @@ jobs:
             id: ${{ steps.pick.outputs.id }}
             kind: ${{ steps.pick.outputs.kind }}
             hint: ${{ steps.pick.outputs.hint }}
+            Read out/writer-brief.md too: choose one of its ways of telling and write its name into the field `telling:`.
           claude_args: |
             --max-turns 100
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Only the story may have changed, and is it a new one?
+        id: new
+        if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
+        env: { STORY: "${{ steps.pick.outputs.id }}" }
+        run: |
+          python -m quality guard "$STORY"
+          python -m quality script "$STORY" && echo "ok=yes" >> "$GITHUB_OUTPUT" || echo "ok=no" >> "$GITHUB_OUTPUT"
+      - name: Claude writes another one, once, when it was too close to an earlier one
+        if: (steps.pick.outputs.id && steps.pick.outputs.exists != 'true') && steps.new.outputs.ok == 'no'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            The story file below was not accepted. Read out/rewrite.md for the reasons and out/writer-brief.md, then write the file again by the rules in CLAUDE.md: a really new one.
+            Story file: ammamma/stories/${{ steps.pick.outputs.id }}.yaml
+          claude_args: |
+            --max-turns 80
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Keep the checked first version
         if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
@@ -82,7 +106,7 @@ jobs:
       - name: A second reader checks that the story makes sense
         if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
         continue-on-error: true          # the checked first version is used when this fails
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -96,11 +120,15 @@ jobs:
         if: steps.pick.outputs.id && steps.pick.outputs.exists != 'true'
         env: { STORY: "${{ steps.pick.outputs.id }}" }
         run: |
+          python -m quality guard "$STORY"
           python ammamma/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "ammamma/stories/$STORY.yaml"; }
       - name: Check the story, write the picture prompts, and queue it
         if: steps.pick.outputs.id
-        env: { ID: "${{ steps.pick.outputs.id }}" }
+        env: { ID: "${{ steps.pick.outputs.id }}", GH_TOKEN: "${{ github.token }}", NEW: "${{ steps.pick.outputs.exists != 'true' }}" }
         run: |
+          gh auth setup-git
+          [ "$NEW" != true ] || python -m quality script "$ID" || { echo "::error::the story is too close to an earlier one, also the second time"; exit 1; }
+          python -m quality sync
           IDS=$(python ammamma/plan.py files "$ID")
           for i in $IDS; do STORY="$i" python ammamma/make.py check; done
           touch ammamma/waiting.txt
@@ -110,7 +138,7 @@ jobs:
           done
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git add ammamma/stories ammamma/art ammamma/waiting.txt
+          git add ammamma/stories ammamma/art ammamma/waiting.txt history/registry.jsonl
           git commit -m "Story written: $ID" || true
           saved=""
           for i in 1 2 3; do git pull --rebase -q && git push -q && saved=yes && break; git rebase --abort 2>/dev/null || true; sleep 5; done

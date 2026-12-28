@@ -16,6 +16,24 @@ A Telugu storytelling channel that runs by itself: a grandmother tells children 
 At the weekend there are two long widescreen ghost stories as well (`weekend.yml`, rules in `WEEKEND.md`).
 Every step tells the owner in a GitHub notice; closing a "Ready" notice stops that post.
 
+## The quality gate
+
+No video goes out because it is its turn. It goes out because it was checked: [quality/README.md](quality/README.md) explains every check and setting.
+
+```
+timer → topic → brief for the writer → script → is it new? (one rewrite) → second reader checks story and Telugu → pictures → voice → music and sounds
+      → video → another Claude judges the finished video → gate: hard checks + 100 points → approved | waits for you | rejected
+      → Instagram and YouTube → history/ → numbers of the channel, which the next writer sees
+```
+
+| You get | What to do |
+|---|---|
+| 🎬 or "queued" | nothing; it goes out at its time |
+| 🟡 Not published, please look | watch it in the release named there. Good enough? Actions → **Quality: approve a video** → its name and why. Otherwise leave it: nothing happens |
+| a hard check failed (rights, labels, facts, copy, broken file) | it can't be approved by hand; correct the story and make it again |
+
+Try it without publishing anything: Actions → **Quality: dry run** (or `python -m quality dry-run <story> <video.mp4>`).
+
 ## Folders
 
 | Path | Content |
@@ -26,6 +44,8 @@ Every step tells the owner in a GitHub notice; closing a "Ready" notice stops th
 | `ammamma/publish.py`, `youtube.py`, `yt_api.py`, `weekend.py` | posting and notices |
 | `ammamma/stories/` | the stories; `tales.yml` ideas, `waiting.txt` next in line, `done.txt` finished |
 | `ammamma/brand.yaml`, `brand/`, `talking/`, `sounds/`, `fonts/` | the look and the fixed clips and sounds of the channel |
+| `quality/` | the gate before publishing: originality, rights, quality, labels, numbers |
+| `history/` | what the channel remembers: every story, held and approved videos, daily numbers |
 | `tests/` | `python -m unittest discover -s tests` |
 | `timer/worker.js` | Cloudflare timer that starts the posts on the minute |
 
@@ -52,8 +72,8 @@ All keys are in Settings → Secrets and variables → Actions. None is in the c
 |---|---|---|
 | `ELEVENLABS_API_KEY` | Secret | voices, sounds, music |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Secret | writing the stories |
-| `INSTAGRAM_TOKEN` | Secret | posting to Instagram |
-| `YOUTUBE_SIGNIN` | Secret | uploading to YouTube |
+| `INSTAGRAM_TOKEN` | Secret | posting to Instagram; with the permission `instagram_manage_insights` also its numbers |
+| `YOUTUBE_SIGNIN` | Secret | uploading to YouTube; with the permission `yt-analytics.readonly` also watch time |
 | `SECRETS_TOKEN` | Secret | key for this repository and its studio only (Actions, Contents, Secrets) |
 | `AMMAMMA_VOICE_ID` | Variable | the storyteller's voice |
 | `AMMAMMA_SCHEDULE` | Variable | `on` makes the daily stories |
@@ -66,6 +86,6 @@ All keys are in Settings → Secrets and variables → Actions. None is in the c
 Python 3.12, FFmpeg with libass, g++ with OpenMP and the Noto Sans Telugu fonts:
 
 ```sh
-pip install numpy scipy pyyaml
+pip install numpy scipy pyyaml pillow
 STORY=katha-10-the-mango-tree python ammamma/make.py check
 ```

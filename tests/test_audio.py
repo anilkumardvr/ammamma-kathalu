@@ -115,12 +115,13 @@ class Audio(unittest.TestCase):
         self.assertAlmostEqual(len(x) / p.SR, 3.2, 1)
         self.assertEqual(w, [[0, 1.6], [1.6, 3.2]])
 
-    def test_music_failure_is_not_fatal(self):
+    def test_without_its_music_there_is_no_video(self):
         def no(*a, **k):
             raise SystemExit('Music: HTTP 402')
 
         with mock.patch.object(p, 'post', no):
-            self.assertIsNone(p.music('x'))
+            with self.assertRaises(SystemExit):
+                p.music('x')
 
 
 if __name__ == '__main__':

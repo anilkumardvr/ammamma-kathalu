@@ -15,6 +15,7 @@ story (it is then in ammamma/stories/ as the model), nothing is written or made.
 """
 
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -83,6 +84,20 @@ def slot():
         day += dt.timedelta(days=1)
 
 
+def refused(story):
+    """held by the quality gate, not approved since, and the story file not corrected since: it is not made and paid for again and again"""
+    get = lambda n: (
+        [json.loads(x) for x in Path(f'history/{n}.jsonl').read_text(encoding='utf-8').splitlines() if x]
+        if Path(f'history/{n}.jsonl').is_file()
+        else []
+    )
+    held = max((x for x in get('manual_review') if x['story'] == story), key=lambda x: x['at'], default=None)
+    if not held or any(x['story'] == story and x['at'] > held['at'] for x in get('approvals')):
+        return False
+    f = STORIES / f'{story}.yaml'
+    return f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() == held.get('file')
+
+
 def step():
     done = {r[0]: r for r in rows()}
     have = sorted(f.stem for f in STORIES.glob('weekend-*.yaml'))
@@ -97,13 +112,15 @@ def step():
     held = lambda i: re.search(
         r'^hold: true', (STORIES / f'{i}.yaml').read_text(encoding='utf-8'), re.M
     )  # waits for the owner's yes
-    left = [i for i in have if i not in done]
+    left = [
+        i for i in have if i not in done and not refused(i)
+    ]  # a held one waits; the next one is not kept waiting by it
     if left and held(left[0]):
         return left[0], 'none'
     if left:
         return left[0], 'make'
     story = f'weekend-{slot().date()}'
-    if not have or slot() - now() > dt.timedelta(days=4):
+    if not have or story in have or slot() - now() > dt.timedelta(days=4):
         return story, 'none'  # no approved model yet, or this weekend has both stories
     return story, 'write'
 
@@ -242,6 +259,7 @@ def reel():
                 video_url=ig.link(repo, tag),
                 cover_url=ig.link(repo, tag, 'cover.jpg'),
                 share_to_feed='true',
+                is_ai_generated='true',
                 caption=Path('reel-post/caption.txt').read_text(encoding='utf-8'),
             ),
             label='Create',
