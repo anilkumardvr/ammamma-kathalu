@@ -34,7 +34,7 @@ story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 EVERYONE = story.get('audience') == 'everyone'
 if EVERYONE:
     brand.update({k: brand['everyone'][k] for k in ('weekend_cta', 'reel')})
-# FORMAT=youtube (voice, render): the copy of a daily story for YouTube. The logo, Ammamma alone with one short line, the tale, her goodbye;
+# FORMAT=youtube (voice, render): the copy of a daily story for YouTube. Ammamma alone with one short line, the logo, the tale, her goodbye;
 # nobody is spoken to as a child. Without it the video has the older form, which Instagram keeps (the owner's wishes of 2026-12-27).
 YOUTUBE = os.getenv('FORMAT') == 'youtube' and story.get('long') is True and story.get('wide') is not True
 if YOUTUBE:
@@ -105,7 +105,7 @@ LONGEST = 600 if WIDE else 176  # with the two seconds of the logo still under t
 SHORTEST = 158 if YOUTUBE else 160  # with the logo a daily story lasts at least 2:40 (the owner's wish of 2026-12-27)
 INTRO = (
     A / 'brand/intro.mp4'
-)  # the logo for two seconds, after her opening and before the tale; in the YouTube copy the very first thing (the owner's wishes of 2026-12-27)
+)  # the logo for two seconds, after her opening and before the tale (the owner's wish of 2026-12-28)
 if WIDE or not LONG or not INTRO.is_file():
     INTRO = None
 # before a long story: the opening with the swing, then the notice about jump scares (the owner's wishes of 2026-12-27)
@@ -1016,7 +1016,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             views[-1] = (*views[-1][:3], at, views[-1][4])
             views.append((N - 1, 'glow', at, TOTAL, bye))
         for v, (i, effect, begin, stop, moving) in enumerate(views):
-            cut = INTRO and v == 0 and not YOUTUBE  # a clean cut where the intro goes in
+            cut = INTRO and v == 0  # a clean cut where the intro goes in
             blend_in = 0 if v == len(views) - 1 or cut else X
             n = stop - begin + blend_in
             with (WORK / f'{i}.rgb').open('rb') as src:
@@ -1058,9 +1058,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if enc.returncode:
         sys.exit('Encoder failed')
     more = 0
-    if INTRO and YOUTUBE:
-        more = intro.before(OUT / 'short.mp4', [INTRO], fade=0.3)
-    elif INTRO:
+    if INTRO:
         intro.put(OUT / 'short.mp4', INTRO, cuts[1])
         more = intro.SECONDS
     elif BEFORE and WIDE and not REEL:
@@ -1078,8 +1076,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     words=[x['words'] and [[a / speed, b / speed] for a, b in x['words']] for x in raw],
                     cuts=[c / 30 for c in cuts],
                     intro_at=cuts[1] / 30,
-                    intro=more if INTRO and not YOUTUBE else 0,
-                    before=0 if INTRO and not YOUTUBE else more,
+                    intro=more if INTRO else 0,
+                    before=0 if INTRO else more,
                 ),
                 ensure_ascii=False,
             ),

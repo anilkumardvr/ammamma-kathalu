@@ -125,7 +125,7 @@ jobs:
           python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover
           python -m quality gate "$STORY" && echo "publish=yes" >> "$GITHUB_OUTPUT" || echo "publish=no" >> "$GITHUB_OUTPUT"
           python -m quality remember "$STORY"
-      # Instagram keeps the older form. YouTube gets its own copy: the logo, Ammamma alone, the tale (the owner's wishes of 2026-12-27).
+      # Instagram keeps the older form. YouTube gets its own copy: Ammamma alone, the logo, the tale (the owner's wishes of 2026-12-28).
       # Pictures and voices are the same recordings. Without her two clips, or when anything fails here, YouTube gets the same video as Instagram.
       - name: The copy for YouTube
         if: steps.pick.outputs.id && hashFiles('ammamma/talking/youtube-opening.mp4') != '' && hashFiles('ammamma/talking/youtube-goodbye.mp4') != ''
