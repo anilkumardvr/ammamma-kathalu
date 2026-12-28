@@ -1,0 +1,128 @@
+# Settings of the checks for అమ్మమ్మ కథలు. Every value is explained here or in quality/README.md.
+channel: Ammamma Kathalu
+stories: ammamma/stories
+not_stories: []
+states:                         # the lists of the pipeline that tell how far a story is
+  made: [{file: ammamma/done.txt}, {file: ammamma/weekend_posted.txt}]
+  published: [{file: ammamma/weekend_posted.txt, need: live}]
+links:
+  release_tag: 'ammamma-([a-z0-9_-]+)-\d+'
+  files: [{file: ammamma/weekend_posted.txt, story: 0, link: 2, site: youtube}]
+  youtube_code: ammamma
+  instagram_name: ammammakathaluworld       # its id is found through the linked Facebook page
+audience:
+  daily: families with children from about 5 years, made for kids on YouTube
+  wide: everybody from about 12 years, not made for kids
+sources_needed: {daily: 0, wide: 0}
+source_kinds: [original, folk tale, traditional, public domain, vikram]      # a story that says nothing about its origin is not accepted
+originality:
+  fixed_lines: ["పిల్లలూ, ఈ రోజు కథ వింటారా?", "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?"]
+  limits:                       # 0 = nothing alike, 1 = the same. Measured on 2026-12-27: different stories stay under 0.06 / 0.31 / 0.30 / 0.47 / 0.39 (the old betaal tales apart)
+    copied: {reject: 0.15, warn: 0.07}
+    wording: {reject: 0.45, warn: 0.35}
+    storyline: {reject: 0.45, warn: 0.33}
+    title: {reject: 0.75, warn: 0.55}
+    topic: {reject: 0.65, warn: 0.45}
+  series:                       # same people and places on purpose: the limits are a little wider between these
+    - factor: 1.25
+      stories: [katha-38-the-light-in-the-hostel, katha-39-the-almond-tree-morning, katha-40-who-left-the-bat, katha-41-the-shadow-at-the-window,
+                katha-42-where-does-the-money-go, katha-43-whom-does-ravi-copy, katha-44-one-book-for-a-year, weekend-2027-01-03-ravi]
+  telling_gap: 4                # a way of telling rests for so many stories
+  tellings:
+    clues: a small mystery, solved step by step with clues that the listener sees too
+    race: everything has to be done before a certain moment (rain, a train, sunset)
+    mix-up: two things or people are mistaken for each other, and it gets funnier
+    disagree: two friends want opposite things, and both are a little right
+    animal-eyes: told from the side of an animal that misunderstands people
+    promise: a promise that gets harder to keep every hour
+    plan-goes-wrong: a clever plan fails three times, each time in another way
+    all-together: a problem nobody can solve alone
+    journey-of-a-thing: a thing (a coin, a kite, a letter) goes from hand to hand
+    small-brave-step: somebody dares one small thing that is big for them
+    trick: somebody weak outwits somebody strong, kindly
+    question-game: a contest of riddles or bets, with a surprise winner
+audio:                          # ElevenLabs makes all sound (quality/audio.py). Nothing is ever used in its place
+  moods:                        # used when a story has no `music:` of its own; every video gets its own new piece
+    - tender and hopeful, slow flute phrases like early morning light over fields
+    - playful and bouncy, light veena plucks and a soft hand drum, children running about
+    - curious, short questioning flute phrases with little pauses, somebody follows clues
+    - brave and warm, the flute climbs step by step over a gentle steady drum
+    - rainy evening calm, long low flute notes, sparse veena drops
+    - festival joy, soft but sparkling, small bells and light clapping rhythm
+    - thoughtful and a little lonely at first, opening into comfort
+    - mischievous, tiptoeing plucked notes, a small surprise and a smile
+  moods_wide:
+    - lonely and slow, long held notes in a wide empty night
+    - restless and searching, a low pulse far away that comes and goes
+    - old and sorrowful, a secret that somebody kept for years
+    - cold and still, single notes with long silences, then a warm turn
+  music_seconds: 30             # length of the new piece; it is joined softly to itself. 30 s cost about 450 credits, 50 s about 750
+  music_below: 8                # dB that the music is kept below the voice; while he or she speaks it dips by about 7 more
+  effects_below: 7              # the same for sound effects
+  most_credits: 5000            # a run that needs more for a daily video is stopped (weekend stories: most_credits_wide)
+  most_credits_wide: 16000
+  reuse_window: 8               # library sounds: heard in reuse_most of the last reuse_window videos = they rest (the writer is told)
+  reuse_most: 4
+  pronunciation:                # ElevenLabs Scribe writes down what it hears in the riskiest lines and it is compared with the script
+    listen_seconds: 40          # 0 = off; 40 s cost about 220 credits
+    model: scribe_v3
+    alike: 0.6                  # below: the video waits for the owner. A guess to begin with: look at out/quality-report.json for real values
+  forbidden_prompts:            # never sent to ElevenLabs (its music terms forbid names of songs, films, artists and labels)
+    - 'in the style of|sounds? like|similar to|inspired by|reminiscent|imitat|remix|cover (of|version)|sound-?alike'
+    - '\b(song|theme|melody|tune|score|soundtrack|track|bgm|music) (from|of|by) (the )?(movie|film|serial|album|band|singer|composer|[A-Z])'
+    - 'bollywood|tollywood|kollywood|hollywood|disney|marvel|amrutham|baahubali|pushpa|rrr\b'
+    - 'ilaiyaraaja|ilayaraja|rahman|keeravani|mani sharma|devi sri|\bdsp\b|thaman|anirudh|harris jayaraj|ghantasala|balasubrahmanyam|\bspb\b|hans zimmer|lyrics'
+voices:
+  main: [AMMAMMA_VOICE_ID]      # repository variable
+  library:                      # the owner chose them on 2026-12-25; the same ids as in ammamma/brand.yaml
+    betaal: {id: ZoV3Y9cqdke2p8nzz7XP}
+    vikram: {id: RoLT1qx7XJRXxWSIG5hS}
+    man: {id: ge94MQm6fYaUCnxz1us6}
+    elder: {id: EohubqvAiTiSkWCp1vu7}
+    child: {id: oyjIr5XAhIyRjfNq6spl}
+    boy: {id: ge94MQm6fYaUCnxz1us6}
+script_source: claude
+picture_source: chatgpt
+sound_library: ammamma/sounds
+flow_clips: ammamma/clips/{id}/*.mp4
+fixed_assets:                   # in every video
+  - {name: talking clip, kind: animation, source: elevenlabs-video, file: ammamma/talking/*.mp4, only: daily, detail: 'lip-sync, its file is signed by ElevenLabs'}
+  - {name: logo intro, kind: animation, source: owner-made, file: ammamma/brand/intro.mp4, only: daily}
+  - {name: opening and notice, kind: animation, source: owner-made, file: 'ammamma/brand/[on]*.mp4', only: wide}
+  - {name: logo and buttons, kind: image, source: owner-made, file: 'ammamma/brand/[ew]*.png'}
+  - {name: font Ramabhadra, kind: font, source: ofl-font, file: ammamma/fonts/Ramabhadra.ttf}
+  - {name: font Noto Sans Telugu, kind: font, source: ofl-font, detail: from the package fonts-noto-core}
+formats:
+  daily: {size: [1080, 1920], seconds: [155, 179.8]}
+  wide: {size: [1920, 1080], seconds: [300, 660]}
+  reel: {size: [1080, 1920], seconds: [45, 180]}
+disclosure:                     # the publishers must keep sending these labels
+  - {file: ammamma/yt_api.py, must_have: "'selfDeclaredMadeForKids': kids, 'containsSyntheticMedia': True", why: YouTube is not told about the AI content or the audience}
+  - {file: ammamma/youtube.py, must_have: "meta.get\\('audience'\\) != 'everyone'", why: a children's story would not be marked as made for kids}
+  - {file: ammamma/youtube.py, must_have: made with AI tools, why: the description doesn't say that AI tools were used}
+  - {file: ammamma/publish.py, must_have: "is_ai_generated='true'", why: Instagram is not told about the AI content}
+  - {file: ammamma/weekend.py, must_have: "is_ai_generated='true'", why: Instagram is not told about the AI content of the weekend Reel}
+most_hashtags: 15
+quality:
+  pass_mark: 85                 # of 100: below it a video waits for the owner (history/manual_review.jsonl, a GitHub notice)
+  weights: {originality: 20, value: 20, visual: 15, narration: 15, engagement: 15, accuracy: 15}
+  lufs: [-16, -12]              # loudness that earns the full points (YouTube and Instagram play at about -14)
+  lufs_hard: [-22, -9]          # outside: rejected
+  voice_above: 11               # dB that the voice should stand above the music between the lines
+  late_seconds: 0.35            # the voice may be this far from its picture and subtitle
+  pace: [9, 16]                 # characters a second
+  pace_hard: [4.5, 27]          # a line outside: words are missing or it was cut off
+  sharpness: 700                # median of the frames (real ones: 1900 to 3000, blurred ones: 200 and less)
+  sharpness_hard: 120           # below: rejected
+  shot_seconds: [4, 11]
+  black_seconds: 1.5
+  frozen_seconds: 12
+  reused_pictures: 4            # so many pictures of one earlier video, and it counts as reused
+costs:                          # estimates for the report, not a bill
+  credits_per_character: 1
+  credits_per_sound: 200
+  credits_per_music_minute: 900
+  credits_per_minute_heard: 330   # speech to text
+  fixed_characters: 0           # the fixed opening and goodbye are kept recordings
+  dollars_per_1000_credits: 0.22
+  monthly_credits: 130000

@@ -17,9 +17,9 @@ OUT = Path('sounds')
 def make(kind, seconds, text):
     if kind == 'music':
         body = {'prompt': text, 'music_length_ms': int(seconds * 1000), 'model_id': 'music_v2_5'}
-        return providers.extra('music', {**body, 'force_instrumental': True}, 'Music')
+        return providers.extra('music', {**body, 'force_instrumental': True}, 'Music', 'music')
     body = {'text': text, 'duration_seconds': seconds, 'prompt_influence': 0.5, 'model_id': 'eleven_text_to_sound_v3'}
-    return providers.extra('sound-generation', body, 'Sound effect')
+    return providers.extra('sound-generation', body, 'Sound effect', 'sound effect')
 
 
 if __name__ == '__main__':

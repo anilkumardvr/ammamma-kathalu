@@ -61,9 +61,10 @@ class Stories(unittest.TestCase):
 class Fake:
     """an in-memory GitHub and Instagram"""
 
-    def __init__(self, rels, name='ammammakathaluworld', narrated=True, fail=None, closed=()):
+    def __init__(self, rels, name='ammammakathaluworld', narrated=True, fail=None, closed=(), ok=True):
         self.rels = {t: b for t, b in rels}
         self.name, self.narrated, self.fail, self.closed = name, narrated, fail, closed
+        self.ok = ok
         self.log = []
 
     def gh(self, *a):
@@ -103,6 +104,7 @@ class Fake:
             mock.patch.object(p, 'gh', self.gh),
             mock.patch.object(p, 'call', self.call),
             mock.patch.object(p, 'link', lambda *a: 'https://x'),
+            mock.patch.object(p, 'approved', lambda tag: (self.ok, 'because')),
         ):
             os.chdir(d)
             try:
@@ -123,6 +125,45 @@ class Post(unittest.TestCase):
         self.assertTrue(f.run(p.post, A))
         self.assertEqual(f.log, ['Account', 'Create', 'Status', 'Publish', 'Link', 'create'])
         self.assertIn(f'{p.POSTED} 77 {p.today()} {p.slot()}', f.rels[A])
+
+    def test_instagram_gets_the_ai_label(self):
+        sent = []
+        f = Fake([(A, 'n')])
+        call = f.call
+        f.call = lambda url, data=None, headers=None, label='': (
+            sent.append((label, data)) or call(url, data, headers, label)
+        )
+        self.assertTrue(f.run(p.post, A))
+        self.assertIn(b'is_ai_generated=true', dict(sent)['Create'])
+
+    def test_without_the_gates_yes_nothing_is_posted(self):
+        f = Fake([(A, p.READY)], ok=False)
+        self.assertFalse(f.run(p.post, A))
+        self.assertEqual(f.log, [])
+        with mock.patch.object(p, 'slot', lambda *a: 'pm'):
+            self.assertTrue(f.run(p.due))
+        self.assertEqual((f.log, p.state(f.rels[A])), (['create'], 'review'))
+
+    def test_the_report_must_belong_to_the_file(self):
+        report = dict(decision='approved', score=90, video_sha256='ab', hard={})
+        asset = lambda n, d=None: dict(name=n, digest=d, url=f'https://api.github.com/x/{n}')
+
+        def gh(*a):
+            if 'octet-stream' in ' '.join(a):
+                return json.dumps(report)
+            return json.dumps(dict(assets=[asset('short.mp4', self.digest), asset('quality-report.json')]))
+
+        with mock.patch.object(p, 'gh', gh), mock.patch.dict(os.environ, GITHUB_REPOSITORY='o/r'):
+            self.digest = 'sha256:ab'
+            self.assertTrue(p.approved(A)[0])
+            self.digest = 'sha256:cd'
+            self.assertFalse(p.approved(A)[0])
+
+    def test_only_a_clear_404_makes_a_video_older_than_the_gate(self):
+        with mock.patch.dict(os.environ, GITHUB_REPOSITORY='o/r'):
+            for code, err, want in ((1, 'gh: Not Found (HTTP 404)', True), (1, 'HTTP 502', False), (0, '', False)):
+                with mock.patch.object(p.sp, 'run', lambda *a, **k: mock.Mock(returncode=code, stderr=err)):
+                    self.assertEqual(p.older(A), want)
 
     def test_never_twice(self):
         for b in (p.STARTED, p.POSTED + ' 1'):

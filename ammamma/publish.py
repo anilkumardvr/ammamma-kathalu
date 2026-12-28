@@ -6,6 +6,7 @@
   python ammamma/publish.py ready TAG     put a new video in line and tell the owner
   python ammamma/publish.py due [last]    post the next video in line, one a day at 6:30 pm India time
                                           (one more on the days in ammamma/extra_posts.txt)
+  python ammamma/publish.py review TAG    the quality gate did not approve it: hold it and tell the owner
   python ammamma/publish.py needed        exit 0 while fewer than two finished videos wait (the next two days; more on an extra day)
   python ammamma/publish.py problem TEXT  tell the owner that something failed
 
@@ -30,6 +31,7 @@ API = 'v27.0'
 CHANNEL = 'ammammakathaluworld'
 STARTED, POSTED = 'instagram: started', 'instagram: posted'
 READY, HELD = 'instagram: ready', 'instagram: held'
+REVIEW = 'instagram: review'  # waits for the owner: the quality gate did not approve it
 OWNER = 'anilkumardvr'
 # Instagram allows five hashtags per post: three of our own + one trending pair, a different pair every day
 TAGS = '#AmmammaKathalu #TeluguStories #MoralStories'
@@ -93,6 +95,55 @@ def slot_done(rels):
     )
 
 
+def older(tag):
+    """was this release made from a version of the code without the quality gate? Any other failure counts as no"""
+    r = sp.run(
+        ['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/contents/quality/gate.py?ref={tag}'],
+        capture_output=True,
+        text=True,
+    )
+    return r.returncode != 0 and 'HTTP 404' in r.stderr
+
+
+def approved(tag):
+    """(may this video go out?, why): the quality gate's report must belong to exactly this file (quality/gate.py)"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from quality import gate
+
+    r = json.loads(gh('api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/tags/{tag}'))
+    files = {a['name']: a for a in r['assets']}
+    report = None
+    if gate.REPORT in files:
+        report = json.loads(
+            gh('api', '-H', 'Accept: application/octet-stream', files[gate.REPORT]['url'].split('api.github.com/')[-1])
+        )
+    return gate.allowed(report, (files.get('short.mp4') or {}).get('digest'), report is None and older(tag))
+
+
+def review(tag):
+    """the quality gate did not approve this video: the owner decides (workflow "Quality: approve a video")"""
+    from_report = Path('out/quality-report.json')
+    r = json.loads(from_report.read_text(encoding='utf-8'))
+    set_state(tag, REVIEW)
+    why = '\n'.join(f'- {x}' for x in reasons(r))
+    way = (
+        'A check that must be right failed, so it cannot be approved by hand. Correct the story and make it again.'
+        if any(r['hard'].values())
+        else f'Good enough all the same? Actions → **Quality: approve a video** → `{tag}`.'
+    )
+    tell(
+        f'🟡 Not published, please look: {r["title"]}',
+        f'the quality check gave {r["score"]} of 100 points.\n\n{why}\n\n▶️ https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/tag/{tag}\n\n{way}',
+    )
+
+
+def reasons(r):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from quality import gate
+
+    return gate.reasons(r)
+
+
 def tell(title, text, number=None):
     """GitHub e-mails (and pushes to its phone app) every issue or comment that names the owner"""
     repo, text = os.environ['GITHUB_REPOSITORY'], f'@{OWNER} {text}'
@@ -146,6 +197,12 @@ def due(last=False):
         == 'CLOSED'
     )
     r = line[0]
+    ok, why = approved(r['tag_name'])
+    print('Quality gate:', why)
+    if not ok:
+        set_state(r['tag_name'], REVIEW)
+        tell('🟡 Not posted, please look', f'{r["tag_name"]} was next in line, but it has no approval: {why}')
+        return
     if closed(r):
         set_state(r['tag_name'], HELD)
         print('Held: its notice was closed')
@@ -243,6 +300,10 @@ def post(tag, live=True, again=False):
         sys.exit(
             'This video was already posted or attempted. Check Instagram. To retry, remove the "instagram:" line from the release notes.'
         )
+    if live:
+        ok, why = approved(tag)
+        if not ok:
+            sys.exit(f'Not posted: {why}')
     out = Path('publish')
     out.mkdir(exist_ok=True)
     gh('release', 'download', tag, '--repo', repo, '--dir', str(out), '--clobber', '-p', 'meta.json')
@@ -252,6 +313,7 @@ def post(tag, live=True, again=False):
     base = f'https://graph.facebook.com/{API}'
     user = account(base)
     fields = dict(media_type='REELS', video_url=link(repo, tag), caption=caption(meta), share_to_feed='true')
+    fields.update(is_ai_generated='true')  # Instagram's AI label: pictures and voices are made with AI tools
     thumb = link(repo, tag, 'cover.jpg')
     fields.update(dict(cover_url=thumb) if thumb else dict(thumb_offset='1500'))
     form = urllib.parse.urlencode(fields).encode()
@@ -298,12 +360,19 @@ if __name__ == '__main__':
         post(rest[0], again=True)
     elif what == 'ready':
         ready(rest[0])
+    elif what == 'review':
+        review(rest[0])
     elif what == 'due':
         for i in range(1 + extra_today()):
             due(rest == ['last'] and i == 0)  # an extra day: two stories, one right after the other
     elif what == 'needed':
-        if len(in_line(releases())) >= 2 * (1 + extra_today()):
+        rels = releases()
+        if len(in_line(rels)) >= 2 * (1 + extra_today()):
             sys.exit('The next two videos are already waiting')
+        if (
+            sum(state(r['body']) == 'review' for r in rels) >= 3
+        ):  # cost control: no more paid voices until the owner has looked
+            sys.exit('Three videos wait for the owner: nothing new is made until then')
     elif what == 'problem':
         tell(
             '⚠️ ' + rest[0],

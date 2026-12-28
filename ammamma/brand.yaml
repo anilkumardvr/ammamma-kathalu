@@ -26,8 +26,8 @@ everyone:
 continued:
   - "ఈ కథ ఇంకా ఉంది! మిగతా కథ తర్వాతి వీడియోలో చెబుతాను, ఫాలో అవ్వండి బంగారాలూ!"
   - "తర్వాత ఏమైందో వచ్చే వీడియోలో చెబుతాను! కథ కోసం ఫాలో అవ్వండి కన్నలూ!"
-# The channel's theme, composed once by ElevenLabs Music and reused, so every episode sounds like the same show.
-# The bamboo flute leads (the owner's wish, 2026-12-25). Changing this text makes the next video compose a new theme.
+# The instruments of the channel. ElevenLabs composes a new piece with them for every story, in the mood of that story (its `music:`).
+# The bamboo flute leads (the owner's wish, 2026-12-25).
 music: >-
   Beautiful solo Indian bamboo flute (bansuri, venu) melody as background music for a South Indian grandmother telling
   children a bedtime story. The breathy, sweet flute leads from the first second to the last with long flowing notes and gentle

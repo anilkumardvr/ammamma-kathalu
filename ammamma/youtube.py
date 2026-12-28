@@ -141,6 +141,10 @@ def main(what, pause=15):
     if not todo:
         print('Nothing new for YouTube')
     for tag in todo:
+        ok, why = ig.approved(tag)
+        if not ok:
+            print(f'::error::{tag} is not uploaded: {why}')
+            continue
         title, text = files(tag)
         mark(tag, 'youtube: uploading')  # first: the same story must never go up twice
         try:

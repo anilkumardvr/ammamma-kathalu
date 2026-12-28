@@ -14,9 +14,9 @@ jobs:
     timeout-minutes: 15
     env: { STORY: "${{ inputs.story_id }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; python3 -m pip install -q --break-system-packages numpy scipy pyyaml
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: audio- }
       - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", AMMAMMA_VOICE_ID: "${{ vars.AMMAMMA_VOICE_ID }}", AMMAMMA_MODEL: "${{ vars.AMMAMMA_MODEL }}", LINES_ONLY: "${{ inputs.lines }}" }
         run: |
@@ -24,7 +24,7 @@ jobs:
           [ -n "$LINES_ONLY" ] || { python3 ammamma/make.py voice; exit 0; }
           ONLY="$LINES_ONLY" python3 ammamma/make.py sample
       - if: always() && hashFiles('ak-audio/**') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ github.run_attempt }}" }
       - run: |
           mkdir casting; if [ -f out/sample.mp3 ]; then cp out/sample.mp3 casting/; else W=$(find ak-work -name narration.wav | head -1); ffmpeg -v error -i "$W" -b:a 128k "casting/$STORY.mp3"; cp "$(dirname "$W")/lines.json" "casting/$STORY.json"

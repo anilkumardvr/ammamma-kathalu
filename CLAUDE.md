@@ -35,6 +35,12 @@ six newest stories and write down for yourself, for each: who it is about, the p
 - It has a clear beginning, middle and end. The title and `cover` promise only what the story really tells. Never an animal or a child in distress just to stir feelings.
 - `moral` is one clear English sentence: it is printed in the YouTube description. It must not give away the answer to the title.
 
+## New every time (checked by code, the owner's wish of 2026-12-27)
+YouTube doesn't pay for channels whose videos are one template with other words in it. So before you write, read `out/writer-brief.md` (the run makes it): the last stories, all titles, and the ways of telling that are free.
+- Choose one free way of telling, write its name into the field `telling:` and really build the tale that way: another opening scene, another turn, another rhythm of short and long lines, other pictures.
+- `python -m quality script <id>` compares the text, the plot, the title and the topic with everything ever written here. Too close means: write a really new one. Other names and places are not enough.
+- What stays the same on purpose: her first line, her goodbye, and how she looks and sounds. Everything else changes.
+
 ## Stories of today (the owner's wish of 2026-12-27)
 At least every second story plays **now, in Andhra Pradesh or Telangana**: hints that begin with TODAY. The owner's own ideas come first. `katha-26-the-upside-down-paper.yaml` is the model.
 - Real life as Telugu families know it: school and exams, phones, bus stops, tea stalls, flats in Hyderabad, parents working far away, farms, markets, festivals, weddings, scooters.
@@ -130,6 +136,11 @@ no mark there. The marks are not heard and not shown.
 `LIB lion`, `LIB sheep`, `LIB hen`, `LIB rooster` (morning), `LIB dog` (night, far), `LIB dog-happy`, `LIB birds` (forest, dawn), `LIB owl`, `LIB wolves` (far howls),
 `LIB crickets` (a funny awkward silence). House and weather: `LIB door-creak`, `LIB footsteps` (coming closer), `LIB bang` (a shutter), `LIB temple-bell`, `LIB water` (a well),
 `LIB rain`, `LIB thunder`, `LIB night-wind`. Only for the weekend ghost stories: `LIB heartbeat`, `LIB low-rumble`. Use one where the line really speaks of it or the mood needs it; describe any other sound yourself.
+
+## Music (the owner's wish of 2026-12-27)
+ElevenLabs composes a new piece for every story. Write `music:` into the file: one plain English sentence with the mood and instruments of this very story, for example
+`music: gentle and curious, soft bamboo flute and veena, brighter when the answer comes`. Never the name of a song, film, singer, composer or label, never "in the style of", never vocals.
+Library sounds that `out/writer-brief.md` calls tired stay out. Describe a new sound only where no library sound fits: each costs credits.
 
 ## Content rules
 - Children are watching: nothing scary, violent, sad or unsafe. No cremation grounds, corpses, beheading, death,

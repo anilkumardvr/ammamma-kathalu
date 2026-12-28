@@ -23,8 +23,8 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write
-  issues: write
+  contents: write          # the release with the video, done.txt, history/
+  issues: write            # tell the owner
 concurrency:
   group: ammamma-kathalu
   cancel-in-progress: false
@@ -34,13 +34,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
-      - run: python -m pip install -q numpy scipy pyyaml
+      - run: python -m pip install -q numpy scipy pyyaml pillow
       - name: Which story is ready?
         id: pick
         env:
@@ -85,7 +85,7 @@ jobs:
         run: python ammamma/make.py art
       - name: Reuse the theme and any sound already made
         if: steps.pick.outputs.id
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ak-audio
           key: audio-${{ github.run_id }}-${{ github.run_attempt }}
@@ -100,7 +100,7 @@ jobs:
         run: python ammamma/make.py voice
       - name: Keep the theme and sounds for reruns
         if: always() && hashFiles('ak-audio/**') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ak-audio
           key: audio-${{ github.run_id }}-${{ github.run_attempt }}
@@ -108,7 +108,24 @@ jobs:
         if: steps.pick.outputs.id
         env: { STORY: "${{ steps.pick.outputs.id }}" }
         run: python ammamma/make.py render && python ammamma/make.py cover
-      - uses: actions/upload-artifact@v4
+      - name: Review and quality gate
+        id: q
+        if: steps.pick.outputs.id
+        uses: ./.github/actions/quality-review
+        with: { story: "${{ steps.pick.outputs.id }}", claude: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github: "${{ github.token }}", elevenlabs: "${{ secrets.ELEVENLABS_API_KEY }}", voice: "${{ vars.AMMAMMA_VOICE_ID }}" }
+      - name: Only the file was wrong, so it is made once more
+        id: q2
+        if: steps.q.outputs.again == 'yes'
+        env:
+          STORY: ${{ steps.pick.outputs.id }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
+        run: |
+          python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover
+          python -m quality gate "$STORY" && echo "publish=yes" >> "$GITHUB_OUTPUT" || echo "publish=no" >> "$GITHUB_OUTPUT"
+          python -m quality remember "$STORY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.pick.outputs.id
         with:
           name: ammamma-${{ steps.pick.outputs.id }}-${{ github.run_id }}
@@ -126,27 +143,32 @@ jobs:
           T="ammamma-$ID-${{ github.run_id }}"
           TITLE=$(python -c "import json;m=json.load(open('out/meta.json'));print(m['title']+(' · '+m['label'] if m.get('label') else ''))")
           { echo "TAG=$T"; echo "TITLE=$TITLE"; } >> "$GITHUB_ENV"
-          gh release create "$T" out/short.mp4 out/meta.json out/cover.jpg --repo "${{ github.repository }}" --prerelease \
+          gh release create "$T" out/short.mp4 out/meta.json out/cover.jpg out/quality-report.json out/asset-manifest.json --repo "${{ github.repository }}" --prerelease \
             --title "అమ్మమ్మ కథలు · $TITLE" --notes "Daily story $ID."
           { echo "## 🎬 $TITLE"; echo "Video: Releases → $T"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Mark it done
         if: steps.pick.outputs.id
-        env: { ID: "${{ steps.pick.outputs.id }}" }
+        env: { ID: "${{ steps.pick.outputs.id }}", PUBLISH: "${{ steps.q2.outputs.publish || steps.q.outputs.publish }}" }
         run: |
+          [ "$PUBLISH" = yes ] || python -m quality queue "$ID" "$TAG"
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           for i in 1 2 3; do
             git pull --rebase -q || true
             grep -qx "$ID" ammamma/done.txt 2>/dev/null || echo "$ID" >> ammamma/done.txt
             sed -i "/^$ID$/d" ammamma/waiting.txt 2>/dev/null || true
-            git add ammamma/done.txt ammamma/waiting.txt
+            git add ammamma/done.txt ammamma/waiting.txt history
             git commit -qm "Story rendered: $ID" || break
             git push -q && break; sleep 5
           done
       - name: Put it in line for the peak hour and tell the owner
-        if: steps.pick.outputs.id && (github.event_name != 'workflow_dispatch' || github.event.inputs.story_id == '' || github.event.inputs.in_line == 'true') && vars.AMMAMMA_POST == 'on'
+        if: steps.pick.outputs.id && (github.event_name != 'workflow_dispatch' || github.event.inputs.story_id == '' || github.event.inputs.in_line == 'true') && vars.AMMAMMA_POST == 'on' && (steps.q2.outputs.publish || steps.q.outputs.publish) == 'yes'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python ammamma/publish.py ready "$TAG"
+      - name: Not approved, so the owner decides
+        if: steps.pick.outputs.id && (steps.q2.outputs.publish || steps.q.outputs.publish) != 'yes'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python ammamma/publish.py review "$TAG"
       - name: Tell the owner when it failed
         if: failure() && github.event_name != 'workflow_dispatch'
         env: { GH_TOKEN: "${{ github.token }}" }
