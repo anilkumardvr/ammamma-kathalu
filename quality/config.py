@@ -39,6 +39,11 @@ def story_file(sid):
     return folder() / f'{sid}.yaml'
 
 
+def neutral(line):
+    """the line without the words that speak to children (dear children, little ones): it stays whole, for listeners of every age"""
+    return re.sub(r',?\s*(?:పిల్లలూ|కన్నలూ|బంగారాలూ)(?=[\s,.?!…]|$)', '', line).strip()
+
+
 def story(sid):
     """a story file as a dict that is the same for every kind of story"""
     s = read(story_file(sid))

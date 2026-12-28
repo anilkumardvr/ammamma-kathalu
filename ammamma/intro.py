@@ -41,8 +41,9 @@ def seconds(clip):
     )
 
 
-def before(video, clips):
-    """puts whole clips (the channel opening, the notice) before a long video. Returns how many seconds longer it is"""
+def before(video, clips, fade=0):
+    """puts whole clips (the logo, the channel opening, the notice) before a video. Their sound fades out in the last `fade` seconds.
+    Returns how many seconds longer the video is"""
     video, new = Path(video), Path(video).with_suffix('.intro.mp4')
     files = [*clips, video]
     graph = ''
@@ -50,6 +51,7 @@ def before(video, clips):
         end = f',trim=duration={seconds(f)}' if i < len(clips) else ''
         graph += f'[{i}:v]fps={FPS},format=yuv420p,setsar=1{end},setpts=PTS-STARTPTS[v{i}];'
         end = f',apad,atrim=duration={seconds(f)}' if i < len(clips) else ''
+        end += f',afade=out:st={seconds(f) - fade}:d={fade}' if fade and i < len(clips) else ''
         graph += f'[{i}:a]aresample=44100,aformat=channel_layouts=mono{end},asetpts=PTS-STARTPTS[a{i}];'
     graph += ''.join(f'[v{i}][a{i}]' for i in range(len(files))) + f'concat=n={len(files)}:a=1[v][a]'
     inputs = [x for f in files for x in ('-i', str(f))]

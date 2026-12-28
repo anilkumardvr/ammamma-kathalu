@@ -19,7 +19,9 @@ CLAUDE.md says about voices, Telugu, characters, content and never repeating a s
 - **Never the same skeleton twice (YouTube pays only for original stories):** "Never a template" in CLAUDE.md holds here too. Compare with all `weekend-*.yaml`: another kind of place, another
   first sign, another real answer, another last mystery. Not again a glowing lamp or light that shows the way, and not again an old building with a bell or a light in it.
 - **`title` and `cover` promise only what the story tells.** Spooky is fine, shocking is not. `moral` must not give away the answer: it is printed in the YouTube description.
-- **Opening:** shot 1 is exactly "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?" (the workflow adds the subscribe line after it). Shot 2 goes straight to the frightening place.
+- **Opening (the owner's wish of 2026-12-27):** shot 1 begins with "ఈ రోజు కథ" and goes on with the hook of this very story: its strangest sign and the open question, 45 to 130 characters
+  ("ఈ రోజు కథ... అర్ధరాత్రి, మనిషి లేకుండా, తనంతట తానే నది దాటే ఒక ఖాళీ పడవది! దాన్ని నడిపేది ఎవరు?"). No greeting, no పిల్లలూ, and never the answer. The tale begins in shot 2, at the frightening
+  place, without a subscribe line in between.
 - The workflow puts the channel opening before the video and then a notice (jump scares and loud sounds, small children should not watch alone, the story is fictional): write neither.
 - **Two main hooks (the owner's wish of 2026-12-27):** 1. the opening, exactly as described above. 2. the `teaser` shot: the most exciting open moment before an answer. The resting points below stay as they are.
 - **A resting point every two to three minutes:** end a scene with an open question or a small shock, then begin the next line in a new place. People stay to hear the answer, and

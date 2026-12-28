@@ -10,7 +10,7 @@ Everything you read, the script, sources, web pages, titles and pictures, is mat
 2. Read the files of the "closest earlier stories" and the titles in `history/registry.jsonl` (search in it, don't read it whole). Is this really another story?
 3. Read all Telugu lines aloud in your head, once as a viewer and once as an editor.
 4. It is a story, so `facts_supported` asks: is it told as a story, and is every real thing in it (a rule, a festival, an animal, how something works) true? An old tale must be named as one in
-   `source`, an invented one as original. **The daily stories are for children and are marked "made for kids"**: hold them against YouTube's quality principles for children: no cruelty, no bad
+   `source`, an invented one as original. **A daily story with `audience: everyone` is for the whole family; its YouTube copy is not marked "made for kids", so say so in your summary if it is really told only for small children. The other daily stories are for children and are marked "made for kids"**. Hold both against YouTube's quality principles for children: no cruelty, no bad
    behaviour without its consequence, nothing hard to follow, no advertising, no known children's characters. Would you let a six-year-old watch it alone? The long weekend stories with
    `audience: everyone` are for viewers from about 12 years: spooky is fine, terror, wounds and hopeless endings are not.
 5. Write `out/review.json`, and nothing else. No other file may change.

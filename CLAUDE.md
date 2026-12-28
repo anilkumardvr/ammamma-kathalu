@@ -78,6 +78,14 @@ around 110 in each. The check counts them. The room is for the story itself, nev
 astonishing object of this tale, in the upper half, with one simple background. The title is printed over the lower
 half, so keep that part calm. No text in the picture. Keep `title` short (under 28 characters is best).
 
+## For everyone (the owner's wish of 2026-12-27)
+YouTube gets its own copy of every daily story: the logo, Ammamma alone with "ఈ రోజు ఒక మంచి కథ చెప్పుకుందామా?", the tale, her goodbye. Instagram keeps the older form. The workflow makes both from
+your one file: write line 1 as always; in the YouTube copy it is replaced, and the words పిల్లలూ, కన్నలూ and బంగారాలూ fall out of the other lines. So every line must also be a whole, natural sentence without them.
+- **Write `audience: everyone`** when the story really is for listeners of every age: grown-ups are among its main people, with grown-up lives and reasons, real life of today or of their own childhood, a mystery a
+  mother or a grandfather also wants solved. Its YouTube copy is then not marked "made for kids". That is a legal statement and must be true. This is the normal case: at least three of four stories.
+- A simple tale for small children (talking animals, a nursery lesson) stays allowed now and then: then leave `audience` out.
+- In a story for everyone a child may appear, but it is never told like a nursery tale, and title, caption and moral speak to everybody. It stays clean enough for the whole family.
+
 ## The pattern (every episode)
 **Line 1 is always exactly "పిల్లలూ, ఈ రోజు కథ వింటారా?"** Her animated talking clip belongs to these words (`ammamma/talking/`): add or change nothing. The
 workflow adds the spoken subscribe line right after it. The scene of shot 1 is still written (Ammamma with the children), in case the clip is switched off.

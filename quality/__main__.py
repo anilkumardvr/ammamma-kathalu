@@ -24,7 +24,10 @@ from pathlib import Path
 
 from . import analytics, audio, brief, config, costs, gate, guard, licences, registry, review, secrets
 
-OUT = Path('out')
+YOUTUBE = (
+    os.environ.get('FORMAT') == 'youtube'
+)  # the copy of a daily story for YouTube: same tale, other opening and goodbye
+OUT = Path('youtube' if YOUTUBE else 'out')
 
 
 def summary(text):
@@ -90,7 +93,10 @@ def main(what, *rest):
         return 3 if bad else 0
     elif what in ('gate', 'dry-run'):
         v = Path(video(rest))
-        r = gate.examine(rest[0], v if v.is_file() else None, OUT, dry=what == 'dry-run')
+        more = {}
+        if YOUTUBE:  # its recordings were listened to in the other copy
+            more = dict(listen=lambda *a: None, copy=True)
+        r = gate.examine(rest[0], v if v.is_file() else None, OUT, dry=what == 'dry-run', **more)
         summary(gate.text(r))
         if (
             os.environ.get('GITHUB_OUTPUT')

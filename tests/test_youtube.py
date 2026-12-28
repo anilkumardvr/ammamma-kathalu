@@ -1,7 +1,10 @@
+import json
 import os
 import re
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, 'ammamma')
@@ -57,7 +60,7 @@ class YouTube(unittest.TestCase):
 
         for m in (
             mock.patch.object(y, 'mark', mark),
-            mock.patch.object(y, 'files', lambda t: (t, 'text')),
+            mock.patch.object(y, 'files', lambda t: (t, 'text', y.WORDS, True)),
             mock.patch.object(yt_api, 'YouTube', Fake),
             mock.patch.object(y.ig, 'releases', lambda: self.rels),
             mock.patch.object(y.ig, 'today', lambda: DAY),
@@ -129,3 +132,35 @@ class YouTube(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_only_the_good_own_copy_of_a_story_for_everyone_is_not_made_for_kids(self):
+        good = dict(hard=dict(file=[]), video_sha256='abc', decision='approved')
+        for report, audience, digest, want in (
+            (good, 'everyone', 'abc', (False, 'own')),
+            (good, None, 'abc', (True, 'own')),
+            (good, 'everyone', 'other', (True, 'shared')),
+            (good | dict(hard=dict(file=['blurred'])), 'everyone', 'abc', (True, 'shared')),
+            (None, 'everyone', 'abc', (True, 'shared')),
+        ):
+            with tempfile.TemporaryDirectory() as d:
+                out = Path(d)
+
+                def gh(*a):
+                    if a[0] == 'api':
+                        return json.dumps(dict(assets=[dict(name='youtube.mp4', digest='sha256:' + digest)]))
+                    meta = dict(title='t', caption=['a', 'b'], audience=audience)
+                    (out / 'meta.json').write_text(json.dumps(meta))
+                    (out / 'short.mp4').write_text('shared')
+                    if report:
+                        (out / 'youtube.mp4').write_text('own')
+                        (out / 'youtube-report.json').write_text(json.dumps(report))
+
+                with (
+                    mock.patch.object(y, 'OUT', out),
+                    mock.patch.object(y.ig, 'gh', gh),
+                    mock.patch.dict(os.environ, GITHUB_REPOSITORY='a/b'),
+                ):
+                    title, text, words, kids = y.files('tag')
+                self.assertEqual((kids, (out / 'short.mp4').read_text()), want)
+                self.assertEqual('Kids' in title, kids)
+                self.assertEqual(any('kids' in w for w in words), kids)

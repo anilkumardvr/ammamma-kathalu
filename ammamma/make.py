@@ -34,6 +34,15 @@ story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 EVERYONE = story.get('audience') == 'everyone'
 if EVERYONE:
     brand.update({k: brand['everyone'][k] for k in ('weekend_cta', 'reel')})
+# FORMAT=youtube (voice, render): the copy of a daily story for YouTube. The logo, Ammamma alone with one short line, the tale, her goodbye;
+# nobody is spoken to as a child. Without it the video has the older form, which Instagram keeps (the owner's wishes of 2026-12-27).
+YOUTUBE = os.getenv('FORMAT') == 'youtube' and story.get('long') is True and story.get('wide') is not True
+if YOUTUBE:
+    OUT = Path('youtube')
+    story['shots'][0][0] = brand['youtube']['opening']
+    for x in story['shots']:
+        x[0] = config.neutral(x[0])
+    brand['cta'] = [brand['youtube']['goodbye']]
 CTAS = brand.get('cta') or ['మరిన్ని కథల కోసం అమ్మమ్మ కథలు ఫాలో అవ్వండి!']
 CTA = story.get('cta') or CTAS[sum(map(ord, STORY)) % len(CTAS)]
 # long tales come in parts, one a day: part: [1, 3]
@@ -67,13 +76,15 @@ if REEL:
     OUT, LONGEST, CTA = Path('reel'), 178, brand['reel']
     OUT.mkdir(exist_ok=True)
     shots[:] = shots[: story['teaser']]
+    shots[0][0] = brand['everyone']['opening'] if EVERYONE else brand['reel_opening']  # Instagram keeps its opening
     N = len(shots)
 PW, PH = (1080, 1920) if REEL else (W, H)  # the finished frame
 STAND = (
     'split[a][b];[b]scale=-2:270,crop=152:270,gblur=sigma=12,scale=1080:1920:flags=bicubic,eq=brightness=-0.1:saturation=0.9[bg];'
     '[a]scale=1080:608[mid];[bg][mid]overlay=0:570'
 )
-ASK = brand['ask'] if LONG else None  # the subscribe question: spoken after line 1, on its picture
+# the subscribe question: spoken after line 1, on its picture. On YouTube the tale follows at once (the owner's wish of 2026-12-27)
+ASK = brand['ask'] if LONG and not YOUTUBE and (REEL or not WIDE) else None
 # `pictures` (only by hand): the number under which each shot's picture is kept, the cover's last. So a story can get more shots without
 # drawing again what is there: [1,2,10,3,...,11].
 PICTURES = story.get('pictures') or list(range(1, len(shots) + 2))
@@ -91,10 +102,10 @@ if WIDE:
     )
 N = len(shots)
 LONGEST = 600 if WIDE else 176  # with the two seconds of the logo still under the three minutes of a Short
-SHORTEST = 160  # a daily story lasts at least 2:40 (the owner's wish of 2026-12-27)
+SHORTEST = 158 if YOUTUBE else 160  # with the logo a daily story lasts at least 2:40 (the owner's wish of 2026-12-27)
 INTRO = (
     A / 'brand/intro.mp4'
-)  # the logo for two seconds, after her opening and before the tale (the owner's wish of 2026-12-27)
+)  # the logo for two seconds, after her opening and before the tale; in the YouTube copy the very first thing (the owner's wishes of 2026-12-27)
 if WIDE or not LONG or not INTRO.is_file():
     INTRO = None
 # before a long story: the opening with the swing, then the notice about jump scares (the owner's wishes of 2026-12-27)
@@ -145,18 +156,23 @@ def ff(*cmd):
 
 # Ammamma's own talking clips, made once with ElevenLabs lip-sync and used in every story: ammamma/talking/opening.mp4 (line 1 and the
 # subscribe line) and goodbye.mp4 (the goodbye). Their lips fit one recording of these lines, kept in ammamma/voice/ and used every time.
-OPENING, LEAD = 'పిల్లలూ, ఈ రోజు కథ వింటారా?', 5 / 24  # goodbye.mp4 starts LEAD seconds before her first word
+OPENING = 'పిల్లలూ, ఈ రోజు కథ వింటారా?'
+LEAD = 0 if YOUTUBE else 5 / 24  # goodbye.mp4 starts LEAD seconds before her first word
 
 
 def talking(name):
-    f = A / 'talking' / f'{name}.mp4'
+    f = A / 'talking' / f'{"youtube-" * YOUTUBE}{name}.mp4'
     on = str(os.getenv('TALKING') or brand.get('talking') or 'off').lower() in ('on', 'true')
     fits = (
         LONG
         and not WIDE
         and brand['opening_speed'] == 1
         and story.get('opening_speed', 1) == 1
-        and (shots[0][0] == OPENING if name == 'opening' else CTA == CTAS[0] and len(CTAS) == 1)
+        and (
+            shots[0][0] == (brand['youtube']['opening'] if YOUTUBE else OPENING)
+            if name == 'opening'
+            else CTA == CTAS[0] and len(CTAS) == 1
+        )
     )
     return f if on and fits and f.is_file() else None
 
@@ -499,7 +515,7 @@ def voice():
     clips = []
     spoken = []
     quick = (
-        (0, 1, 2) if LONG and not (PART and PART[0] > 1) else (1,) if ASK else ()
+        (0,) if LONG and not ASK else (0, 1, 2) if LONG and not (PART and PART[0] > 1) else (1,) if ASK else ()
     )  # the opening lines follow each other closely
     for i, line in enumerate(parts):
         print(f'Narration {i + 1}/{len(parts)}', flush=True)
@@ -521,7 +537,7 @@ def voice():
         if LONG
         else min(1.55, max(0.22, (49 - speech - 0.6) / len(parts)))
     )
-    seq = [np.zeros(int((0.12 if quick else 0.3) * sr))]
+    seq = [np.zeros(int((0.02 if YOUTUBE else 0.12 if quick else 0.3) * sr))]
     lines = []
     for i, (clip, times) in enumerate(zip(clips, spoken)):
         start = sum(map(len, seq)) / sr
@@ -1000,7 +1016,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             views[-1] = (*views[-1][:3], at, views[-1][4])
             views.append((N - 1, 'glow', at, TOTAL, bye))
         for v, (i, effect, begin, stop, moving) in enumerate(views):
-            blend_in = 0 if v == len(views) - 1 or INTRO and v == 0 else X  # a clean cut where the intro goes in
+            cut = INTRO and v == 0 and not YOUTUBE  # a clean cut where the intro goes in
+            blend_in = 0 if v == len(views) - 1 or cut else X
             n = stop - begin + blend_in
             with (WORK / f'{i}.rgb').open('rb') as src:
                 cam = sp.Popen(
@@ -1041,7 +1058,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if enc.returncode:
         sys.exit('Encoder failed')
     more = 0
-    if INTRO:
+    if INTRO and YOUTUBE:
+        more = intro.before(OUT / 'short.mp4', [INTRO], fade=0.3)
+    elif INTRO:
         intro.put(OUT / 'short.mp4', INTRO, cuts[1])
         more = intro.SECONDS
     elif BEFORE and WIDE and not REEL:
@@ -1059,8 +1078,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     words=[x['words'] and [[a / speed, b / speed] for a, b in x['words']] for x in raw],
                     cuts=[c / 30 for c in cuts],
                     intro_at=cuts[1] / 30,
-                    intro=more if INTRO else 0,
-                    before=0 if INTRO else more,
+                    intro=more if INTRO and not YOUTUBE else 0,
+                    before=0 if INTRO and not YOUTUBE else more,
                 ),
                 ensure_ascii=False,
             ),
@@ -1120,15 +1139,28 @@ def check():
         sys.exit(f'speaker marks can only be {sorted(brand["voices"])} or ammamma, like {{betaal}}')
     if WIDE and STORY != 'weekend-2026-12-27' and {'betaal', 'vikram'} & who:
         sys.exit('The weekend ghost stories stand on their own: no Betaal and no Vikramarka (see WEEKEND.md)')
-    if story.get('audience') not in (None, 'everyone') or (EVERYONE and not WIDE):
-        sys.exit('audience: only "everyone", and only in a big weekend story')
+    if story.get('audience') not in (None, 'everyone'):
+        sys.exit('audience: only "everyone", or leave it out for a tale for small children')
     if re.fullmatch(r'weekend-\d{4}-\d\d-\d\d', STORY) and STORY > 'weekend-2027-01-03' and not EVERYONE:
         sys.exit('The weekend stories are for all ages now: add "audience: everyone" (see WEEKEND.md)')
+    if WIDE and STORY not in (
+        'weekend-2026-12-26',
+        'weekend-2026-12-27',
+    ):  # those two were made before the wish of 2026-12-27
+        if not te[0].startswith(brand['weekend_opening']) or not 45 <= len(te[0]) <= 130:
+            sys.exit(
+                f'line 1 is "{brand["weekend_opening"]}" and then the hook of this very story, 45 to 130 characters in all'
+            )
     if EVERYONE:
-        if te[0] != brand['everyone']['opening']:
-            sys.exit(f'line 1 is always exactly: {brand["everyone"]["opening"]}')
         # YouTube asks who a video is really made for: one that speaks to children must stay "made for kids"
-        words = ' '.join([*te, story['title'], *map(str, story.get('caption') or []), story.get('moral') or ''])
+        words = ' '.join(
+            [
+                *(te if WIDE else map(config.neutral, te[1:])),
+                story['title'],
+                *map(str, story.get('caption') or []),
+                story.get('moral') or '',
+            ]
+        )
         child = [w for w in ('పిల్లలూ', 'పిల్లల్లారా', 'బంగారాల', 'కన్నలూ', 'చిన్నారులూ', 'for kids', 'children,') if w in words]
         if child:
             sys.exit(f'this story is for all ages, but it speaks to children: {child}')
@@ -1151,7 +1183,7 @@ def check():
             f'{N} shots, {total} characters: a daily story has 15 to 20 shots and 1960 to 2090 characters with the goodbye line ({len(CTA)}), so that it lasts at least 2:40 and stays under three minutes. Too short: tell more of the story, never fill'
         )
     most, low, high = (
-        (190, 2300 if old else 6200 if EVERYONE else 4200, 4400 if old else 7100)
+        (190, 2300 if old else 6200 if EVERYONE else 4200, 4400 if old else 7150)
         if WIDE
         else (150, 540, 2090)
         if LONG

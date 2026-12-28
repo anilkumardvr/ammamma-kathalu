@@ -125,6 +125,22 @@ jobs:
           python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover
           python -m quality gate "$STORY" && echo "publish=yes" >> "$GITHUB_OUTPUT" || echo "publish=no" >> "$GITHUB_OUTPUT"
           python -m quality remember "$STORY"
+      # Instagram keeps the older form. YouTube gets its own copy: the logo, Ammamma alone, the tale (the owner's wishes of 2026-12-27).
+      # Pictures and voices are the same recordings. Without her two clips, or when anything fails here, YouTube gets the same video as Instagram.
+      - name: The copy for YouTube
+        if: steps.pick.outputs.id && hashFiles('ammamma/talking/youtube-opening.mp4') != '' && hashFiles('ammamma/talking/youtube-goodbye.mp4') != ''
+        continue-on-error: true
+        env:
+          FORMAT: youtube
+          STORY: ${{ steps.pick.outputs.id }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
+        run: |
+          mkdir -p youtube; cp out/review.json youtube/ || true
+          python ammamma/make.py voice && python ammamma/make.py render
+          python -m quality gate "$STORY" youtube/short.mp4 || true
+          cp youtube/quality-report.json out/youtube-report.json && cp youtube/short.mp4 out/youtube.mp4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.pick.outputs.id
         with:
@@ -143,7 +159,8 @@ jobs:
           T="ammamma-$ID-${{ github.run_id }}"
           TITLE=$(python -c "import json;m=json.load(open('out/meta.json'));print(m['title']+(' · '+m['label'] if m.get('label') else ''))")
           { echo "TAG=$T"; echo "TITLE=$TITLE"; } >> "$GITHUB_ENV"
-          gh release create "$T" out/short.mp4 out/meta.json out/cover.jpg out/quality-report.json out/asset-manifest.json --repo "${{ github.repository }}" --prerelease \
+          EXTRA=(); [ ! -f out/youtube.mp4 ] || EXTRA=(out/youtube.mp4 out/youtube-report.json)
+          gh release create "$T" "${EXTRA[@]}" out/short.mp4 out/meta.json out/cover.jpg out/quality-report.json out/asset-manifest.json --repo "${{ github.repository }}" --prerelease \
             --title "అమ్మమ్మ కథలు · $TITLE" --notes "Daily story $ID."
           { echo "## 🎬 $TITLE"; echo "Video: Releases → $T"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Mark it done

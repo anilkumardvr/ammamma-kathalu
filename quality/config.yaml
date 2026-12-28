@@ -11,12 +11,12 @@ links:
   youtube_code: ammamma
   instagram_name: ammammakathaluworld       # its id is found through the linked Facebook page
 audience:
-  daily: families with children from about 5 years, made for kids on YouTube
+  daily: "the whole family, from about 5 years; only the YouTube copy of a story marked for everyone is not made for kids"
   wide: everybody from about 12 years, not made for kids
 sources_needed: {daily: 0, wide: 0}
 source_kinds: [original, folk tale, traditional, public domain, vikram]      # a story that says nothing about its origin is not accepted
 originality:
-  fixed_lines: ["పిల్లలూ, ఈ రోజు కథ వింటారా?", "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?"]
+  fixed_lines: ["పిల్లలూ, ఈ రోజు కథ వింటారా?"]
   limits:                       # 0 = nothing alike, 1 = the same. Measured on 2026-12-27: different stories stay under 0.06 / 0.31 / 0.30 / 0.47 / 0.39 (the old betaal tales apart)
     copied: {reject: 0.15, warn: 0.07}
     wording: {reject: 0.45, warn: 0.35}

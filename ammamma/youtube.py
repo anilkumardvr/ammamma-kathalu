@@ -38,6 +38,8 @@ WORDS = [
 ]
 LISTS = ['Kathalu', 'కథలు', 'Stories']  # added to the channel's playlists with one of these in the title
 OUT = Path('publish')
+COPY, REPORT = 'youtube.mp4', 'youtube-report.json'  # a daily story's own copy for YouTube, in its release
+CHILD = re.compile(r'kids|moral|bedtime|పిల్లల|నీతి|neethi', re.I)
 
 
 def for_kids(meta):
@@ -55,6 +57,28 @@ def about(meta):
     return '\n'.join([*lines, '🎨 The pictures and voices are made with AI tools.'])
 
 
+def for_all(meta):
+    """the title, text and words of a story for every age"""
+    te, en = meta.get('caption') or (meta['script'][-1], meta['english'][-1])
+    label = f' ({meta["label"]})' if meta.get('label') else ''
+    return (
+        f'{meta["title"]}{label} | Telugu Family Story'[:100],
+        f'{te} 👵🏽📖\n{en}\n\nఅమ్మమ్మ చెప్పే కథ, ఇంటిల్లిపాదికీ. మరిన్ని కథల కోసం Subscribe చేసుకోండి.\nA Telugu story for the whole family, told by Ammamma.\n\n{about(meta)}\n\n{TAGS}',
+    )
+
+
+def own_copy(tag, report):
+    """may the YouTube copy of this release be used? Its own checks must have passed, and it must be exactly that file. When only its points
+    were too few, the owner's yes for the story counts for it too"""
+    r = json.loads(ig.gh('api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/tags/{tag}'))
+    names = {a['name']: a for a in r['assets']}
+    if COPY not in names or not report:
+        return False
+    if any(report['hard'].values()) or report.get('dry_run'):
+        return False
+    return report.get('video_sha256') == (names[COPY].get('digest') or '').removeprefix('sha256:')
+
+
 def details(meta):
     te, en = meta.get('caption') or (meta['script'][-1], meta['english'][-1])
     label = f' ({meta["label"]})' if meta.get('label') else ''
@@ -66,7 +90,11 @@ def details(meta):
 
 
 def files(tag):
+    """(title, text, words, made for kids?) and the video itself as publish/short.mp4: the YouTube copy when there is a good one, else the
+    video that Instagram has too. That one speaks to children, so it always stays marked as made for kids"""
     OUT.mkdir(exist_ok=True)
+    for old in (COPY, REPORT):
+        (OUT / old).unlink(missing_ok=True)
     ig.gh(
         'release',
         'download',
@@ -82,8 +110,16 @@ def files(tag):
         'short.mp4',
         '-p',
         'cover.jpg',
+        '-p',
+        'youtube*',
     )
-    return details(json.loads((OUT / 'meta.json').read_text(encoding='utf-8')))
+    meta = json.loads((OUT / 'meta.json').read_text(encoding='utf-8'))
+    report = json.loads((OUT / REPORT).read_text(encoding='utf-8')) if (OUT / REPORT).is_file() else None
+    if own_copy(tag, report):
+        (OUT / COPY).replace(OUT / 'short.mp4')
+        if not for_kids(meta):
+            return *for_all(meta), [w for w in WORDS if not CHILD.search(w)], False
+    return *details(meta), WORDS, True
 
 
 def mark(tag, line):
@@ -110,8 +146,8 @@ def due(rels, day):
     return out
 
 
-def go(api, tag, video, title, first, pause):
-    missing = api.finish(video, OUT / 'cover.jpg', LISTS if first else [], True, pause=pause)
+def go(api, tag, video, title, kids, first, pause):
+    missing = api.finish(video, OUT / 'cover.jpg', LISTS if first else [], kids, pause=pause)
     link = f'https://youtube.com/shorts/{video}'
     mark(tag, f'youtube: posted {link}')
     print('YouTube:', link, *missing)
@@ -128,15 +164,16 @@ def main(what, pause=15):
         return
     rels = ig.releases()
     if what == 'test':
-        title, text = files(rels[-1]['tag_name'])
-        video = api.upload(OUT / 'short.mp4', 'Test ' + title[:90], text, WORDS, True)
-        missing = api.finish(video, OUT / 'cover.jpg', [], True, 'private', pause)
+        title, text, words, kids = files(rels[-1]['tag_name'])
+        video = api.upload(OUT / 'short.mp4', 'Test ' + title[:90], text, words, kids)
+        missing = api.finish(video, OUT / 'cover.jpg', [], kids, 'private', pause)
         print('Test video is private:', video, '· missing:', missing or 'nothing')
         return
     for r in rels:  # uploaded earlier but not public yet
         m = re.fullmatch(r'private (\S+)', entry(r) or '')
         if m:
-            go(api, r['tag_name'], m[1], files(r['tag_name'])[0], False, pause)
+            title, _, _, kids = files(r['tag_name'])
+            go(api, r['tag_name'], m[1], title, kids, False, pause)
     todo = due(rels, ig.today())
     if not todo:
         print('Nothing new for YouTube')
@@ -145,16 +182,16 @@ def main(what, pause=15):
         if not ok:
             print(f'::error::{tag} is not uploaded: {why}')
             continue
-        title, text = files(tag)
+        title, text, words, kids = files(tag)
         mark(tag, 'youtube: uploading')  # first: the same story must never go up twice
         try:
-            video = api.upload(OUT / 'short.mp4', title, text, WORDS, True, pause)
+            video = api.upload(OUT / 'short.mp4', title, text, words, kids, pause)
         except yt_api.Failed as e:
             if getattr(e, 'code', 500) < 500:
                 mark(tag, None)  # surely not there: the backup start tries again
             raise
         mark(tag, f'youtube: private {video}')
-        go(api, tag, video, title, True, pause)
+        go(api, tag, video, title, kids, True, pause)
 
 
 if __name__ == '__main__':

@@ -12,6 +12,14 @@ cta:
 ask: "అయితే మన ఛానల్‌ని ఇప్పుడే సబ్‌స్క్రైబ్ చేసుకోండి!"
 # Ammamma's talking clips (ammamma/talking/) at the start and the end of every story: on or off.
 talking: 'on'
+# A big weekend story begins with these words and then its own hook; the tale follows at once (the owner's wish of 2026-12-27).
+weekend_opening: "ఈ రోజు కథ"
+reel_opening: "పిల్లలూ, ఈ రోజు కథ వింటారా?"      # its vertical first half on Instagram keeps the older opening
+# The daily story's own copy for YouTube: Ammamma alone (ammamma/talking/youtube-opening.mp4 and youtube-goodbye.mp4 belong to exactly these
+# words). Instagram keeps the lines above (the owner's wishes of 2026-12-27).
+youtube:
+  opening: "ఈ రోజు ఒక మంచి కథ చెప్పుకుందామా?"
+  goodbye: "ఈ రోజు కథ మీకు నచ్చినట్లయితే, మీ ఇంట్లో వాళ్లకి షేర్ చేయండి, మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి కథలో మళ్లీ కలుద్దాం!"
 # After the big weekend story on YouTube.
 weekend_cta: "కథ నచ్చిందా? అయితే ఫాలో చేయండి, షేర్ చేయండి, సబ్‌స్క్రైబ్ చేయండి! ప్రతి వారం ఒక పెద్ద కథ చెబుతాను."
 # The vertical first half for Instagram ends with the line "reel" (no Reel is made while that line is missing).
@@ -19,7 +27,7 @@ reel: "తర్వాత ఏమైందో తెలుసుకోవాల�
 reel_foot: "పూర్తి కథ మన YouTube ఛానల్‌లో"
 # Weekend stories with `audience: everyone` (the owner's wish of 2026-12-27): made for all ages, so nobody is spoken to as a child.
 everyone:
-  opening: "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?"
+  opening: "ఈ రోజు ఒక మిస్టరీ కథ వింటారా?"      # only for the vertical first half on Instagram
   weekend_cta: "కథ నచ్చిందా? అయితే ఫాలో చేయండి, షేర్ చేయండి, సబ్‌స్క్రైబ్ చేయండి! ప్రతి వారం ఒక పెద్ద కథ చెబుతాను."
   reel: "తర్వాత ఏమైందో తెలుసుకోవాలా? పూర్తి కథ కోసం, మన యూట్యూబ్ ఛానల్ అమ్మమ్మ కథలు సబ్‌స్క్రైబ్ చేసుకుని, అందులో చూడండి! యూట్యూబ్ లింక్ మన బయోలో ఉంది. ప్రతి వారం ఒక పెద్ద కథ చెప్తాను."
 # Spoken instead of the goodbye when a long tale goes on in the next video (the same evening or the next morning).

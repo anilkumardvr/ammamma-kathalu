@@ -131,12 +131,23 @@ def reused(s, m, reg):
 
 
 def examine(
-    sid, video=None, out='out', reg=None, kind=None, dry=False, ask=licences.eleven, extra=(), listen=audio.transcribe
+    sid,
+    video=None,
+    out='out',
+    reg=None,
+    kind=None,
+    dry=False,
+    ask=licences.eleven,
+    extra=(),
+    listen=audio.transcribe,
+    copy=False,
 ):
     from . import media
 
     out = Path(out)
     s = config.story(sid)
+    if copy:  # the YouTube copy has its own opening and speaks to nobody as a child
+        s['lines'] = [config.neutral(x) for x in s['lines'][1:]]
     reg = registry.sync() if reg is None else reg
     kind = kind or ('wide' if s['wide'] else 'daily')
     q = config.settings()['quality']

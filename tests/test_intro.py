@@ -45,6 +45,16 @@ class Intro(unittest.TestCase):
             self.assertLess(max(pixel(v, 4)[:2]), 200)
             self.assertGreater(pixel(v, 5.5)[1], 200)
 
+    def test_the_youtube_copy_begins_with_the_logo(self):
+        with tempfile.TemporaryDirectory() as d:
+            v = Path(d) / 'short.mp4'
+            files = ['-f', 'lavfi', '-i', 'color=red:s=1080x1920:r=30:d=3', '-f', 'lavfi', '-i', 'sine=300:d=3']
+            sp.run(['ffmpeg', '-v', 'error', *files, v], check=True)
+            self.assertEqual(intro.before(v, [ROOT / 'ammamma/brand/intro.mp4'], fade=0.3), 2)
+            self.assertEqual(intro.seconds(v), 5)
+            self.assertLess(pixel(v, 1)[0], 200)
+            self.assertGreater(pixel(v, 3)[0], 200)
+
     def test_the_notice_and_the_opening_before_a_long_story(self):
         with tempfile.TemporaryDirectory() as d:
             v = Path(d) / 'short.mp4'
