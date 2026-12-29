@@ -729,6 +729,15 @@ def sample():
     )
 
 
+def fits(rows, size, most=960):
+    """the biggest size, up to this one, at which every row stays inside the picture, measured with the real letters:
+    a row that is too wide would be broken in two and printed over the next one"""
+    from PIL import ImageFont
+
+    f = ImageFont.truetype(str(A / 'fonts/Ramabhadra.ttf'), 200)
+    return min(size, int(200 * most / max(f.getlength(r) for r in rows)))
+
+
 def opening_title(end):
     """the tale's mystery in big letters while Ammamma asks her opening question, from the very first picture. It stands below the children's faces;
     the subtitle of her question goes above her head meanwhile."""
@@ -739,7 +748,7 @@ def opening_title(end):
         if len(t) > 12 and len(w) > 1
         else [t]
     )
-    size = int(min(310, 1000 / (0.22 * max(map(len, rows)))))
+    size = fits(rows, int(min(310, 1000 / (0.22 * max(map(len, rows))))))
     pitch = int(size * 0.68)
     out = ''
     for i, row in enumerate(rows):
@@ -748,7 +757,7 @@ def opening_title(end):
             lambda m: f'{{\\fnNoto Sans Telugu\\b1\\fs{int(size * 0.6)}}}{m[1]}{{\\fnRamabhadra\\b0\\fs{size}}}',
             row,
         )  # Ramabhadra has none of these here
-        out += f'Dialogue: 1,{stamp(0)},{stamp(end)},Name,,0,0,0,,{{\\pos(540,{1540 - pitch * (len(rows) - 1 - i)})\\fs{size}\\bord12\\1c&H{"55D0FF" if i == len(rows) - 1 else "FFFFFF"}&\\fad(0,250)}}{row}\n'
+        out += f'Dialogue: 1,{stamp(0)},{stamp(end)},Name,,0,0,0,,{{\\q2\\pos(540,{1540 - pitch * (len(rows) - 1 - i)})\\fs{size}\\bord12\\1c&H{"55D0FF" if i == len(rows) - 1 else "FFFFFF"}&\\fad(0,250)}}{row}\n'
     return out
 
 
