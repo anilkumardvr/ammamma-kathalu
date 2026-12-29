@@ -232,6 +232,8 @@ class Daily(unittest.TestCase):
         self.assertNotIn('⚠️', str(f.log))
 
     def test_four_videos_are_kept_ready(self):
+        usual, p.quiet = p.quiet, lambda what: False  # an ordinary day, whatever quiet_days.txt says
+        self.addCleanup(setattr, p, 'quiet', usual)
         import runpy
         import subprocess
 

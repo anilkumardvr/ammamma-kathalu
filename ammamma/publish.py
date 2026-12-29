@@ -89,9 +89,16 @@ def extra_today():
     return f.read_text(encoding='utf-8').split('\n').count(today()) if f.exists() else 0
 
 
+def quiet(what):
+    """is this a quiet day in India for "one post" or "no making"? (quiet_days.txt)"""
+    f = Path('quiet_days.txt')
+    return f.is_file() and any(x.startswith(today()) and what in x for x in f.read_text(encoding='utf-8').splitlines())
+
+
 def slot_done(rels):
+    when = r'\w+' if quiet('one post') else slot()  # one video on a quiet day: 9 pm only helps out when 6:30 pm failed
     return (
-        sum(bool(re.search(rf'^{POSTED} \d+ {today()} {slot()}$', r['body'] or '', re.M)) for r in rels) > extra_today()
+        sum(bool(re.search(rf'^{POSTED} \d+ {today()} {when}$', r['body'] or '', re.M)) for r in rels) > extra_today()
     )
 
 
@@ -366,6 +373,8 @@ if __name__ == '__main__':
         for i in range(1 + extra_today()):
             due(rest == ['last'] and i == 0)  # an extra day: two stories, one right after the other
     elif what == 'needed':
+        if quiet('no making'):
+            sys.exit('A quiet day (quiet_days.txt): nothing new is made')
         rels = releases()
         if len(in_line(rels)) >= 4 * (1 + extra_today()):
             sys.exit('The next four videos are already waiting')

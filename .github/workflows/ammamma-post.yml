@@ -49,7 +49,9 @@ jobs:
       - name: Get the next story ready early
         if: "!cancelled() && steps.post.outputs.posted == 'yes'"
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh workflow run ammamma-tomorrow.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          if grep -q "^$(TZ=Asia/Kolkata date +%F) .*no making" quiet_days.txt; then echo "A quiet day: nothing new is made"; exit 0; fi
+          gh workflow run ammamma-tomorrow.yml --repo "$GITHUB_REPOSITORY" --ref main
       - name: Start the second post of the day (it waits until 9 pm India)
         if: "!cancelled() && inputs.second != true && (steps.post.outcome == 'success' || steps.post.outputs.posted == 'yes')"
         env: { GH_TOKEN: "${{ github.token }}" }
