@@ -232,8 +232,6 @@ class Daily(unittest.TestCase):
         self.assertNotIn('⚠️', str(f.log))
 
     def test_four_videos_are_kept_ready(self):
-        usual, p.quiet = p.quiet, lambda what: False  # an ordinary day, whatever quiet_days.txt says
-        self.addCleanup(setattr, p, 'quiet', usual)
         import runpy
         import subprocess
 
@@ -241,6 +239,7 @@ class Daily(unittest.TestCase):
             rels = [dict(tag_name=f'ammamma-{x}-1', body=p.READY, created_at=x) for x in 'abcde'[:n]]
             with (
                 mock.patch.object(Path, 'exists', lambda f: False),
+                mock.patch.object(Path, 'is_file', lambda f: False),  # no quiet day
                 mock.patch.dict(os.environ, GITHUB_REPOSITORY='o/r'),
                 mock.patch.object(sys, 'argv', ['publish.py', 'needed']),
                 mock.patch.object(subprocess, 'run', lambda *a, **k: mock.Mock(stdout=json.dumps([rels]))),
