@@ -24,10 +24,7 @@ from pathlib import Path
 
 from . import analytics, audio, brief, config, costs, gate, guard, licences, registry, review, secrets
 
-YOUTUBE = (
-    os.environ.get('FORMAT') == 'youtube'
-)  # the copy of a daily story for YouTube: same tale, other opening and goodbye
-OUT = Path('youtube' if YOUTUBE else 'out')
+OUT = Path('out')
 
 
 def summary(text):
@@ -86,6 +83,10 @@ def main(what, *rest):
             t = media.timing_of(v)
             seen = media.sheet(v, media.moments(media.probe(v)['seconds'], t), OUT / 'frames.jpg')
         near = gate.check_script(s, registry.sync())
+        meta = OUT / 'meta.json'
+        if meta.is_file() and json.loads(meta.read_text(encoding='utf-8')).get('neutral'):  # what is really said in it
+            first = config.read(config.ROOT / 'ammamma/brand.yaml')['youtube']['opening']
+            s['lines'] = [first, *map(config.neutral, s['lines'][1:])]
         (OUT / 'review-input.md').write_text(review.brief(s, seen, near), encoding='utf-8')
     elif what == 'verdict':
         bad = review.load(OUT / 'review.json')[1]
@@ -93,10 +94,7 @@ def main(what, *rest):
         return 3 if bad else 0
     elif what in ('gate', 'dry-run'):
         v = Path(video(rest))
-        more = {}
-        if YOUTUBE:  # its recordings were listened to in the other copy
-            more = dict(listen=lambda *a: None, copy=True)
-        r = gate.examine(rest[0], v if v.is_file() else None, OUT, dry=what == 'dry-run', **more)
+        r = gate.examine(rest[0], v if v.is_file() else None, OUT, dry=what == 'dry-run')
         summary(gate.text(r))
         if (
             os.environ.get('GITHUB_OUTPUT')

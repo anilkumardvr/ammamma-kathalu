@@ -35,11 +35,16 @@ story = yaml.safe_load(SFILE.read_text(encoding='utf-8'))
 EVERYONE = story.get('audience') == 'everyone'
 if EVERYONE:
     brand.update({k: brand['everyone'][k] for k in ('weekend_cta', 'reel')})
-# FORMAT=youtube (voice, render): the copy of a daily story for YouTube. Ammamma alone with one short line, the logo, the tale, her goodbye;
-# nobody is spoken to as a child. Without it the video has the older form, which Instagram keeps (the owner's wishes of 2026-12-27).
-YOUTUBE = os.getenv('FORMAT') == 'youtube' and story.get('long') is True and story.get('wide') is not True
+# A daily story has one form, for Instagram and YouTube alike (the owner's wish of 2026-12-31): Ammamma alone with one short line, the logo, the
+# overview question, the tale, her goodbye; nobody is spoken to as a child. The file itself keeps the older line 1. FORMAT=older makes the older form.
+YOUTUBE = (
+    sys.argv[1:2] in (['voice'], ['render'], ['preview'], ['credits'])
+    and os.getenv('FORMAT') != 'older'
+    and story.get('long') is True
+    and story.get('wide') is not True
+    and all((A / 'talking' / f'youtube-{x}.mp4').is_file() for x in ('opening', 'goodbye'))
+)
 if YOUTUBE:
-    OUT = Path('youtube')
     story['shots'][0][0] = brand['youtube']['opening']
     for x in story['shots']:
         x[0] = config.neutral(x[0])
@@ -1136,6 +1141,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     )
     meta['english'] = story.get('english') or [''] * N
     meta['cta'] = CTA
+    if YOUTUBE:
+        meta['neutral'] = True  # speaks to nobody as a child: quality/ and youtube.py need to know
     if story.get('caption'):
         meta['caption'] = story['caption']
     if WIDE:

@@ -140,21 +140,20 @@ def examine(
     ask=licences.eleven,
     extra=(),
     listen=audio.transcribe,
-    copy=False,
 ):
     from . import media
 
     out = Path(out)
     s = config.story(sid)
-    if copy:  # the YouTube copy has its own opening and speaks to nobody as a child
-        s['lines'] = [config.neutral(x) for x in s['lines'][1:]]
     reg = registry.sync() if reg is None else reg
     kind = kind or ('wide' if s['wide'] else 'daily')
     q = config.settings()['quality']
     timing = media.timing_of(video) if video else None
-    m = media.measure(video, s, timing) if video else None
     meta = out / 'meta.json'
     meta = json.loads(meta.read_text(encoding='utf-8')) if meta.is_file() else None
+    if (meta or {}).get('neutral'):  # its opening is the channel's own, and it speaks to nobody as a child
+        s['lines'] = [config.neutral(x) for x in s['lines'][1:]]
+    m = media.measure(video, s, timing) if video else None
     script = check_script(s, reg)
     rights = licences.manifest(s, video, ask=ask, extra=extra)
     verdict, unread = review.load(out / 'review.json')

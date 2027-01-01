@@ -21,8 +21,8 @@ weekend_opening: "ఈ రోజు కథ"
 # weekend story at the end of line 1.
 overview: "తెలుసుకుందామా?"
 reel_opening: "పిల్లలూ, ఈ రోజు కథ వింటారా?"      # its vertical first half on Instagram keeps the older opening
-# The daily story's own copy for YouTube: Ammamma alone (ammamma/talking/youtube-opening.mp4 and youtube-goodbye.mp4 belong to exactly these
-# words). Instagram keeps the lines above (the owner's wishes of 2026-12-27).
+# The opening and goodbye of every daily story, on Instagram and YouTube (the owner's wish of 2026-12-31): Ammamma alone (ammamma/talking/youtube-opening.mp4 and youtube-goodbye.mp4 belong to exactly these
+# words). The lines above are only used when these two clips are missing.
 youtube:
   opening: "ఈ రోజు ఒక మంచి కథ చెప్పుకుందామా?"
   goodbye: "ఈ రోజు కథ మీకు నచ్చినట్లయితే, మీ ఇంట్లో వాళ్లకి షేర్ చేయండి, మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి కథలో మళ్లీ కలుద్దాం!"

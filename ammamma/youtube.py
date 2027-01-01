@@ -38,7 +38,7 @@ WORDS = [
 ]
 LISTS = ['Kathalu', 'కథలు', 'Stories']  # added to the channel's playlists with one of these in the title
 OUT = Path('publish')
-COPY, REPORT = 'youtube.mp4', 'youtube-report.json'  # a daily story's own copy for YouTube, in its release
+COPY, REPORT = ig.COPY, ig.COPY_REPORT
 CHILD = re.compile(r'kids|moral|bedtime|పిల్లల|నీతి|neethi', re.I)
 
 
@@ -67,18 +67,6 @@ def for_all(meta):
     )
 
 
-def own_copy(tag, report):
-    """may the YouTube copy of this release be used? Its own checks must have passed, and it must be exactly that file. When only its points
-    were too few, the owner's yes for the story counts for it too"""
-    r = json.loads(ig.gh('api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/tags/{tag}'))
-    names = {a['name']: a for a in r['assets']}
-    if COPY not in names or not report:
-        return False
-    if any(report['hard'].values()) or report.get('dry_run'):
-        return False
-    return report.get('video_sha256') == (names[COPY].get('digest') or '').removeprefix('sha256:')
-
-
 def details(meta):
     te, en = meta.get('caption') or (meta['script'][-1], meta['english'][-1])
     label = f' ({meta["label"]})' if meta.get('label') else ''
@@ -90,8 +78,9 @@ def details(meta):
 
 
 def files(tag):
-    """(title, text, words, made for kids?) and the video itself as publish/short.mp4: the YouTube copy when there is a good one, else the
-    video that Instagram has too. That one speaks to children, so it always stays marked as made for kids"""
+    """(title, text, words, made for kids?) and the video itself as publish/short.mp4: the video that
+    Instagram has too. Releases made before 2026-12-31 have a copy of their own for YouTube; without a good one they speak to children and stay
+    marked as made for kids"""
     OUT.mkdir(exist_ok=True)
     for old in (COPY, REPORT):
         (OUT / old).unlink(missing_ok=True)
@@ -115,10 +104,12 @@ def files(tag):
     )
     meta = json.loads((OUT / 'meta.json').read_text(encoding='utf-8'))
     report = json.loads((OUT / REPORT).read_text(encoding='utf-8')) if (OUT / REPORT).is_file() else None
-    if own_copy(tag, report):
+    if ig.own_copy(tag, report):
         (OUT / COPY).replace(OUT / 'short.mp4')
         if not for_kids(meta):
             return *for_all(meta), [w for w in WORDS if not CHILD.search(w)], False
+    elif meta.get('neutral') and not for_kids(meta):  # since 2026-12-31 Instagram and YouTube have the same video
+        return *for_all(meta), [w for w in WORDS if not CHILD.search(w)], False
     return *details(meta), WORDS, True
 
 

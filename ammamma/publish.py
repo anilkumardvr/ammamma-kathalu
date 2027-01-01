@@ -33,6 +33,10 @@ STARTED, POSTED = 'instagram: started', 'instagram: posted'
 READY, HELD = 'instagram: ready', 'instagram: held'
 REVIEW = 'instagram: review'  # waits for the owner: the quality gate did not approve it
 OWNER = 'anilkumardvr'
+COPY, COPY_REPORT = (
+    'youtube.mp4',
+    'youtube-report.json',
+)  # older releases: the same story with the new opening and goodbye
 # Instagram allows five hashtags per post: three of our own + one trending pair, a different pair every day
 TAGS = '#AmmammaKathalu #TeluguStories #MoralStories'
 TRENDING = ('#ViralReels #TrendingReels', '#ReelsInstagram #ExplorePage', '#Trending #IndianReels')
@@ -125,6 +129,28 @@ def approved(tag):
             gh('api', '-H', 'Accept: application/octet-stream', files[gate.REPORT]['url'].split('api.github.com/')[-1])
         )
     return gate.allowed(report, (files.get('short.mp4') or {}).get('digest'), report is None and older(tag))
+
+
+def own_copy(tag, report):
+    """may the YouTube copy of this release be used? Its own checks must have passed, and it must be exactly that file. When only its points
+    were too few, the owner's yes for the story counts for it too"""
+    r = json.loads(gh('api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/tags/{tag}'))
+    names = {a['name']: a for a in r['assets']}
+    if COPY not in names or not report:
+        return False
+    if any(report['hard'].values()) or report.get('dry_run'):
+        return False
+    return report.get('video_sha256') == (names[COPY].get('digest') or '').removeprefix('sha256:')
+
+
+def best_video(tag):
+    """the file for Instagram: in releases made before 2026-12-31 the copy with the new opening, when its own checks passed (the owner's wish)"""
+    assets = json.loads(gh('api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/tags/{tag}'))['assets']
+    url = next((a['url'] for a in assets if a['name'] == COPY_REPORT), None)
+    if not url:
+        return 'short.mp4'
+    report = json.loads(gh('api', '-H', 'Accept: application/octet-stream', url.split('api.github.com/')[-1]))
+    return COPY if own_copy(tag, report) else 'short.mp4'
 
 
 def review(tag):
@@ -319,7 +345,9 @@ def post(tag, live=True, again=False):
         sys.exit('This video has no narration, so it will not be posted.')
     base = f'https://graph.facebook.com/{API}'
     user = account(base)
-    fields = dict(media_type='REELS', video_url=link(repo, tag), caption=caption(meta), share_to_feed='true')
+    fields = dict(
+        media_type='REELS', video_url=link(repo, tag, best_video(tag)), caption=caption(meta), share_to_feed='true'
+    )
     fields.update(is_ai_generated='true')  # Instagram's AI label: pictures and voices are made with AI tools
     thumb = link(repo, tag, 'cover.jpg')
     fields.update(dict(cover_url=thumb) if thumb else dict(thumb_offset='1500'))

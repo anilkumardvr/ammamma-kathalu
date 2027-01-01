@@ -129,9 +129,18 @@ class YouTube(unittest.TestCase):
         d = y.details(dict(title='a', caption=['a', 'b'], kind='traditional', source='Traditional Indian folk tale'))[1]
         self.assertIn('An old Indian folk tale', d)
 
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_the_shared_video_of_a_story_for_everyone_is_not_made_for_kids(self):
+        for neutral, audience, kids in ((True, 'everyone', False), (True, None, True), (False, 'everyone', True)):
+            with tempfile.TemporaryDirectory() as d:
+                meta = dict(title='t', caption=['a', 'b'], audience=audience, neutral=neutral)
+                gh = lambda *a: (Path(d) / 'meta.json').write_text(json.dumps(meta))
+                with (
+                    mock.patch.object(y, 'OUT', Path(d)),
+                    mock.patch.object(y.ig, 'gh', gh),
+                    mock.patch.object(y.ig, 'own_copy', lambda *a: False),
+                    mock.patch.dict(os.environ, GITHUB_REPOSITORY='a/b'),
+                ):
+                    self.assertEqual(y.files('tag')[3], kids)
 
     def test_only_the_good_own_copy_of_a_story_for_everyone_is_not_made_for_kids(self):
         good = dict(hard=dict(file=[]), video_sha256='abc', decision='approved')
@@ -164,3 +173,7 @@ if __name__ == '__main__':
                 self.assertEqual((kids, (out / 'short.mp4').read_text()), want)
                 self.assertEqual('Kids' in title, kids)
                 self.assertEqual(any('kids' in w for w in words), kids)
+
+
+if __name__ == '__main__':
+    unittest.main()

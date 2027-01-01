@@ -120,6 +120,7 @@ class Fake:
             mock.patch.object(p, 'call', self.call),
             mock.patch.object(p, 'link', lambda *a: 'https://x'),
             mock.patch.object(p, 'approved', lambda tag: (self.ok, 'because')),
+            mock.patch.object(p, 'best_video', lambda tag: 'short.mp4'),
         ):
             os.chdir(d)
             try:
@@ -158,6 +159,19 @@ class Post(unittest.TestCase):
         with mock.patch.object(p, 'slot', lambda *a: 'pm'):
             self.assertTrue(f.run(p.due))
         self.assertEqual((f.log, p.state(f.rels[A])), (['create'], 'review'))
+
+    def test_instagram_gets_the_copy_with_the_new_opening_when_it_is_good(self):
+        for hard, digest, want in (
+            ({}, 'ab', 'youtube.mp4'),
+            ({'file': ['x']}, 'ab', 'short.mp4'),
+            ({}, 'cd', 'short.mp4'),
+        ):
+            names = ('short.mp4', 'youtube.mp4', 'youtube-report.json')
+            assets = [dict(name=n, digest=f'sha256:{digest}', url=f'https://api.github.com/x/{n}') for n in names]
+            report = dict(hard=hard, video_sha256='ab')
+            gh = lambda *a: json.dumps(report if 'octet-stream' in ' '.join(a) else dict(assets=assets))
+            with mock.patch.object(p, 'gh', gh), mock.patch.dict(os.environ, GITHUB_REPOSITORY='o/r'):
+                self.assertEqual(p.best_video(A), want)
 
     def test_the_report_must_belong_to_the_file(self):
         report = dict(decision='approved', score=90, video_sha256='ab', hard={})
