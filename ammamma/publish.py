@@ -85,7 +85,9 @@ def set_state(tag, line):
 def in_line(rels):
     """one video per story: the newest copy, in the place of the first one"""
     line = list({story_of(r['tag_name']): r for r in rels if state(r['body']) == 'ready'}.values())
-    return sorted(line, key=lambda r: story_of(r['tag_name']) not in first_today())  # a stable sort: the others keep their order
+    return sorted(
+        line, key=lambda r: story_of(r['tag_name']) not in first_today()
+    )  # a stable sort: the others keep their order
 
 
 def first_today():
