@@ -57,6 +57,21 @@ class Stories(unittest.TestCase):
                 (a / 'stories/b.yaml').write_text('')
                 self.assertTrue(plan.pick()['id'].startswith('katha-2'))
 
+    def test_a_series_rests_between_its_stories(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = Path(d)
+            (a / 'stories').mkdir()
+            (a / 'tales.yml').write_text('tales: [{id: new, kind: k, hint: h}]')
+            (a / 'waiting.txt').write_text('r2\nx\n')
+            with mock.patch.multiple(plan, A=a, STORIES=a / 'stories', series=lambda: [{'r1', 'r2'}]):
+                (a / 'done.txt').write_text('r1\n')
+                self.assertEqual(plan.queue(), ['x'])
+                (a / 'done.txt').write_text('r1\nx\n')
+                self.assertEqual(plan.queue(), [])
+                self.assertEqual(plan.pick()['id'], 'new')  # meanwhile another tale is written
+                (a / 'done.txt').write_text('r1\nx\ny\nz\n')
+                self.assertEqual(plan.queue(), ['r2'])
+
 
 class Fake:
     """an in-memory GitHub and Instagram"""

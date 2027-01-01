@@ -49,7 +49,7 @@ jobs:
         run: |
           git pull -q --rebase || true
           if [ -z "$IN_ID" ] && ! python ammamma/publish.py needed; then exit 0; fi      # both videos of the day are ready
-          ids="$IN_ID"; [ -n "$ids" ] || ids=$(cat ammamma/waiting.txt 2>/dev/null)
+          ids="$IN_ID"; [ -n "$ids" ] || ids=$(python ammamma/plan.py queue)
           for id in $ids; do
             grep -qx "$id" ammamma/done.txt 2>/dev/null && [ -z "$IN_ID" ] && continue
             if STORY="$id" python ammamma/make.py ready; then { echo "id=$id"; echo "draw="; } >> "$GITHUB_OUTPUT"; break; fi
@@ -63,6 +63,10 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y ffmpeg g++ fonts-noto-core
           fc-match 'Noto Sans Telugu' | grep -i Telugu
+      - name: Figure finder for the soft movement (free, open source, runs here)
+        if: steps.pick.outputs.id
+        continue-on-error: true          # without it the pictures still move, only the people don't breathe
+        run: python -m venv .soft && .soft/bin/pip install -q mediapipe==0.10.18
       - name: Use the owner's Google Flow clip, if one was added
         if: steps.pick.outputs.id
         env: { GH_TOKEN: "${{ github.token }}", ID: "${{ steps.pick.outputs.id }}" }

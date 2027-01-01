@@ -14,6 +14,7 @@ import subprocess as sp
 import sys
 from pathlib import Path
 
+import plan as tales
 import publish
 import yaml
 
@@ -56,10 +57,7 @@ def release(story):
 
 def todo():
     """the next waiting story, unless it was already offered"""
-    done = set((A / 'done.txt').read_text().split()) if (A / 'done.txt').exists() else set()
-    waiting = (
-        [i for i in (A / 'waiting.txt').read_text().split() if i not in done] if (A / 'waiting.txt').exists() else []
-    )
+    waiting = tales.queue()
     return waiting[0] if waiting and not release(waiting[0]) else ''
 
 

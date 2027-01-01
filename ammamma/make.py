@@ -13,6 +13,7 @@ import ending
 import intro
 import numpy as np
 import providers
+import soft
 import yaml
 from scipy.io import wavfile
 
@@ -226,6 +227,26 @@ def clip_frames(src, n):
         'rawvideo',
         '-',
     ]
+
+
+SOFT = (os.getenv('MOTION') or brand.get('motion')) == 'soft' and LONG and not WIDE
+
+
+def moving_map(i):
+    """what moves in picture i, for soft.cpp. The figures are found by .soft/bin/python (mediapipe); without it only the rest moves"""
+    raw, out, tool = WORK / f'{i}.rgb', WORK / f'{i}.mask', Path(os.getenv('SOFT_PYTHON') or '.soft/bin/python')
+    mask = None
+    if tool.is_file():
+        r = sp.run(
+            [str(tool), str(A / 'soft.py'), 'mask', str(W), str(H), str(raw), str(out)], capture_output=True, text=True
+        )
+        if r.returncode:
+            print(f'::warning::No figures for picture {i + 1}: {r.stderr[-200:]}')
+        else:
+            mask = np.fromfile(out, np.uint8).reshape(H, W) / 255
+    both = WORK / f'{i}.soft'
+    both.write_bytes(raw.read_bytes() + soft.field(np.fromfile(raw, np.uint8).reshape(H, W, 3), mask).tobytes())
+    return both
 
 
 def art():
@@ -958,7 +979,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     (WORK / 'titles.ass').write_text(ass)
     LINES, SPEED = lines, speed
     bed(cuts, preview)
-    run('g++', '-O3', '-fopenmp', f'-DWIDTH={W}', f'-DHEIGHT={H}', A / 'camera.cpp', '-o', WORK / 'camera')
+    run(
+        'g++',
+        '-O3',
+        '-fopenmp',
+        f'-DWIDTH={W}',
+        f'-DHEIGHT={H}',
+        A / ('soft.cpp' if SOFT else 'camera.cpp'),
+        '-o',
+        WORK / 'camera',
+    )
     args = [
         'ffmpeg',
         '-v',
@@ -1018,7 +1048,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         str(OUT / 'short.mp4'),
     ]
     FS = 1080 * 1920 * 3
-    X = 12  # 0.4 s crossfade into each next shot, the total stays exact
+    X = 18 if SOFT else 12  # 0.6 or 0.4 s crossfade into each next shot, the total stays exact
     with sp.Popen(args, stdin=sp.PIPE) as enc:
         tail = []
         views = [(i, x[2], cuts[i], cuts[i + 1], clip(i)) for i, x in enumerate(shots)]
@@ -1031,7 +1061,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             cut = INTRO and v == 0  # a clean cut where the intro goes in
             blend_in = 0 if v == len(views) - 1 or cut else X
             n = stop - begin + blend_in
-            with (WORK / f'{i}.rgb').open('rb') as src:
+            with (moving_map(i) if SOFT and not moving else WORK / f'{i}.rgb').open('rb') as src:
                 cam = sp.Popen(
                     clip_frames(moving, n)
                     if moving
