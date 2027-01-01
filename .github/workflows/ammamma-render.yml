@@ -157,14 +157,18 @@ jobs:
           [ "$PUBLISH" = yes ] || python -m quality queue "$ID" "$TAG"
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          for i in 1 2 3; do
-            git pull --rebase -q || true
-            grep -qx "$ID" ammamma/done.txt 2>/dev/null || echo "$ID" >> ammamma/done.txt
-            sed -i "/^$ID$/d" ammamma/waiting.txt 2>/dev/null || true
-            git add ammamma/done.txt ammamma/waiting.txt history
-            git commit -qm "Story rendered: $ID" || break
-            git push -q && break; sleep 5
+          grep -qx "$ID" ammamma/done.txt 2>/dev/null || echo "$ID" >> ammamma/done.txt
+          sed -i "/^$ID$/d" ammamma/waiting.txt 2>/dev/null || true
+          git add ammamma/done.txt ammamma/waiting.txt history
+          git diff --cached --quiet && exit 0
+          git commit -qm "Story rendered: $ID"
+          # somebody may have pushed while the video was made: take that in first, then try again
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -q && git push -q && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
           done
+          echo "::error::$ID is made, but could not be marked as done"; exit 1
       - name: Put it in line for the peak hour and tell the owner
         if: steps.pick.outputs.id && (github.event_name != 'workflow_dispatch' || github.event.inputs.story_id == '' || github.event.inputs.in_line == 'true') && vars.AMMAMMA_POST == 'on' && (steps.q2.outputs.publish || steps.q.outputs.publish) == 'yes'
         env: { GH_TOKEN: "${{ github.token }}" }
