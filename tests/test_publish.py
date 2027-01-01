@@ -281,6 +281,22 @@ class Daily(unittest.TestCase):
 
         self.assertEqual([needed(n) for n in range(6)], [True, True, True, True, False, False])
 
+    def test_a_story_for_a_special_day_goes_first_only_on_that_day(self):
+        rels = [dict(tag_name=f'ammamma-{x}-1', body=p.READY) for x in 'abc']
+        names = lambda: [p.story_of(r['tag_name']) for r in p.in_line(rels)]
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'ammamma').mkdir()
+            (Path(d) / 'ammamma/first_posts.txt').write_text('# note\n2027-01-01 c\n')
+            old = os.getcwd()
+            os.chdir(d)
+            try:
+                with mock.patch.object(p, 'today', lambda: '2027-01-01'):
+                    self.assertEqual(names(), ['c', 'a', 'b'])
+                with mock.patch.object(p, 'today', lambda: '2027-01-02'):
+                    self.assertEqual(names(), ['a', 'b', 'c'])
+            finally:
+                os.chdir(old)
+
     def test_ready_then_one_a_time_in_order(self):
         f = Fake([(A, 'n'), (B, 'n')])
         f.run(p.ready, A)

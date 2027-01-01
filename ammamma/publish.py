@@ -84,7 +84,15 @@ def set_state(tag, line):
 
 def in_line(rels):
     """one video per story: the newest copy, in the place of the first one"""
-    return list({story_of(r['tag_name']): r for r in rels if state(r['body']) == 'ready'}.values())
+    line = list({story_of(r['tag_name']): r for r in rels if state(r['body']) == 'ready'}.values())
+    return sorted(line, key=lambda r: story_of(r['tag_name']) not in first_today())  # a stable sort: the others keep their order
+
+
+def first_today():
+    """the stories that go out before all others today (India): lines "YYYY-MM-DD story-id" in ammamma/first_posts.txt"""
+    f = Path('ammamma/first_posts.txt')
+    rows = [x.split() for x in f.read_text(encoding='utf-8').splitlines()] if f.is_file() else []
+    return {x[1] for x in rows if len(x) == 2 and x[0] == today()}
 
 
 def extra_today():

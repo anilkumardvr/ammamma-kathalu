@@ -1,0 +1,2 @@
+# A story for a special day goes out first on that day: date in India, then the story id. All others keep their order after it.
+2027-01-01 katha-45-the-new-year-phone
