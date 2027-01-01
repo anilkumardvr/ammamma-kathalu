@@ -12,6 +12,9 @@ shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
   - glow
+- - ఈ రోజు రాజుగారి వింత పొడుపుకథకి, సరైన జవాబు ఎవరు చెప్పారో తెలుసుకుందామా?
+  - The king sits on his throne with a mysterious smile and a finger on his lips, a crowd of puzzled people looks up at him, wide shot from behind the crowd, morning light
+  - glow
 - - ఒక రాజుకి తెలివైనవాళ్లంటే చాలా ఇష్టం. ఒక రోజు ఆయన సభలో, తన ముగ్గురు పండితులకి ఒక పొడుపుకథ వేశాడు.
   - The king leans forward on his throne with one finger raised, the three scholars sit before him with their palm-leaf books, wide shot, morning light through the pillars
   - glow
@@ -68,6 +71,7 @@ shots:
   - glow
 english:
 - Children, will you hear a story today?
+- Shall we find out today who gave the right answer to the king's strange riddle?
 - A king loved clever people. One day in his court he gave his three scholars a riddle.
 - It grows when you give it, it shrinks when you hide it. What is it, asked the king. The scholars scratched their heads!
 - 'Gold, great king, said one scholar. The king laughed: gold gets less when you give it away!'
@@ -88,13 +92,14 @@ english:
 - What we know does not run out when we share it, dears, it grows! So whom will you teach something today?
 cover: Extreme close-up of the little girl Malli with two red-ribboned braids laughing proudly, her very fluffy white sheep pressed against her cheek with a puzzled look, upper half of the picture, one simple fresh green background
 sounds:
-  6: Many old palm-leaf pages being turned quickly
-  7: A big village drum struck three times
-  8: LIB sheep
-  11: LIB birds
-  13: A few sheep bleating happily on a hillside
-  16: A sheep munching crisp dry leaves
+  7: Many old palm-leaf pages being turned quickly
+  8: A big village drum struck three times
+  9: LIB sheep
+  12: LIB birds
+  14: A few sheep bleating happily on a hillside
+  17: A sheep munching crisp dry leaves
 flow:
-  shot: 13
+  shot: 14
   motion: Malli points to the rock with her crook while the sheep nod their heads and one of them blinks slowly
 drawn: 10
+pictures: [1, 21, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]

@@ -14,6 +14,9 @@ ask: "అయితే మన ఛానల్‌ని ఇప్పుడే స�
 talking: 'on'
 # A big weekend story begins with these words and then its own hook; the tale follows at once (the owner's wish of 2026-12-27).
 weekend_opening: "ఈ రోజు కథ"
+# Every story has one overview question near the start that ends with this word (the owner's wish of 2026-12-31): a daily story as line 2, a
+# weekend story at the end of line 1.
+overview: "తెలుసుకుందామా?"
 reel_opening: "పిల్లలూ, ఈ రోజు కథ వింటారా?"      # its vertical first half on Instagram keeps the older opening
 # The daily story's own copy for YouTube: Ammamma alone (ammamma/talking/youtube-opening.mp4 and youtube-goodbye.mp4 belong to exactly these
 # words). Instagram keeps the lines above (the owner's wishes of 2026-12-27).

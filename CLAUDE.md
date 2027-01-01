@@ -2,7 +2,7 @@
 
 This repo makes Telugu animated stories of **at least 2 minutes 40 seconds (and under three)** for children and families: a warm grandmother (అమ్మమ్మ)
 tells a short tale with a surprise and a kind lesson. **Since 2026-12-26 there is no Vikramarka and no Betaal any more: the tale starts right after her opening
-question** (the owner's wish). Your only job in the run is to WRITE the story file. The workflow
+question and one overview question about today's story** (the owner's wishes). Your only job in the run is to WRITE the story file. The workflow
 draws, voices, renders and publishes it. Nobody is watching: never ask questions, decide and finish.
 
 ## What to write
@@ -22,7 +22,7 @@ Instagram post), `world` (one English paragraph: the setting plus the FIXED look
 ## Never repeat a story
 Before writing, read the titles, morals and shots of every file in `ammamma/stories/` and every hint in
 `ammamma/tales.yml`. The new tale needs a different plot, different characters and a different
-moral. Vary the second line, the setting and the jokes too. The check rejects stories that are too close.
+moral. Vary the third line, the setting and the jokes too. The check rejects stories that are too close.
 
 ## Never a template (YouTube pays only for original, authentic stories)
 YouTube allows the same opening and goodbye, but not "the same kind of person in the same situation with the same outcome", and nothing that looks mass-produced. Before writing, read the
@@ -39,7 +39,7 @@ six newest stories and write down for yourself, for each: who it is about, the p
 YouTube doesn't pay for channels whose videos are one template with other words in it. So before you write, read `out/writer-brief.md` (the run makes it): the last stories, all titles, and the ways of telling that are free.
 - Choose one free way of telling, write its name into the field `telling:` and really build the tale that way: another opening scene, another turn, another rhythm of short and long lines, other pictures.
 - `python -m quality script <id>` compares the text, the plot, the title and the topic with everything ever written here. Too close means: write a really new one. Other names and places are not enough.
-- What stays the same on purpose: her first line, her goodbye, and how she looks and sounds. Everything else changes.
+- What stays the same on purpose: her first line, the form of the overview question in line 2, her goodbye, and how she looks and sounds. Everything else changes.
 
 ## Stories of today (the owner's wish of 2026-12-27)
 At least every second story plays **now, in Andhra Pradesh or Telangana**: hints that begin with TODAY. The owner's own ideas come first. `katha-26-the-upside-down-paper.yaml` is the model.
@@ -54,15 +54,15 @@ At least every second story plays **now, in Andhra Pradesh or Telangana**: hints
 
 ## A mystery the child wants solved (the owner's wish of 2026-12-26)
 Stories with a riddle in the title and stories with animals are watched far more than others. So **every tale has one question that stays open until near the end** (who took the
-ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 or 3 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.
+ladoos? why did the parrot come back?), also a traditional one and an animal tale. Line 2 opens it, a clue or a wrong guess keeps it alive in the middle, the surprise answers it.
 Mysteries here are warm and playful, never frightening.
 - **`title` asks that question or names the secret** ("ఆ బాటసారి ఎవరు?", "చిలుక ఎందుకు తిరిగొచ్చింది?"), under 28 characters, and never gives the answer away. It stands in big letters on the
   screen from the first moment and on the thumbnail. When a better on-screen wording needs other words, add `hook` (same length); normally leave it out.
 - When you invent a tale yourself, take turns: a mystery, then an animal story.
 
 ## Two hooks in every story, not more (the owner's wish of 2026-12-27)
-The video starts as always: the fixed line 1, then the tale begins calmly in line 2 (see "The pattern").
-1. **Line 2 or 3:** the question of the story opens.
+The video starts as always with the fixed line 1.
+1. **Line 2:** the overview question (see "The pattern"). It opens the question of the story; line 3 then begins the tale calmly.
 2. **The middle (about 40 to 60% of the lines):** a clue, a wrong guess or a turn that makes this question bigger and ends open.
 
 ## Length: at least 2 minutes 40 seconds (the owner's wish of 2026-12-27)
@@ -90,10 +90,15 @@ your one file: write line 1 as always; in the YouTube copy it is replaced, and t
 **Line 1 is always exactly "పిల్లలూ, ఈ రోజు కథ వింటారా?"** Her animated talking clip belongs to these words (`ammamma/talking/`): add or change nothing. The
 workflow adds the spoken subscribe line right after it. The scene of shot 1 is still written (Ammamma with the children), in case the clip is switched off.
 
-**Line 2 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
-No frame, no riddle-giver, no "listen to this story".
+**Line 2 is the story overview question (the owner's wish of 2026-12-31).** One sentence that says who today's story is about and what they face, and invites the listener to find out. It begins with "ఈ రోజు" and ends
+with "తెలుసుకుందామా?", 40 to 110 characters, without a voice mark: "ఈ రోజు చిన్ని తన మేకపిల్లని కాపాడటానికి ఏం చేసిందో తెలుసుకుందామా?"
+- It names the main character (or the secret) and the real problem of this very story, and never gives the answer or the surprise away. Simple words, correct endings; not the title word for word.
+- Its picture shows that character in front of that problem, not Ammamma and not the solution. The older stories, also the models, don't have this line yet: write it all the same.
 
-**The tale, 14 to 17 shots.**
+**Line 3 starts the tale at once**: "ఒక ఊళ్లో ... అనే ... ఉండేవాడు." or another first line that puts the child in the middle of the place. Vary it from story to story.
+No frame, no riddle-giver, no second invitation to listen.
+
+**The tale, 13 to 16 shots.**
 - A child who has never heard it must follow every step. One step per shot, in the order it happens, nothing skipped.
 - Introduce each person by name and who they are BEFORE they do anything. Say whose thing it is, who does what, and why.
 - Let the people speak in their own words and always say who is speaking ("... అన్నాడు సోము").

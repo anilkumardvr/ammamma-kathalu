@@ -13,6 +13,9 @@ shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
   - glow
+- - ఈ రోజు బడి మూసేసినా, రవి ఒకే ఒక్క పుస్తకంతో పరీక్షకి ఎలా సిద్ధమయ్యాడో తెలుసుకుందామా?
+  - RAVI hugs the one very thick orange guide book to his chest and looks up at a tall empty bookshelf, tiny tiled house, low angle, soft morning light
+  - glow
 - - రవి ఇప్పుడు పదో తరగతికి వచ్చాడు! ఒక రోజు పొద్దున్నే బడికి వెళ్తే, గేటుకి పెద్ద తాళం. లోపల ఒక్క పిల్లాడు కూడా లేడు!
   - RAVI with his schoolbag stands before the closed iron gate of the big school and holds a heavy padlock in his hand, the yard behind is empty, wide shot, grey morning
   - mist
@@ -22,7 +25,7 @@ shots:
 - - ఆ రోజుల్లో ఊళ్లో పరిస్థితులు బాగోలేవు. అందుకే కర్ఫ్యూ పెట్టారు. అంటే, అందరూ క్షేమంగా ఇళ్లలోనే ఉండాలి అని!
   - A completely empty quiet street with closed blue and green doors, families look out of their windows, a single dog lies in the middle of the road, calm wide shot, soft grey light
   - mist
-- - ఒక వారమే అనుకున్నారు. కానీ నెలలు గడిచిపోయాయి! బడి లేదు, మాస్టారు లేరు. పరీక్షలు మాత్రం దగ్గరికొస్తున్నాయి!
+- - ఒక వారమే అనుకున్నారు. కానీ నెలలు గడిచిపోయాయి! పరీక్షలు మాత్రం దగ్గరికొస్తున్నాయి!
   - RAVI sits at the window with his chin on his hands, outside the same tree is shown green on one side and bare on the other as months pass, medium shot from behind
   - mist
 - - రవి తన నోటు పుస్తకాలు తిరగేశాడు. సగం పాఠాలు అసలు మొదలే కాలేదు! స్నేహితులని అడుగుదామంటే, బయటికి వెళ్లడానికి లేదు.
@@ -69,10 +72,11 @@ shots:
   - glow
 english:
 - Children, will you hear a story today?
+- Shall we find out today how Ravi got ready for his exam with one single book, though the school was closed?
 - Ravi was in class ten now! One morning at school there was a big lock on the gate. Not one child was inside!
 - The old watchman sat beside the gate. Go home, son. Nobody knows when the school will open again, he said.
 - 'Those days things were not calm in the town. So there was a curfew: everyone had to stay safe at home!'
-- They thought it was for a week. But months went by! No school, no teachers. Yet the exams were coming closer!
+- They thought it was for a week. But months went by! Yet the exams were coming closer!
 - Ravi leafed through his notebooks. Half of the lessons had not even begun! He could not go out to ask his friends.
 - 'Ravi had only one thing: a class ten guide! All the lessons in that one book. But would it be enough?'
 - At first he understood nothing. There was nobody to ask! Then Ravi had a funny idea.
@@ -89,12 +93,12 @@ english:
 - A school can be locked, dears, but not a mind that wants to learn! And what did father say to those marks? That is the next story!
 cover: Extreme close-up of a fifteen-year-old boy with wavy black hair who hugs one very thick worn orange book sewn with red thread and looks up with brave shining eyes, upper half of the picture, one simple background
 sounds:
-  2: A heavy padlock rattling on an iron gate
-  4: LIB dog
-  9: LIB hen
-  10: A goat bleating once, short and funny
-  12: LIB crickets
-  16: A pen writing very quickly on paper
+  3: A heavy padlock rattling on an iron gate
+  5: LIB dog
+  10: LIB hen
+  11: A goat bleating once, short and funny
+  13: LIB crickets
+  17: A pen writing very quickly on paper
 flow:
-  shot: 10
+  shot: 11
   motion: The goat opens its mouth and shakes its ears while the mother rocks with laughter

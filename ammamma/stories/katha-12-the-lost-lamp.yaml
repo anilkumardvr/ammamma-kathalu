@@ -12,6 +12,9 @@ shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
   - glow
+- - ఈ రోజు గోపి, తాత దీపం వెనకున్న రహస్యాన్ని ఎలా కనిపెట్టాడో తెలుసుకుందామా?
+  - Gopi peeps around the corner of a stone house with wide curious eyes at a glowing brass lantern far down the dark lane, close shot from behind his shoulder, night
+  - glow
 - - ఒక కొండ ఊళ్లో శివయ్య అనే తాత ఉండేవాడు. ఆయనకి కళ్లు కనిపించవు. అయినా రాత్రిపూట, దీపం పట్టుకునే నడిచేవాడు.
   - Sivayya walks slowly down a dark stone lane with his stick, his brass lantern throwing a warm golden circle on the walls, full body, night, seen from the front
   - glow
@@ -27,7 +30,7 @@ shots:
 - - శివయ్య కోప్పడలేదు. చిన్నగా నవ్వి, {elder} ఒక రోజు నీకే తెలుస్తుంది బాబూ {ammamma} అని, కర్ర తట్టుకుంటూ వెళ్లిపోయాడు.
   - Close-up of Sivayya's calm wrinkled face with closed eyes and a knowing smile, the lantern glowing under his chin line, the boy small and puzzled far behind
   - mist
-- - గోపికి రాత్రంతా అదే ఆలోచన. తాతకి కుక్కలంటే భయమా? లేక, ఆ దీపంలో ఏదైనా నిధి దాచాడా? వాడికి నిద్రే పట్టలేదు!
+- - గోపికి రాత్రంతా అదే ఆలోచన. తాతకి కుక్కలంటే భయమా? లేక, ఆ దీపంలో ఏదైనా నిధి దాచాడా?
   - Gopi lies awake on his mat with wide eyes and imagines a brass lantern full of glittering gems floating above him, dreamy close shot, blue night
   - swarm
 - - పొద్దున్నే తాత ఇంటికి వెళ్లి, దీపం లోపల తొంగి చూశాడు. నూనె, వత్తి, అంతే! నిధి లేదు, మంత్రం లేదు. మరి ఆ రహస్యం ఏంటి?
@@ -68,12 +71,13 @@ shots:
   - glow
 english:
 - Children, will you hear a story today?
+- Shall we find out today how Gopi discovered the secret behind grandpa's lamp?
 - In a hill village lived grandfather Sivayya. He could not see. Yet at night he always walked with a lamp.
 - Why does a man who cannot see need a lamp? Everyone asked themselves that! But whoever asked, he only smiled.
 - In the same village lived a naughty boy, Gopi. One night he saw the lamp, sat on a wall and burst out laughing.
 - Grandpa, day and night are the same for you! So why this lamp, asked Gopi, hopping in front of him.
 - Sivayya was not angry. He smiled and said, one day you will know, child, and walked on, tapping his stick.
-- Gopi thought about it all night. Is grandpa afraid of dogs? Or has he hidden a treasure in the lamp? He could not sleep!
+- Gopi thought about it all night. Is grandpa afraid of dogs? Or has he hidden a treasure in the lamp?
 - In the morning he went and peeped into the lamp. Oil and a wick, nothing else! No treasure, no magic. Then what was the secret?
 - That evening Gopi played with a new ball. Lost in his game, he did not notice it was getting dark! His friends had all gone home.
 - Then the ball rolled into a dark lane. Stop, stop, called Gopi and ran after it.
@@ -88,13 +92,14 @@ english:
 - See, children? The small light we carry shows someone else the way! But don't you run alone in the dark!
 cover: Extreme close-up of the blind old man Sivayya's gentle smiling face with closed eyes, a bright glowing brass lantern held beside his cheek, upper half of the picture, one simple dark blue night background
 sounds:
-  2: A wooden walking stick tapping slowly on a stone lane
-  7: LIB dog
-  10: A small cloth ball bouncing and bare feet running on stone
-  11: LIB owl
-  13: A pebble dropping into a deep well with an echoing splash
-  17: A small oil lamp being lit with a soft flicker
+  3: A wooden walking stick tapping slowly on a stone lane
+  8: LIB dog
+  11: A small cloth ball bouncing and bare feet running on stone
+  12: LIB owl
+  14: A pebble dropping into a deep well with an echoing splash
+  18: A small oil lamp being lit with a soft flicker
 flow:
-  shot: 5
+  shot: 6
   motion: Gopi hops and points at the lantern while Sivayya slowly tilts his head and the flame flickers
 drawn: 9
+pictures: [1, 21, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]

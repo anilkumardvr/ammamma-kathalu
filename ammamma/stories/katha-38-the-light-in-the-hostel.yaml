@@ -13,6 +13,9 @@ shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
   - glow
+- - ఈ రోజు రవి తన చదువు ఆగిపోకుండా కాపాడుకోవడానికి ఏం చేశాడో తెలుసుకుందామా?
+  - RAVI stands in the village courtyard at dusk and holds his schoolbag tightly to his chest with a worried but determined face, close shot from slightly below, warm last light
+  - glow
 - - రవి గుర్తున్నాడా? బడి మూసేసినా, ఒకే ఒక్క పుస్తకంతో చదివి, పదో తరగతి పాసయ్యాడు! కానీ, పాయింట్లు ఎన్నో తెలుసా?
   - RAVI sits on the doorstep with a thick worn orange book on his knees and smiles hopefully, the postman comes down the village lane, medium shot, morning sun
   - glow
@@ -69,6 +72,7 @@ shots:
   - glow
 english:
 - Children, will you hear a story today?
+- Shall we find out today what Ravi did to save his studies from being stopped?
 - Do you remember Ravi? The school was closed, but he passed class ten with one single book! But do you know how many points he had?
 - Five and a half out of ten! Nobody asked how hard he had worked. The whole house went silent.
 - If it goes on like this we will stop your studies, said father loudly. Ravi's heart sank.
@@ -89,12 +93,12 @@ english:
 - Low marks, dears? That is not the end, it is the first page! When you don't understand, ask your teacher without fear!
 cover: Extreme close-up of a sixteen-year-old boy with wavy black hair whose tired but shining eyes are lit from below by a warm lamp in the dark, an open book glows in front of him, no readable text, upper half of the picture, one simple dark blue background
 sounds:
-  5: LIB crickets
-  10: LIB night-wind
-  11: LIB door-creak
-  14: A few boys laughing together in a corridor
-  16: A classroom of children clapping their hands
-  18: The soft hum inside a flying airplane
+  6: LIB crickets
+  11: LIB night-wind
+  12: LIB door-creak
+  15: A few boys laughing together in a corridor
+  17: A classroom of children clapping their hands
+  19: The soft hum inside a flying airplane
 flow:
-  shot: 12
+  shot: 13
   motion: The teacher points at the notebook with his pen and the boy nods and writes while the lamp light flickers softly

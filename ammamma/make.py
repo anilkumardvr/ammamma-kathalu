@@ -76,7 +76,10 @@ if REEL:
     OUT, LONGEST, CTA = Path('reel'), 178, brand['reel']
     OUT.mkdir(exist_ok=True)
     shots[:] = shots[: story['teaser']]
+    asked = re.split(r'(?<=[.!?…])\s+', shots[0][0].strip())[-1]  # the overview question at the end of line 1
     shots[0][0] = brand['everyone']['opening'] if EVERYONE else brand['reel_opening']  # Instagram keeps its opening
+    if asked.endswith(brand['overview']):
+        shots[0][0] += ' ' + asked
     N = len(shots)
 PW, PH = (1080, 1920) if REEL else (W, H)  # the finished frame
 STAND = (
@@ -1158,6 +1161,10 @@ def check():
             sys.exit(
                 f'line 1 is "{brand["weekend_opening"]}" and then the hook of this very story, 45 to 130 characters in all'
             )
+        if STORY > 'weekend-2027-01-03-ravi' and not te[0].endswith(brand['overview']):
+            sys.exit(
+                f'line 1 ends with the overview question of this story: "... {brand["overview"]}" (see WEEKEND.md)'
+            )
     if EVERYONE:
         # YouTube asks who a video is really made for: one that speaks to children must stay "made for kids"
         words = ' '.join(
@@ -1180,6 +1187,12 @@ def check():
         sys.exit('No Betaal and no Vikramarka any more: the tale starts right after the opening line (see CLAUDE.md)')
     if STORY not in done and LONG and not WIDE and not (PART and PART[0] > 1) and te[0] != OPENING:
         sys.exit(f'line 1 is always exactly: {OPENING}')
+    # since Dec 31 2026 line 2 says what today's story is about, as a question (the owner's wish)
+    if STORY not in done and LONG and not WIDE and not (PART and PART[0] > 1):
+        if not (te[1].startswith('ఈ రోజు ') and te[1].endswith(brand['overview']) and 40 <= len(te[1]) <= 110):
+            sys.exit(
+                f'line 2 is the overview question: "ఈ రోజు ... {brand["overview"]}", 40 to 110 characters (see CLAUDE.md)'
+            )
     # the first weekend story was five minutes, the next ones seven to eight. From January 9 2027 a finished video is always longer than
     # eight minutes, also with a fast voice: only then may YouTube show an advertisement in the middle (the owner wants to earn)
     old = STORY == 'weekend-2026-12-27'
