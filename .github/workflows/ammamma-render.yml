@@ -64,7 +64,7 @@ jobs:
           sudo apt-get install -y ffmpeg g++ fonts-noto-core
           fc-match 'Noto Sans Telugu' | grep -i Telugu
       - name: Figure finder for the soft movement (free, open source, runs here)
-        if: steps.pick.outputs.id
+        if: steps.pick.outputs.id && vars.AMMAMMA_MOTION == 'soft'
         continue-on-error: true          # without it the pictures still move, only the people don't breathe
         run: python -m venv .soft && .soft/bin/pip install -q mediapipe==0.10.18
       - name: Use the owner's Google Flow clip, if one was added

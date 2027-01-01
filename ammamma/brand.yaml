@@ -10,9 +10,9 @@ cta:
   - "పిల్లలూ, జీవితంలో ఎలాంటి అడ్డంకులు వచ్చినా భయపడకండి, ధైర్యంగా ముందుకు వెళ్లండి! కథ నచ్చిందా? అయితే మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి కథలో మళ్లీ కలుద్దాం!"
 # Spoken right after line 1 ("పిల్లలూ, ఈ రోజు కథ వింటారా?"), on the same picture: together they are the owner's own opening.
 ask: "అయితే మన ఛానల్‌ని ఇప్పుడే సబ్‌స్క్రైబ్ చేసుకోండి!"
-# How the pictures of the daily stories move (the owner's wish of 2026-12-31). soft: the camera glides, people breathe and sway, leaves stir
-# (ammamma/soft.cpp). classic: only the camera moves, as before.
-motion: soft
+# How the pictures of the daily stories move. classic: the camera moves over the picture (the owner's choice of 2026-12-31, after seeing both).
+# soft: people breathe and sway, leaves stir (ammamma/soft.cpp); not used.
+motion: classic
 # Ammamma's talking clips (ammamma/talking/) at the start and the end of every story: on or off.
 talking: 'on'
 # A big weekend story begins with these words and then its own hook; the tale follows at once (the owner's wish of 2026-12-27).
