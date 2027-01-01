@@ -129,6 +129,8 @@ class YouTube(unittest.TestCase):
         d = y.details(dict(title='a', caption=['a', 'b'], kind='traditional', source='Traditional Indian folk tale'))[1]
         self.assertIn('An old Indian folk tale', d)
 
+
+class Audience(unittest.TestCase):
     def test_the_shared_video_of_a_story_for_everyone_is_not_made_for_kids(self):
         for neutral, audience, kids in ((True, 'everyone', False), (True, None, True), (False, 'everyone', True)):
             with tempfile.TemporaryDirectory() as d:

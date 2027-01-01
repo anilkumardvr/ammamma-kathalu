@@ -104,11 +104,11 @@ def files(tag):
     )
     meta = json.loads((OUT / 'meta.json').read_text(encoding='utf-8'))
     report = json.loads((OUT / REPORT).read_text(encoding='utf-8')) if (OUT / REPORT).is_file() else None
-    if ig.own_copy(tag, report):
+    own = ig.own_copy(tag, report)
+    if own:
         (OUT / COPY).replace(OUT / 'short.mp4')
-        if not for_kids(meta):
-            return *for_all(meta), [w for w in WORDS if not CHILD.search(w)], False
-    elif meta.get('neutral') and not for_kids(meta):  # since 2026-12-31 Instagram and YouTube have the same video
+    # since 2026-12-31 Instagram and YouTube have the same video, and it speaks to nobody as a child (`neutral`)
+    if (own or meta.get('neutral')) and not for_kids(meta):
         return *for_all(meta), [w for w in WORDS if not CHILD.search(w)], False
     return *details(meta), WORDS, True
 
