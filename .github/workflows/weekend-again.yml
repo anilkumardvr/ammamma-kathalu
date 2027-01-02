@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     env: { STORY: "${{ inputs.story }}", DAY: "${{ inputs.day }}" }
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: main }
       - env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
         run: python3 ammamma/weekend.py move "$STORY" "$DAY" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -39,9 +39,9 @@ jobs:
       AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
       AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: main }
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - name: Install renderer
         run: |
@@ -51,7 +51,7 @@ jobs:
         uses: ./.github/actions/chatgpt-pictures
         with: { story: "${{ matrix.story }}", token: "${{ secrets.SECRETS_TOKEN }}" }
       - name: Its voices, music and sounds
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ matrix.story }}", restore-keys: audio- }
       - run: python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover
       - name: Review and quality gate
@@ -61,7 +61,7 @@ jobs:
       - name: The old video keeps its place when the new one is not approved
         if: steps.q.outputs.publish != 'yes'
         run: echo "::error::not approved, see the quality report in the summary"; exit 1
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ammamma-${{ matrix.story }}
           path: |
@@ -79,5 +79,5 @@ jobs:
         run: python ammamma/make.py voice && python ammamma/make.py render && python ammamma/make.py cover && python ammamma/weekend.py keep "$STORY"
       - name: Keep new sounds for reruns
         if: always() && hashFiles('ak-audio/**') != ''
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: ak-audio, key: "audio-${{ github.run_id }}-${{ matrix.story }}" }
