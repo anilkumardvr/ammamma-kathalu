@@ -64,6 +64,8 @@ audio:                          # ElevenLabs makes all sound (quality/audio.py).
   reuse_window: 8               # library sounds: heard in reuse_most of the last reuse_window videos = they rest (the writer is told)
   reuse_most: 4
   repeated_speech: 0.1          # so much of a narration may be phrases of an earlier one ("he said"); more stops the video
+  echo: 0.7                     # a line in which two pieces sound this much alike is listened to (about 45 credits) and spoken again when a word
+                                # really came twice. `listen: all` in a story file listens to every line of it
   pronunciation:                # ElevenLabs Scribe writes down what it hears in the riskiest lines and it is compared with the script
     listen_seconds: 40          # 0 = off; 40 s cost about 220 credits
     model: scribe_v3

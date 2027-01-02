@@ -267,19 +267,53 @@ TELLER = {}  # her pitch, pace and room for such a story: brand.yaml's weekend_t
 MOOD = ''  # how Ammamma tells the whole story, as a voice direction: make.py sets it for the weekend ghost stories
 
 
+LISTEN_ALL = False  # make.py: `listen: all` in the story file
+
+
 def narrate(line, cast=None):
-    """one voice; a character's line that comes out far too fast has lost words, so it is spoken again"""
-    if not cast:
-        return speak(MOOD + ' ' + line if MOOD and not line.startswith('[') else line)
+    """one voice. A character's line that comes out far too fast has lost words, and sometimes the voice says a word twice: then it is spoken again"""
+    if not cast and MOOD and not line.startswith('['):
+        line = MOOD + ' ' + line
     best = None
     for seed in range(3):
         got = speak(line, cast, seed)
-        if best is None or len(got[0]) > len(best[0]):
-            best = got
-        if len(best[0]) / SR >= 0.055 * len(plain(line)):
+        short = bool(cast) and len(got[0]) / SR < 0.055 * len(plain(line))
+        twice = [] if short else stumbles(line, got[0], cast, seed)
+        faults = (short, sum(map(len, twice)), -len(got[0]) if short else 0)
+        if best is None or faults < best[0]:
+            best = (faults, got)
+        if not short and not twice:
             break
-        print('A line came out too short: once more', flush=True)
-    return best
+        print(
+            'A line came out too short: once more' if short else f'Spoken twice: {" ".join(twice)}. Once more',
+            flush=True,
+        )
+    return best[1]
+
+
+def request(line, cast=None, seed=0):
+    voice = quote(cast['id'] if cast else setting('AMMAMMA_VOICE_ID'), safe='')
+    model = os.environ.get('AMMAMMA_MODEL', 'eleven_v3').strip() or 'eleven_v3'
+    body = {'text': line, 'language_code': 'te', 'model_id': model}
+    if seed:
+        body['seed'] = seed
+    return f'text-to-speech/{voice}/with-timestamps', body
+
+
+def stumbles(line, x, cast, seed):
+    """the words that are heard twice although the script has them once. Each recording is listened to only once"""
+    key = hashlib.sha256(json.dumps(list(request(line, cast, seed)), sort_keys=True).encode()).hexdigest()[:24]
+    if (Path(__file__).parent / 'voice' / f'{key}.json').is_file():
+        return []  # the kept recordings of the talking clips
+    if not LISTEN_ALL and audio.echo(x, SR) < audio.config.settings()['audio']['echo']:
+        return []
+    f = CACHE / f'{key}.heard'
+    said = f.read_text(encoding='utf-8') if f.is_file() else audio.hear(x, SR)
+    if said is None:
+        return []
+    CACHE.mkdir(exist_ok=True)
+    f.write_text(said, encoding='utf-8')
+    return audio.doubled(said, plain(line))
 
 
 def faster(x, times, speed):
@@ -333,12 +367,8 @@ def tone(audio, cast):
 
 def speak(line, cast=None, seed=0):
     """the spoken line and the start and end of each of its words, in seconds"""
-    voice = quote(cast['id'] if cast else setting('AMMAMMA_VOICE_ID'), safe='')
-    model = os.environ.get('AMMAMMA_MODEL', 'eleven_v3').strip() or 'eleven_v3'
-    body = {'text': line, 'language_code': 'te', 'model_id': model}
-    if seed:
-        body['seed'] = seed
-    reply = json.loads(eleven(f'text-to-speech/{voice}/with-timestamps', body, 'Narration'))
+    path, body = request(line, cast, seed)
+    reply = json.loads(eleven(path, body, 'Narration'))
     x, slow = tone(base64.b64decode(reply['audio_base64']), cast or TELLER)
     active = np.flatnonzero(np.abs(x) > 0.003)
     if not len(active):

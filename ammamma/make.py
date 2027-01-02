@@ -536,6 +536,7 @@ def voice():
     providers.MOOD, providers.TELLER = (
         (brand.get('weekend_mood') or '', brand.get('weekend_teller') or {}) if WIDE else ('', {})
     )
+    providers.LISTEN_ALL = story.get('listen') == 'all'
     if WIDE:
         os.environ.setdefault('AUDIO_CREDITS', str(config.settings()['audio']['most_credits_wide']))
     parts = [shot[0] for shot in shots] + [CTA]

@@ -26,6 +26,7 @@ class Audio(unittest.TestCase):
         self.calls = []
         for m in (
             mock.patch.object(p, 'CACHE', Path(t.name) / 'c'),
+            mock.patch.object(p.audio, 'hear', return_value=None),
             mock.patch.dict(os.environ, dict(ELEVENLABS_API_KEY='k', AMMAMMA_VOICE_ID='v')),
         ):
             m.start()
@@ -122,6 +123,40 @@ class Audio(unittest.TestCase):
         with mock.patch.object(p, 'post', no):
             with self.assertRaises(SystemExit):
                 p.music('x')
+
+
+class SpokenTwice(unittest.TestCase):
+    def test_words_heard_twice(self):
+        self.assertEqual(p.audio.doubled('ఎలా తెలుసుకుందామా సుకుందామా?', 'ఎలా తెలుసుకుందామా?'), ['సుకుందామా'])
+        self.assertEqual(p.audio.doubled('ఎలా తెలుసుకుందామా', 'ఎలా తెలుసుకుందామా?'), [])
+        self.assertEqual(p.audio.doubled('టక్ టక్ అని చప్పుడు', 'టక్, టక్ అని చప్పుడు!'), [])
+
+    def test_the_sound_of_a_repeated_word(self):
+        import numpy as np
+
+        r, sr = np.random.default_rng(1), 16000
+        word = lambda: np.concatenate(
+            [np.sin(2 * np.pi * r.uniform(200, 3000) * np.arange(1600) / sr) for _ in range(5)]
+        )
+        a, b, c, d = (word() * 0.3 for _ in range(4))
+        self.assertGreater(p.audio.echo(np.concatenate([a, b, b, c]), sr), 0.9)
+        self.assertLess(p.audio.echo(np.concatenate([a, b, c, d]), sr), 0.9)
+
+
+class SpeakAgain(unittest.TestCase):
+    def test_a_line_with_a_word_twice_is_spoken_once_more(self):
+        x = np.ones(p.SR * 3, 'f4') * 0.1
+        with (
+            tempfile.TemporaryDirectory() as t,
+            mock.patch.object(p, 'CACHE', Path(t)),
+            mock.patch.object(p, 'LISTEN_ALL', True),
+            mock.patch.dict(os.environ, dict(AMMAMMA_VOICE_ID='v')),
+            mock.patch.object(p, 'speak', return_value=(x, None)) as spoke,
+            mock.patch.object(p.audio, 'hear', side_effect=['ఎలా తెలుసుకుందామా సుకుందామా', 'ఎలా తెలుసుకుందామా']),
+        ):
+            p.narrate('ఎలా తెలుసుకుందామా?')
+            p.narrate('ఎలా తెలుసుకుందామా?')  # heard before: nothing is paid again
+        self.assertEqual([c.args[2] for c in spoke.call_args_list], [0, 1, 0, 1])
 
 
 if __name__ == '__main__':

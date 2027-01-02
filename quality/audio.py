@@ -286,6 +286,65 @@ def listen(video, timing, ask=transcribe):
     return out
 
 
+# ---- a word spoken twice (the voice sometimes stumbles): found while the voice is made, so that the line can be spoken again
+
+
+def echo(x, sr):
+    """0..1: how much a piece of a third of a second sounds like the one that follows 0.28 to 1.6 s later. Free, but only a suspicion:
+    words that really come twice in the script sound alike too"""
+    import numpy as np
+
+    x = np.asarray(x, float)
+    hop, n, w = sr // 100, sr // 40, 32
+    if len(x) < sr:
+        return 0.0
+    p = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x, n)[::hop] * np.hanning(n))) ** 2
+    top = 2595 * np.log10(1 + min(7000, sr / 2) / 700)
+    hz = 700 * (10 ** (np.linspace(119, top, 28) / 2595) - 1)
+    b = np.minimum((hz * n / sr).astype(int), p.shape[1] - 2)
+    bands = np.log(np.array([p[:, b[i] : max(b[i] + 1, b[i + 2])].mean(1) for i in range(26)]).T + 1e-7)
+    waves = np.cos(np.pi * np.outer(np.arange(26) + 0.5, np.arange(1, 13)) / 26)
+    c = bands @ waves
+    c = (c - c.mean(0)) / (c.std(0) + 1e-9)
+    c /= np.linalg.norm(c, axis=1, keepdims=True) + 1e-9
+    mean = np.ones(w) / w
+    loud = np.convolve(np.sqrt(p.mean(1)), mean, 'valid')
+    floor, best = 0.3 * np.percentile(loud, 90), 0.0
+    for lag in range(28, min(160, len(c) - w)):
+        like = np.convolve((c[:-lag] * c[lag:]).sum(1), mean, 'valid')
+        ok = (loud[: len(like)] > floor) & (loud[lag : lag + len(like)] > floor)
+        if ok.any():
+            best = max(best, float(like[ok].max()))
+    return best
+
+
+def doubled(said, script):
+    """the pieces of three letters or more that are heard once more than the script has them, right beside themselves"""
+    a, b = (text.clean(x).replace(' ', '') for x in (script, said))
+    out = []
+    for op, _, _, i, j in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        bit = b[i:j]
+        if op == 'insert' and len(bit) >= 3 and (b[:i].endswith(bit) or b[j:].startswith(bit)):
+            out.append(bit)
+    return out
+
+
+def hear(x, sr):
+    """what ElevenLabs hears in this recording, or None. What it cost is counted"""
+    import numpy as np
+
+    f = io.BytesIO()
+    with wave.open(f, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
+    said = transcribe(f.getvalue(), config.settings()['audio']['pronunciation']['model'])
+    if said is not None:
+        SPENT[0] += round(len(x) / sr / 60 * config.settings()['costs']['credits_per_minute_heard'])
+    return said
+
+
 # ---- the registry of all audio
 
 

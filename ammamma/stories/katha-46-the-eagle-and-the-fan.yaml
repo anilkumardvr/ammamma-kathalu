@@ -3,6 +3,7 @@ long: true
 audience: everyone
 telling: clues
 seed: 6148
+listen: all
 kind: traditional
 source: Traditional fable, retold
 moral: Trust people for what they do, not for their sweet words.
@@ -14,7 +15,7 @@ shots:
 - - పిల్లలూ, ఈ రోజు కథ వింటారా?
   - Ammamma sits on her lamp-lit veranda at night with small grandchildren leaning close around her, one hand raised as she begins a story, warm medium shot from the front
   - glow
-- - ఈ రోజు మేఘ అనే గద్ద, తన ఈకలు అడిగే కొత్త స్నేహితుడి రహస్యం ఎలా కనిపెట్టిందో తెలుసుకుందామా?
+- - ఈ రోజు మేఘ అనే గద్ద, ఈకలు అడిగే కొత్త స్నేహితుడి రహస్యం ఎలా కనిపెట్టిందో తెలుసుకుందామా?
   - MEGHA stands on the ROCK with one long feather in her beak and looks down doubtfully at the open hand that NAGANNA stretches up to her, side view, golden evening light
   - glow
 - - నల్లమల కొండల్లో, కృష్ణా నది ఒడ్డున మేఘ అనే గద్ద ఉండేది. అది ఎగిరే ఎత్తుకి, ఏ వేటగాడి బాణమూ చేరేది కాదు!
@@ -26,7 +27,7 @@ shots:
 - - '{man} మేఘా, నువ్వు ఆకాశానికే రాణివి! మా అమ్మకి విసనకర్ర చేస్తాను, ఒక్క ఈక ఇస్తావా? ఈ చేప నీకే {ammamma} అన్నాడు నాగన్న.'
   - NAGANNA holds up one silver fish to MEGHA on the ROCK and lays his other hand on his heart, close two-shot from the side, warm sunlight
   - glow
-- - ఒక్క ఈకే కదా, అనుకుంది మేఘ. ముక్కుతో తీసి ఇచ్చేసింది. మర్నాడు నాగన్న మళ్లీ వచ్చాడు. మళ్లీ ఒక చేప, మళ్లీ ఒక ఈక!
+- - ఒక్క ఈకే కదా, అనుకుంది మేఘ. ముక్కుతో తీసి ఇచ్చేసింది. మర్నాడు నాగన్న మళ్లీ చేపతో వచ్చి, ఇంకో ఈక తీసుకెళ్లాడు!
   - Close-up of NAGANNA's fingers that take a long brown feather with a white tip from MEGHA's beak, a few more such feathers stick out of his shoulder bag, soft evening light
   - glow
 - - అలా రోజులు గడిచాయి. చేపతో పాటు కబుర్లు కూడా! నాగన్నే తన ప్రాణ స్నేహితుడు అనుకుని, మేఘ మనసులో మాటలన్నీ చెప్పేసేది.
@@ -41,13 +42,13 @@ shots:
 - - నా స్నేహితుణ్ణే అనుమానిస్తావా, అని మేఘ కసురుకుంది. కానీ ఆ రాత్రి నిద్ర పట్టలేదు. నిజమే... ఆ విసనకర్ర ఏది?
   - MEGHA sits awake on the ROCK at night with wide open eyes, in the full moon above her the thin shape of a hand fan seems to appear in the clouds, wide shot, deep blue moonlight
   - mist
-- - మర్నాడు సాయంత్రం, మేఘ చప్పుడు చేయకుండా నాగన్న గుడిసె దగ్గరికి వెళ్లింది. అమ్మ లేదు, విసనకర్ర లేదు! లోపల టక్, టక్!
+- - మర్నాడు సాయంత్రం, మేఘ చప్పుడు చేయకుండా నాగన్న గుడిసె దగ్గరికి వెళ్లింది. అమ్మ లేదు, విసనకర్ర లేదు! లోపల మాత్రం ఏదో చప్పుడు!
   - MEGHA lands softly on the fence of a lonely thatched hut at the edge of the forest, the yard is empty, orange light falls out of one small window, wide shot from behind MEGHA, dusk
   - mist
 - - కిటికీలోంచి చూసి, మేఘ ఉలిక్కిపడింది! గోడ నిండా బాణాలు! ప్రతి బాణం చివర, తను ప్రేమగా ఇచ్చిన ఈక!
   - 'View through a small window: rows of wooden arrows lean on a mud wall, each with a brown white-tipped feather at its end, MEGHA''s astonished face at the window edge in the foreground, warm lamp light'
   - glow
-- - '{man} ఈ ఈకలుంటే, బాణం ఆకాశాన్ని కూడా అందుకుంటుంది! రేపు పొద్దున్నే, ఎండ దాని కళ్లలో పడగానే కొడతా {ammamma} అని నవ్వుకున్నాడు.'
+- - '{man} ఇక నా బాణం ఆకాశాన్ని కూడా అందుకుంటుంది! రేపు పొద్దున్నే, ఎండ దాని కళ్లలో పడగానే కొడతా {ammamma} అని నవ్వుకున్నాడు.'
   - NAGANNA sits by an oil lamp, ties a brown white-tipped feather to an arrow with thread and smiles to himself, a wooden bow leans beside him, his big shadow on the wall, low angle
   - mist
 - - మేఘ కళ్లలో నీళ్లు తిరిగాయి. నేను ముందే చెప్పానుగా, అని పిచ్చుక అనలేదు. {child} బాధపడకు అక్కా, నాకో ఉపాయం తట్టింది {ammamma} అంది.
@@ -74,14 +75,14 @@ english:
 - Megha lived in the Nallamala hills by the river Krishna. No hunter's arrow could ever reach the height at which she flew!
 - One day a new man appeared near the hill. His name was Naganna. In his hand a basket of fish, all over his face a sweet smile!
 - Megha, you are the queen of the sky! I will make a hand fan for my mother, will you give me one feather? This fish is for you, said Naganna.
-- It is only one feather, thought Megha, and gave it. The next day Naganna came again. Again one fish, again one feather!
+- It is only one feather, thought Megha, and gave it. The next day Naganna came with a fish again and took another feather!
 - Days went by like that. Along with the fish came long chats! Megha thought Naganna was her dearest friend and told him everything in her heart.
 - Are you not afraid of anything, he asked once. In the early morning, when the sun falls into my eyes, I can see nothing, said Megha.
 - The sparrow in the tree heard all this. Sister Megha, he has taken so many feathers. Has he ever shown you that fan, she said.
 - Do you doubt my own friend, snapped Megha. But that night she could not sleep. It is true... where is that fan?
-- 'The next evening Megha went to Naganna''s hut without a sound. No mother, no fan! Inside: tap, tap!'
+- 'The next evening Megha went to Naganna''s hut without a sound. No mother, no fan! But inside there is some noise!'
 - Megha looked through the window and was startled! The wall was full of arrows! At the end of every arrow, a feather she had given with love!
-- With these feathers the arrow will reach even the sky! Tomorrow morning, when the sun falls into her eyes, I will shoot, he laughed to himself.
+- Now my arrow will reach even the sky! Tomorrow morning, when the sun falls into her eyes, I will shoot, he laughed to himself.
 - Tears came to Megha's eyes. The sparrow did not say, I told you so. Do not be sad, sister, I have thought of a trick, she said.
 - Day broke. On the rock, the shape of an eagle! Naganna took aim and let the arrow go. It flew and hit. But... it did not move!
 - When he went near, it was a pumpkin covered with dry grass! Oh no, she has fooled me, said Naganna.
