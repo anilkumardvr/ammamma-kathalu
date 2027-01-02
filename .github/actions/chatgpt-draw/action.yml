@@ -20,7 +20,7 @@ runs:
         SUM=$(python3 -c "import yaml,sys,hashlib,json; s=yaml.safe_load(open(sys.argv[1])); b=yaml.safe_load(open('ammamma/brand.yaml')); print(hashlib.sha256(json.dumps([s['world'],[x[1] for x in s['shots']],b['look']]).encode()).hexdigest()[:16])" "$F")
         echo "key=art-$STORY-$SUM" >> "$GITHUB_OUTPUT"
     - name: Reuse pictures already made for this story
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ak-art
         key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -70,7 +70,7 @@ runs:
         rm -f "$F"
     - name: Save the pictures made so far
       if: always() && hashFiles('ak-art/**') != ''
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ak-art
         key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
