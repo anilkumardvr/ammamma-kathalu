@@ -52,7 +52,9 @@ def about(meta):
     old = 'traditional' in (meta.get('source') or '').lower() and meta.get('kind') != 'original'
     lines = [f'💛 What this story teaches: {meta["moral"]}'] if meta.get('moral') else []
     lines.append(
-        '📖 An old Indian folk tale, retold in our own words.' if old else '📖 An original story from Ammamma Kathalu.'
+        f'📖 An old {"Indian folk tale" if "indian" in meta["source"].lower() else "fable"}, retold in our own words.'
+        if old
+        else '📖 An original story from Ammamma Kathalu.'
     )
     return '\n'.join([*lines, '🎨 The pictures and voices are made with AI tools.'])
 
