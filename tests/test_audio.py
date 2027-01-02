@@ -144,6 +144,18 @@ class SpokenTwice(unittest.TestCase):
 
 
 class SpeakAgain(unittest.TestCase):
+    def test_only_new_lines_are_counted(self):
+        with (
+            tempfile.TemporaryDirectory() as t,
+            mock.patch.object(p, 'CACHE', Path(t)),
+            mock.patch.dict(os.environ, dict(AMMAMMA_VOICE_ID='v', ELEVENLABS_API_KEY='k')),
+            mock.patch.object(p, 'post', return_value=b'x'),
+        ):
+            line, voices = 'ఒకటి {man} రెండు', dict(man=dict(id='m'))
+            self.assertEqual(p.unrecorded(line, voices), len('ఒకటి') + len('రెండు'))
+            p.eleven(*p.request('ఒకటి'), 'Narration')
+            self.assertEqual(p.unrecorded(line, voices), len('రెండు'))
+
     def test_a_line_with_a_word_twice_is_spoken_once_more(self):
         x = np.ones(p.SR * 3, 'f4') * 0.1
         with (

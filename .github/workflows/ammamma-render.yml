@@ -71,10 +71,19 @@ jobs:
         if: steps.pick.outputs.id
         env: { GH_TOKEN: "${{ github.token }}", ID: "${{ steps.pick.outputs.id }}" }
         run: python ammamma/flow.py fetch "$ID"
+      - name: Reuse the theme and any sound already made
+        if: steps.pick.outputs.id
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ak-audio
+          key: audio-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-
       - name: Enough ElevenLabs characters?
         if: steps.pick.outputs.id
         env:
           STORY: ${{ steps.pick.outputs.id }}
+          AMMAMMA_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID }}
+          AMMAMMA_MODEL: ${{ vars.AMMAMMA_MODEL }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: python ammamma/make.py check && python ammamma/make.py credits
       - name: ChatGPT draws the pictures
@@ -87,13 +96,6 @@ jobs:
         if: steps.pick.outputs.id && !steps.pick.outputs.draw
         env: { STORY: "${{ steps.pick.outputs.id }}", ART_SOURCE: chatgpt }
         run: python ammamma/make.py art
-      - name: Reuse the theme and any sound already made
-        if: steps.pick.outputs.id
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ak-audio
-          key: audio-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: audio-
       - name: Ammamma narrates
         if: steps.pick.outputs.id
         env:

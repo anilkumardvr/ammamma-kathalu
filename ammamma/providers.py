@@ -300,6 +300,17 @@ def request(line, cast=None, seed=0):
     return f'text-to-speech/{voice}/with-timestamps', body
 
 
+def unrecorded(line, voices):
+    """the characters of this line that still have to be spoken: recordings of an earlier run cost nothing"""
+    n = 0
+    for who, words_ in turns(line):
+        body = list(request(words_, voices[who] if who != 'ammamma' else None))
+        key = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:24]
+        if not (CACHE / key).is_file() and not (Path(__file__).parent / 'voice' / f'{key}.json').is_file():
+            n += len(words_)
+    return n
+
+
 def stumbles(line, x, cast, seed):
     """the words that are heard twice although the script has them once. Each recording is listened to only once"""
     key = hashlib.sha256(json.dumps(list(request(line, cast, seed)), sort_keys=True).encode()).hexdigest()[:24]

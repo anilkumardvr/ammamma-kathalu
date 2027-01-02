@@ -1334,7 +1334,13 @@ def check():
 
 
 def credits():
-    need = sum(len(providers.WHO.sub('', x[0])) for x in shots) + len(CTA) + len(ASK or '') + 60
+    lines = [x[0] for x in shots] + [CTA] + [ASK] * bool(ASK)
+    # a ghost story is spoken with its own mood, so its recordings have other names: it is counted in full. 300: listening again
+    need = (
+        sum(len(providers.WHO.sub('', x)) for x in lines) + 60
+        if WIDE
+        else sum(providers.unrecorded(x, brand['voices']) for x in lines) + 300
+    )
     left = providers.credits_left()
     if left is None:
         print('Could not read the ElevenLabs balance (the key may lack the user_read permission): going ahead')
